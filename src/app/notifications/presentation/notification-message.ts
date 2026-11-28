@@ -33,6 +33,8 @@ const TEMPLATES: Readonly<Record<string, MessageTemplate>> = {
   },
   'alert.device_offline.raised': { texts: ['equipment_name'], numbers: { silent_minutes: 0 } },
   'alert.sensor_failure.raised': { texts: ['equipment_name'] },
+  'alert.door_open.raised': { texts: ['equipment_name'] },
+  'maintenance_window.button_limit_reached': { texts: ['equipment_name'] },
   'service_request.assigned': {
     texts: ['equipment_name', 'technician_name'],
     numbers: { service_request_id: 0 },

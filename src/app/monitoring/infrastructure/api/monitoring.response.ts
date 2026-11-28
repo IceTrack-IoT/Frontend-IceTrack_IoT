@@ -35,6 +35,9 @@ export interface AlertPolicyResource {
   hysteresis_margin_celsius: number;
   missed_sync_windows_for_offline: number;
   active: boolean;
+  door_open_light_threshold_percent?: number;
+  door_open_alert_minutes?: number;
+  light_debounce_seconds?: number;
 }
 
 /**

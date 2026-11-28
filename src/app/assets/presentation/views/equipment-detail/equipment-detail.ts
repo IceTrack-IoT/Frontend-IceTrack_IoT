@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import type { StatusEquipment } from '@assets/domain/value-objects/status-equipment';
 import type { TemperatureThreshold } from '@assets/domain/value-objects/temperature-threshold';
 import type { EquipmentChanges } from '@assets/application/contracts/equipment-registration';
-import { AssetsStore } from '@assets/application/assets-store';
+import { AssetsStore, type EquipmentAction } from '@assets/application/assets-store';
 import {
   EQUIPMENT_ACTION_SUCCESS_KEYS,
   equipmentActionErrorKey,
@@ -13,6 +13,7 @@ import {
 import { EquipmentFormDialog } from '@assets/presentation/components/equipment-form-dialog/equipment-form-dialog';
 import { EquipmentStatusDialog } from '@assets/presentation/components/equipment-status-dialog/equipment-status-dialog';
 import { EquipmentThresholdForm } from '@assets/presentation/components/equipment-threshold-form/equipment-threshold-form';
+import { EquipmentCalibrationForm } from '@assets/presentation/components/equipment-calibration-form/equipment-calibration-form';
 import {
   connectivityAppearanceOf,
   STATUS_EQUIPMENT_APPEARANCE,
@@ -49,6 +50,7 @@ const isEquipmentId = (value: number): boolean => Number.isInteger(value) && val
     EquipmentFormDialog,
     EquipmentStatusDialog,
     EquipmentThresholdForm,
+    EquipmentCalibrationForm,
     LocalizedDatePipe,
     RelativeTimePipe,
     TemperaturePipe,
@@ -90,7 +92,7 @@ export class EquipmentDetail {
   /** The confirmation of the last action, announced once its dialog is closed. */
   protected readonly announcement = computed(() => {
     const state = this.store.equipmentActionState();
-    return this.dialog() === null && state?.status === 'succeeded' && state.action !== 'threshold'
+    return this.dialog() === null && state?.status === 'succeeded' && !isInlineAction(state.action)
       ? EQUIPMENT_ACTION_SUCCESS_KEYS[state.action]
       : null;
   });
@@ -98,6 +100,17 @@ export class EquipmentDetail {
     const state = this.store.equipmentActionState();
     return state?.action === 'threshold' && state.status === 'succeeded';
   });
+  protected readonly calibrationSaved = computed(() => {
+    const state = this.store.equipmentActionState();
+    return state?.action === 'calibration' && state.status === 'succeeded';
+  });
+  protected readonly calibrationPending = computed(() => {
+    const state = this.store.equipmentActionState();
+    return state?.action === 'calibration' && state.status === 'pending';
+  });
+  protected readonly calibrationErrorKey = computed(() =>
+    this.store.equipmentActionState()?.action === 'calibration' ? this.failureKey() : null,
+  );
   protected readonly thresholdPending = computed(() => {
     const state = this.store.equipmentActionState();
     return state?.action === 'threshold' && state.status === 'pending';
@@ -118,7 +131,9 @@ export class EquipmentDetail {
   /** A failure that closed its dialog, such as a status transition the backend refused. */
   protected readonly pageErrorKey = computed(() => {
     const state = this.store.equipmentActionState();
-    return this.dialog() === null && state?.action !== 'threshold' ? this.failureKey() : null;
+    return this.dialog() === null && (state === null || !isInlineAction(state.action))
+      ? this.failureKey()
+      : null;
   });
 
   constructor() {
@@ -172,7 +187,20 @@ export class EquipmentDetail {
     this.store.changeThreshold(threshold);
   }
 
+  protected saveCalibration(offsetCelsius: number): void {
+    this.store.changeCalibration(offsetCelsius);
+  }
+
   protected changeStatus(status: StatusEquipment): void {
     this.store.changeStatus(status);
   }
+}
+
+/**
+ * Whether an action reports its outcome next to its own form instead of in a dialog or the page.
+ * @param action - The equipment action.
+ * @returns True for the threshold and calibration forms.
+ */
+function isInlineAction(action: EquipmentAction): boolean {
+  return action === 'threshold' || action === 'calibration';
 }

@@ -10,7 +10,12 @@ import {
   type ExcursionPeriod,
   TemperatureChart,
 } from '@monitoring/presentation/components/temperature-chart/temperature-chart';
-import { LIVE_STATUS_KEYS } from '@monitoring/presentation/monitoring-feedback';
+import {
+  LIVE_STATUS_KEYS,
+  policyActionErrorKey,
+} from '@monitoring/presentation/monitoring-feedback';
+import { DoorPolicyForm } from '@monitoring/presentation/components/door-policy-form/door-policy-form';
+import type { DoorPolicy } from '@monitoring/domain/value-objects/door-policy';
 import {
   TELEMETRY_RANGE_WINDOWS,
   TELEMETRY_RANGES,
@@ -36,6 +41,7 @@ import { TemperaturePipe } from '@shared/presentation/pipes/temperature.pipe';
     Icon,
     StatePanel,
     TemperatureChart,
+    DoorPolicyForm,
     LocalizedDatePipe,
     LocalizedNumberPipe,
     RelativeTimePipe,
@@ -138,6 +144,18 @@ export class EquipmentTelemetry {
     };
   });
 
+  /** The door policy change of the open equipment, if any. */
+  private readonly policyAction = computed(() => {
+    const state = this.store.policyActionState();
+    return state?.equipmentId === this.equipmentId() ? state : null;
+  });
+  protected readonly doorPolicyPending = computed(() => this.policyAction()?.status === 'pending');
+  protected readonly doorPolicySaved = computed(() => this.policyAction()?.status === 'succeeded');
+  protected readonly doorPolicyErrorKey = computed(() => {
+    const state = this.policyAction();
+    return state?.status === 'failed' ? policyActionErrorKey(state.failure) : null;
+  });
+
   constructor() {
     this.store.connectLiveUpdates(inject(DestroyRef), inject(SHELL_LIFETIME));
     inject(ActivatedRoute)
@@ -150,6 +168,10 @@ export class EquipmentTelemetry {
 
   protected isOutside(point: TelemetryPoint, equipment: MonitoredEquipment): boolean {
     return this.isOutsideValue(point.avgTemperature, equipment);
+  }
+
+  protected saveDoorPolicy(door: DoorPolicy): void {
+    this.store.updateDoorPolicy(door);
   }
 
   protected load(): void {

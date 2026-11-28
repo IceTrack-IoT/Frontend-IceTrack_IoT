@@ -1,5 +1,6 @@
 import type { Observable } from 'rxjs';
 import type { AlertPolicy } from '@monitoring/domain/model/alert-policy.entity';
+import type { DoorPolicy } from '@monitoring/domain/value-objects/door-policy';
 
 /**
  * AlertPolicyPort is the outbound port used by Monitoring and Alerting use cases to read the alert policy
@@ -17,4 +18,18 @@ export abstract class AlertPolicyPort {
    * @returns An Observable of the applicable policy.
    */
   abstract getApplicablePolicy(equipmentId: number): Observable<AlertPolicy>;
+
+  /**
+   * Creates or replaces the equipment's own policy with a new door policy, keeping the other values of
+   * the policy that applies today. Fails with `VALIDATION_ERROR` (a value out of range) or `NOT_FOUND`.
+   * @param equipmentId - The identifier of the equipment.
+   * @param policy - The policy that applies today.
+   * @param door - The new door policy.
+   * @returns An Observable of the equipment's policy after the change.
+   */
+  abstract updatePolicy(
+    equipmentId: number,
+    policy: AlertPolicy,
+    door: DoorPolicy,
+  ): Observable<AlertPolicy>;
 }

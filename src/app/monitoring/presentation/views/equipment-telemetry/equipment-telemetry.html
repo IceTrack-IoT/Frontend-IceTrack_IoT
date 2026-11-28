@@ -382,7 +382,52 @@
                   }}
                 </dd>
               </div>
+              <div>
+                <dt>{{ 'monitoring.policy.doorLightThreshold' | translate }}</dt>
+                <dd>{{ rules.door.door_open_light_threshold_percent }} %</dd>
+              </div>
+              <div>
+                <dt>{{ 'monitoring.policy.doorAlertAfter' | translate }}</dt>
+                <dd>
+                  {{
+                    'monitoring.minutes' | translate: { value: rules.door.door_open_alert_minutes }
+                  }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'monitoring.policy.lightDebounce' | translate }}</dt>
+                <dd>
+                  {{
+                    'monitoring.seconds' | translate: { value: rules.door.light_debounce_seconds }
+                  }}
+                </dd>
+              </div>
             </dl>
+
+            <h3 class="telemetry-view__section-title" id="telemetry-door-policy-title">
+              {{ 'monitoring.doorPolicyForm.title' | translate }}
+            </h3>
+            <p class="ui-field__hint">{{ 'monitoring.doorPolicyForm.hint' | translate }}</p>
+            @if (doorPolicySaved()) {
+              <p class="ui-alert ui-alert--success" role="status">
+                <app-icon class="ui-alert__icon" name="circle-check" />
+                {{ 'monitoring.doorPolicyForm.saved' | translate }}
+              </p>
+            }
+            @if (doorPolicyErrorKey(); as key) {
+              <p class="ui-alert ui-alert--critical" role="alert">
+                <app-icon class="ui-alert__icon" name="alert-triangle" />
+                {{ key | translate }}
+              </p>
+            }
+            <!-- A saved change replaces the policy, so the form starts over from the stored values. -->
+            @for (door of [rules.door]; track door) {
+              <app-door-policy-form
+                [policy]="door"
+                [pending]="doorPolicyPending()"
+                (saved)="saveDoorPolicy($event)"
+              />
+            }
           } @else if (store.telemetryLoading()) {
             <app-state-panel kind="loading" [heading]="'monitoring.policy.loading' | translate" />
           } @else {

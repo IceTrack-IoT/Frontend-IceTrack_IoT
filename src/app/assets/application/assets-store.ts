@@ -26,6 +26,7 @@ import type { SiteDetails } from '@assets/application/contracts/site-registratio
 import type { VerifiedAddress } from '@assets/application/contracts/verified-address';
 import { ChangeEquipmentStatusUseCase } from '@assets/application/use-cases/change-equipment-status.use-case';
 import { ChangeEquipmentThresholdUseCase } from '@assets/application/use-cases/change-equipment-threshold.use-case';
+import { ChangeEquipmentCalibrationUseCase } from '@assets/application/use-cases/change-equipment-calibration.use-case';
 import { ChangeSiteAddressUseCase } from '@assets/application/use-cases/change-site-address.use-case';
 import { LoadEquipmentPageUseCase } from '@assets/application/use-cases/load-equipment-page.use-case';
 import { LoadEquipmentUseCase } from '@assets/application/use-cases/load-equipment.use-case';
@@ -44,7 +45,7 @@ export const EQUIPMENT_PAGE_SIZE = 10;
 export type SiteAction = 'register' | 'update' | 'change-address';
 
 /** The actions the owner runs on equipment. */
-export type EquipmentAction = 'register' | 'update' | 'threshold' | 'status';
+export type EquipmentAction = 'register' | 'update' | 'threshold' | 'calibration' | 'status';
 
 /** The outcome of the last action of a kind, until it is cleared. */
 export interface ActionState<TAction> {
@@ -152,6 +153,7 @@ export class AssetsStore {
   private readonly registerEquipmentUseCase = inject(RegisterEquipmentUseCase);
   private readonly updateEquipmentUseCase = inject(UpdateEquipmentUseCase);
   private readonly changeEquipmentThresholdUseCase = inject(ChangeEquipmentThresholdUseCase);
+  private readonly changeEquipmentCalibrationUseCase = inject(ChangeEquipmentCalibrationUseCase);
   private readonly changeEquipmentStatusUseCase = inject(ChangeEquipmentStatusUseCase);
 
   // Sites.
@@ -445,6 +447,21 @@ export class AssetsStore {
       this.runEquipmentAction(
         'threshold',
         this.changeEquipmentThresholdUseCase.execute(equipment, threshold),
+        (updated) => this.applyEquipment(updated),
+      );
+    }
+  }
+
+  /**
+   * Replaces the calibration offset of the selected equipment's temperature probe.
+   * @param offsetCelsius - The new offset, from -5 to +5 °C.
+   */
+  changeCalibration(offsetCelsius: number): void {
+    const equipment = this.selectedState.value();
+    if (equipment !== null) {
+      this.runEquipmentAction(
+        'calibration',
+        this.changeEquipmentCalibrationUseCase.execute(equipment, offsetCelsius),
         (updated) => this.applyEquipment(updated),
       );
     }

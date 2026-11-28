@@ -106,6 +106,7 @@ export class AssetsAssembler {
       last_reading_at: toOptionalInstant(resource.last_reading_at),
       last_known_temperature: resource.last_known_temperature ?? null,
       config_version: resource.config_version,
+      calibration_offset_celsius: resource.calibration_offset_celsius ?? 0,
       version: resource.version,
     });
   }

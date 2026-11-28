@@ -86,6 +86,19 @@ export class EquipmentApi extends BaseApi implements EquipmentPort {
       );
   }
 
+  changeCalibration(
+    equipmentId: number,
+    version: number,
+    offsetCelsius: number,
+  ): Observable<Equipment> {
+    return this.endpoint
+      .changeCalibration(equipmentId, version, { calibration_offset_celsius: offsetCelsius })
+      .pipe(
+        mapAssetsErrors(),
+        map((resource) => this.assembler.toEquipmentFromResource(resource)),
+      );
+  }
+
   changeStatus(
     equipmentId: number,
     version: number,

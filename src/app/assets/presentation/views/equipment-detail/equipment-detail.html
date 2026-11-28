@@ -169,6 +169,42 @@
             }
           </section>
 
+          <section class="ui-panel" aria-labelledby="equipment-calibration-title">
+            <div class="ui-panel__header">
+              <div>
+                <h2 class="ui-panel__title" id="equipment-calibration-title">
+                  {{ 'assets.equipmentDetail.calibrationTitle' | translate }}
+                </h2>
+                <p class="ui-panel__subtitle">
+                  {{
+                    'assets.equipmentDetail.calibrationCurrent'
+                      | translate: { offset: (item.calibration_offset_celsius | temperature) }
+                  }}
+                </p>
+              </div>
+            </div>
+            @if (calibrationSaved()) {
+              <p class="ui-alert ui-alert--success equipment-detail__saved" role="status">
+                <app-icon class="ui-alert__icon" name="circle-check" />
+                {{ 'assets.equipmentDetail.calibrationSaved' | translate }}
+              </p>
+            }
+            @if (calibrationErrorKey(); as key) {
+              <p class="ui-alert ui-alert--critical equipment-detail__saved" role="alert">
+                <app-icon class="ui-alert__icon" name="alert-triangle" />
+                {{ key | translate }}
+              </p>
+            }
+            <!-- Every accepted offset raises the configuration version, so the form starts over from it. -->
+            @for (version of [item.config_version]; track version) {
+              <app-equipment-calibration-form
+                [offsetCelsius]="item.calibration_offset_celsius"
+                [pending]="calibrationPending()"
+                (saved)="saveCalibration($event)"
+              />
+            }
+          </section>
+
           <section class="ui-panel" aria-labelledby="equipment-details-title">
             <h2
               class="ui-panel__title equipment-detail__section-title"

@@ -1,5 +1,6 @@
 import { Alert } from '@monitoring/domain/model/alert.entity';
 import { AlertPolicy } from '@monitoring/domain/model/alert-policy.entity';
+import { DEFAULT_DOOR_POLICY } from '@monitoring/domain/value-objects/door-policy';
 import { SensorReading } from '@monitoring/domain/model/sensor-reading.entity';
 import { isAlertSeverity } from '@monitoring/domain/value-objects/alert-severity';
 import { isAlertStatus } from '@monitoring/domain/value-objects/alert-status';
@@ -81,6 +82,15 @@ export class MonitoringAssembler {
       hysteresis_margin_celsius: resource.hysteresis_margin_celsius,
       missed_sync_windows_for_offline: resource.missed_sync_windows_for_offline,
       active: resource.active,
+      door: {
+        door_open_light_threshold_percent:
+          resource.door_open_light_threshold_percent ??
+          DEFAULT_DOOR_POLICY.door_open_light_threshold_percent,
+        door_open_alert_minutes:
+          resource.door_open_alert_minutes ?? DEFAULT_DOOR_POLICY.door_open_alert_minutes,
+        light_debounce_seconds:
+          resource.light_debounce_seconds ?? DEFAULT_DOOR_POLICY.light_debounce_seconds,
+      },
     });
   }
 

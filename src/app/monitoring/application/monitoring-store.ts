@@ -48,6 +48,8 @@ import { LoadMonitoringOverviewUseCase } from '@monitoring/application/use-cases
 import { LoadReadingHistoryUseCase } from '@monitoring/application/use-cases/load-reading-history.use-case';
 import { ResolveAlertUseCase } from '@monitoring/application/use-cases/resolve-alert.use-case';
 import { WatchMonitoringUpdatesUseCase } from '@monitoring/application/use-cases/watch-monitoring-updates.use-case';
+import { UpdateDoorPolicyUseCase } from '@monitoring/application/use-cases/update-door-policy.use-case';
+import type { DoorPolicy } from '@monitoring/domain/value-objects/door-policy';
 
 /** The lifecycle actions the owner runs on an alert. */
 export type AlertAction = 'acknowledge' | 'resolve' | 'dismiss';
@@ -56,6 +58,13 @@ export type AlertAction = 'acknowledge' | 'resolve' | 'dismiss';
 export interface AlertActionState {
   readonly alertId: number;
   readonly action: AlertAction;
+  readonly status: 'pending' | 'succeeded' | 'failed';
+  readonly failure: MonitoringFailure | null;
+}
+
+/** The outcome of the last door policy change, until it is cleared. */
+export interface PolicyActionState {
+  readonly equipmentId: number;
   readonly status: 'pending' | 'succeeded' | 'failed';
   readonly failure: MonitoringFailure | null;
 }
@@ -166,6 +175,7 @@ export class MonitoringStore {
   private readonly loadEquipmentTelemetryUseCase = inject(LoadEquipmentTelemetryUseCase);
   private readonly loadReadingHistoryUseCase = inject(LoadReadingHistoryUseCase);
   private readonly watchMonitoringUpdatesUseCase = inject(WatchMonitoringUpdatesUseCase);
+  private readonly updateDoorPolicyUseCase = inject(UpdateDoorPolicyUseCase);
 
   // Overview.
   private readonly overviewRequested = signal(false);
@@ -275,6 +285,10 @@ export class MonitoringStore {
   private telemetrySubscription: Subscription | null = null;
   private historySubscription: Subscription | null = null;
   private actionSubscription: Subscription | null = null;
+  private policySubscription: Subscription | null = null;
+  private readonly policyActionSignal = signal<PolicyActionState | null>(null);
+  /** The outcome of the last door policy change. */
+  readonly policyActionState = this.policyActionSignal.asReadonly();
   private alertPageSubscription: Subscription | null = null;
   private alertRefreshSubscription: Subscription | null = null;
   private readonly refreshSubscriptions = new Set<Subscription>();
@@ -480,6 +494,37 @@ export class MonitoringStore {
     this.runAlertAction(alert, 'dismiss', this.dismissAlertUseCase.execute(alert, dismissal));
   }
 
+  /**
+   * Replaces the door policy of the equipment whose telemetry is open, keeping the rest of its policy.
+   * @param door - The new door policy.
+   */
+  updateDoorPolicy(door: DoorPolicy): void {
+    const equipmentId = this.telemetryEquipmentIdSignal();
+    const policy = this.telemetryPolicy();
+    if (
+      equipmentId === null ||
+      policy === null ||
+      this.policyActionSignal()?.status === 'pending'
+    ) {
+      return;
+    }
+    this.policyActionSignal.set({ equipmentId, status: 'pending', failure: null });
+    this.policySubscription = this.updateDoorPolicyUseCase
+      .execute(equipmentId, policy, door)
+      .subscribe({
+        next: (updated) => {
+          this.policiesSignal.update((policies) => new Map(policies).set(equipmentId, updated));
+          this.policyActionSignal.set({ equipmentId, status: 'succeeded', failure: null });
+        },
+        error: (error: unknown) =>
+          this.policyActionSignal.set({
+            equipmentId,
+            status: 'failed',
+            failure: toMonitoringFailure(error),
+          }),
+      });
+  }
+
   /** Forgets the outcome of the last alert action. */
   clearAlertAction(): void {
     if (!this.alertActionPending()) {
@@ -679,6 +724,7 @@ export class MonitoringStore {
       this.selectedAlertSubscription,
       this.telemetrySubscription,
       this.actionSubscription,
+      this.policySubscription,
       this.alertPageSubscription,
       this.alertRefreshSubscription,
       ...this.refreshSubscriptions,
@@ -706,6 +752,7 @@ export class MonitoringStore {
     this.telemetryLoadingSignal.set(false);
     this.telemetryFailureSignal.set(null);
     this.alertActionSignal.set(null);
+    this.policyActionSignal.set(null);
     this.liveStatusSignal.set('idle');
   }
 }

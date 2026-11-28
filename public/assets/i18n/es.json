@@ -322,7 +322,10 @@
       "edit": "Editar",
       "changeStatus": "Cambiar estado",
       "updated": "El equipo fue actualizado.",
-      "statusChanged": "El estado del equipo fue cambiado."
+      "statusChanged": "El estado del equipo fue cambiado.",
+      "calibrationTitle": "Calibración del sensor",
+      "calibrationCurrent": "Desfase actual: {{offset}}",
+      "calibrationSaved": "El desfase de calibración fue guardado. La pasarela de monitoreo lo aplica en su próxima sincronización y conserva la lectura original junto a la calibrada."
     },
     "thresholdForm": {
       "hint": "Valores en grados Celsius (°C), de {{min}} a {{max}}. El mínimo debe ser menor que el máximo.",
@@ -402,7 +405,8 @@
       "verificationUnavailable": "El servicio de verificación de direcciones no está disponible. Inténtalo de nuevo en unos 30 segundos.",
       "unexpected": "Algo salió mal. Inténtalo de nuevo en un momento.",
       "siteChangedMeanwhile": "Esta sede se cambió en otro lugar mientras tanto. La recargamos; revísala e inténtalo de nuevo.",
-      "submissionInProgress": "Este registro todavía se está procesando. Espera un momento y actualiza la lista antes de volver a intentarlo."
+      "submissionInProgress": "Este registro todavía se está procesando. Espera un momento y actualiza la lista antes de volver a intentarlo.",
+      "invalidCalibration": "El desfase de calibración debe estar entre -5 y +5 °C."
     },
     "connectivity": {
       "REPORTING": "Reportando",
@@ -410,7 +414,14 @@
       "NEVER_REPORTED": "Nunca reportó",
       "NOT_MONITORED": "Sin monitoreo"
     },
-    "maintenanceWindowOpen": "Ventana de mantenimiento abierta"
+    "maintenanceWindowOpen": "Ventana de mantenimiento abierta",
+    "calibrationForm": {
+      "hint": "Diferencia entre el sensor y un termómetro de referencia, en grados Celsius (°C), de {{min}} a {{max}}.",
+      "offset": "Desfase de calibración (°C)",
+      "outOfRange": "Ingresa un valor de {{min}} a {{max}} °C.",
+      "discard": "Descartar cambios",
+      "save": "Guardar calibración"
+    }
   },
   "devices": {
     "eyebrow": "Gestión de dispositivos",
@@ -580,7 +591,9 @@
     },
     "alertType": {
       "TEMPERATURE_EXCURSION": "Excursión de temperatura",
-      "DEVICE_OFFLINE": "Dispositivo sin conexión"
+      "DEVICE_OFFLINE": "Dispositivo sin conexión",
+      "DOOR_OPEN": "Puerta abierta",
+      "SENSOR_FAULT": "Falla del sensor"
     },
     "state": {
       "outside": "Fuera del umbral",
@@ -674,7 +687,9 @@
       "factsTitle": "Qué pasó",
       "explanation": {
         "TEMPERATURE_EXCURSION": "La temperatura del equipo permaneció fuera de su umbral más tiempo del que permite su política de alertas.",
-        "DEVICE_OFFLINE": "El dispositivo de monitoreo del equipo dejó de enviar lecturas."
+        "DEVICE_OFFLINE": "El dispositivo de monitoreo del equipo dejó de enviar lecturas.",
+        "DOOR_OPEN": "La puerta del equipo permaneció abierta más tiempo del que permite su política de puerta.",
+        "SENSOR_FAULT": "La sonda de temperatura entrega lecturas inválidas o congeladas: la temperatura mostrada puede no ser confiable. Revisa o reemplaza el sensor."
       },
       "actionsTitle": "Acciones",
       "requestServiceHint": "El formulario de solicitud se abre con este equipo ya completado. Lo confirmas antes de enviarlo.",
@@ -683,7 +698,9 @@
       "lifecycleTitle": "Ciclo de vida",
       "triggerTitle": {
         "TEMPERATURE_EXCURSION": "Lectura que activó la alerta",
-        "DEVICE_OFFLINE": "Última lectura antes de que el dispositivo se desconectara"
+        "DEVICE_OFFLINE": "Última lectura antes de que el dispositivo se desconectara",
+        "DOOR_OPEN": "Apertura de la puerta",
+        "SENSOR_FAULT": "Detección de la falla"
       },
       "viewServiceRequests": "Ver las solicitudes de servicio abiertas para esta alerta"
     },
@@ -755,7 +772,10 @@
       "platformDefault": "Política predeterminada de la plataforma",
       "equipmentSpecific": "Específica de este equipo",
       "loading": "Cargando la política de alertas…",
-      "unavailable": "No se pudo leer la política de alertas de este equipo."
+      "unavailable": "No se pudo leer la política de alertas de este equipo.",
+      "doorLightThreshold": "Luz que indica puerta abierta",
+      "doorAlertAfter": "Puerta abierta antes de alertar",
+      "lightDebounce": "Luz sostenida antes de registrar la apertura"
     },
     "chart": {
       "average": "Temperatura promedio",
@@ -782,7 +802,9 @@
       "alertNotFound": "Esta alerta ya no está disponible.",
       "invalidDismissal": "Revisa el motivo y la evidencia, y vuelve a intentarlo.",
       "accessDenied": "Tu cuenta no puede cambiar esta alerta.",
-      "unexpected": "No pudimos actualizar la alerta. Vuelve a intentarlo."
+      "unexpected": "No pudimos actualizar la alerta. Vuelve a intentarlo.",
+      "invalidDoorPolicy": "Revisa los valores de la política de puerta.",
+      "equipmentNotFound": "El equipo ya no está disponible."
     },
     "live": {
       "connecting": "Conectando las actualizaciones en vivo…",
@@ -808,7 +830,22 @@
       "confirm": "Resolver alerta",
       "pending": "Resolviendo…"
     },
-    "maintenanceWindowOpen": "Ventana de mantenimiento abierta"
+    "maintenanceWindowOpen": "Ventana de mantenimiento abierta",
+    "seconds": "{{value}} s",
+    "doorPolicyForm": {
+      "title": "Política de puerta",
+      "hint": "La pasarela de monitoreo detecta la puerta abierta con el sensor de luz y aplica estos valores en su próxima sincronización.",
+      "lightThreshold": "Umbral de luz (%)",
+      "lightThresholdHint": "Calíbralo con el sensor instalado: entre el nivel con la puerta cerrada y con la puerta abierta.",
+      "alertMinutes": "Minutos antes de alertar",
+      "alertMinutesHint": "Tiempo que la puerta puede quedar abierta sin alerta.",
+      "debounceSeconds": "Segundos de luz sostenida",
+      "debounceSecondsHint": "Evita registrar destellos breves como aperturas.",
+      "outOfRange": "Ingresa un valor de {{min}} a {{max}}.",
+      "discard": "Descartar cambios",
+      "save": "Guardar política de puerta",
+      "saved": "La política de puerta fue guardada. La pasarela de monitoreo la aplica en su próxima sincronización."
+    }
   },
   "serviceRequests": {
     "eyebrow": "Solicitudes de servicio",
@@ -1115,7 +1152,9 @@
       "SENSOR_FAILURE": "Falla del sensor",
       "SERVICE_REQUEST_UPDATE": "Actualización de solicitud de servicio",
       "MAINTENANCE_WINDOW": "Ventana de mantenimiento",
-      "UNLINKED_MAINTENANCE_WINDOW": "Mantenimiento sin solicitud de servicio"
+      "UNLINKED_MAINTENANCE_WINDOW": "Mantenimiento sin solicitud de servicio",
+      "DOOR_OPEN": "Puerta abierta",
+      "MAINTENANCE_BUTTON_LIMIT": "Límite del botón de mantenimiento"
     },
     "bell": {
       "label": "Notificaciones",
@@ -1183,6 +1222,9 @@
         },
         "sensor_failure": {
           "raised": "Falló el sensor de temperatura de {{equipment_name}}."
+        },
+        "door_open": {
+          "raised": "La puerta de {{equipment_name}} lleva abierta más tiempo del permitido."
         }
       },
       "service_request": {
@@ -1202,7 +1244,8 @@
           "INTERVENTION_COMPLETED": "La ventana de mantenimiento de {{equipment_name}} se cerró al completarse la intervención.",
           "EXPIRED": "La ventana de mantenimiento de {{equipment_name}} venció.",
           "SAFETY_LIMIT": "Se cerró la ventana de mantenimiento de {{equipment_name}} porque la temperatura alcanzó el límite de seguridad."
-        }
+        },
+        "button_limit_reached": "Se rechazó una pulsación del botón de mantenimiento de {{equipment_name}}: ya abrió el máximo de ventanas permitidas en 24 horas."
       }
     }
   },

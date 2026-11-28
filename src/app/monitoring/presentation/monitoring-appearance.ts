@@ -19,8 +19,10 @@ export const ALERT_STATUS_APPEARANCE: Readonly<Record<AlertStatus, StatusAppeara
   [AlertStatus.DISMISSED]: { tone: 'neutral', icon: 'bell-off' },
 };
 
-/** The icon of each alert type, so thermal and connectivity alerts are told apart. */
+/** The icon of each alert type, so thermal, connectivity, door and probe alerts are told apart. */
 export const ALERT_TYPE_ICONS: Readonly<Record<AlertType, IconName>> = {
   [AlertType.TEMPERATURE_EXCURSION]: 'temperature',
   [AlertType.DEVICE_OFFLINE]: 'wifi-off',
+  [AlertType.DOOR_OPEN]: 'fridge',
+  [AlertType.SENSOR_FAULT]: 'cpu',
 };

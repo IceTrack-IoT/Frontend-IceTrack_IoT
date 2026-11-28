@@ -17,6 +17,7 @@ export interface EquipmentResource {
   last_reading_at?: string | null;
   last_known_temperature?: number | null;
   config_version: number;
+  calibration_offset_celsius?: number | null;
   connectivity: EquipmentConnectivityResource;
   /** Concurrency version, sent back in `If-Match` on the three `PUT` endpoints. */
   version: number;

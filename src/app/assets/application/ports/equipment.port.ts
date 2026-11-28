@@ -72,6 +72,21 @@ export abstract class EquipmentPort {
   ): Observable<Equipment>;
 
   /**
+   * Replaces the calibration offset of the temperature probe of one of the owner's equipment items, only
+   * when it is still at the given version. Fails with `VALIDATION_ERROR` (an offset outside -5 to +5 °C),
+   * `NOT_FOUND` or `CONCURRENT_MODIFICATION_CONFLICT`.
+   * @param equipmentId - The identifier of the equipment.
+   * @param version - The version of the equipment the change was made from.
+   * @param offsetCelsius - The new offset.
+   * @returns An Observable of the updated equipment, with its new configuration version.
+   */
+  abstract changeCalibration(
+    equipmentId: number,
+    version: number,
+    offsetCelsius: number,
+  ): Observable<Equipment>;
+
+  /**
    * Moves one of the owner's equipment items to a new lifecycle status, only when it is still at the given
    * version. Fails with `NOT_FOUND`, `INVALID_STATUS_TRANSITION` or `CONCURRENT_MODIFICATION_CONFLICT`.
    * @param equipmentId - The identifier of the equipment.

@@ -1,7 +1,10 @@
 import { type HttpClient, HttpParams, type HttpResponse } from '@angular/common/http';
 import type { Observable } from 'rxjs';
 import { environment } from '@env/environment';
-import type { DismissAlertRequest } from '@monitoring/infrastructure/api/monitoring.requests';
+import type {
+  DismissAlertRequest,
+  UpdateAlertPolicyRequest,
+} from '@monitoring/infrastructure/api/monitoring.requests';
 import type {
   AlertPolicyResource,
   AlertResource,
@@ -37,6 +40,7 @@ export class MonitoringApiEndpoint {
   private readonly resolveUrl = `${baseUrl}${environment.iceTrackProviderResolveAlertEndpointPath}`;
   private readonly dismissUrl = `${baseUrl}${environment.iceTrackProviderDismissAlertEndpointPath}`;
   private readonly policyUrl = `${baseUrl}${environment.iceTrackProviderAlertPolicyByEquipmentEndpointPath}`;
+  private readonly policiesUrl = `${baseUrl}${environment.iceTrackProviderAlertPoliciesEndpointPath}`;
   private readonly historyUrl = `${baseUrl}${environment.iceTrackProviderReadingHistoryEndpointPath}`;
   private readonly streamTicketUrl = `${baseUrl}${environment.iceTrackProviderTelemetryStreamTicketEndpointPath}`;
 
@@ -98,6 +102,11 @@ export class MonitoringApiEndpoint {
   /** `GET /alert-policies/equipment/{equipmentId}` */
   getApplicablePolicy(equipmentId: number): Observable<AlertPolicyResource> {
     return this.http.get<AlertPolicyResource>(withId(this.policyUrl, '{equipmentId}', equipmentId));
+  }
+
+  /** `PUT /alert-policies` */
+  updatePolicy(request: UpdateAlertPolicyRequest): Observable<AlertPolicyResource> {
+    return this.http.put<AlertPolicyResource>(this.policiesUrl, request);
   }
 
   /** `GET /telemetry/equipment/{equipmentId}?from&to`, with both instants in UTC (`Z`). */

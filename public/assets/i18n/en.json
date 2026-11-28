@@ -322,7 +322,10 @@
       "edit": "Edit",
       "changeStatus": "Change status",
       "updated": "The equipment was updated.",
-      "statusChanged": "The equipment status was changed."
+      "statusChanged": "The equipment status was changed.",
+      "calibrationTitle": "Sensor calibration",
+      "calibrationCurrent": "Current offset: {{offset}}",
+      "calibrationSaved": "The calibration offset was saved. The monitoring gateway applies it on its next synchronization and keeps the original reading next to the calibrated one."
     },
     "thresholdForm": {
       "hint": "Values in degrees Celsius (°C), from {{min}} to {{max}}. The minimum must be lower than the maximum.",
@@ -402,7 +405,8 @@
       "verificationUnavailable": "The address verification service is unavailable. Try again in about 30 seconds.",
       "unexpected": "Something went wrong. Try again in a moment.",
       "siteChangedMeanwhile": "This site was changed somewhere else meanwhile. We reloaded it; review it and try again.",
-      "submissionInProgress": "This registration is still being processed. Wait a moment and refresh the list before trying again."
+      "submissionInProgress": "This registration is still being processed. Wait a moment and refresh the list before trying again.",
+      "invalidCalibration": "The calibration offset must be between -5 and +5 °C."
     },
     "connectivity": {
       "REPORTING": "Reporting",
@@ -410,7 +414,14 @@
       "NEVER_REPORTED": "Never reported",
       "NOT_MONITORED": "Not monitored"
     },
-    "maintenanceWindowOpen": "Maintenance window open"
+    "maintenanceWindowOpen": "Maintenance window open",
+    "calibrationForm": {
+      "hint": "Difference between the sensor and a reference thermometer, in degrees Celsius (°C), from {{min}} to {{max}}.",
+      "offset": "Calibration offset (°C)",
+      "outOfRange": "Enter a value from {{min}} to {{max}} °C.",
+      "discard": "Discard changes",
+      "save": "Save calibration"
+    }
   },
   "devices": {
     "eyebrow": "Device management",
@@ -580,7 +591,9 @@
     },
     "alertType": {
       "TEMPERATURE_EXCURSION": "Temperature excursion",
-      "DEVICE_OFFLINE": "Device offline"
+      "DEVICE_OFFLINE": "Device offline",
+      "DOOR_OPEN": "Door open",
+      "SENSOR_FAULT": "Sensor fault"
     },
     "state": {
       "outside": "Outside threshold",
@@ -674,7 +687,9 @@
       "factsTitle": "What happened",
       "explanation": {
         "TEMPERATURE_EXCURSION": "The temperature of the equipment stayed outside its threshold longer than its alert policy allows.",
-        "DEVICE_OFFLINE": "The monitoring device of the equipment stopped sending readings."
+        "DEVICE_OFFLINE": "The monitoring device of the equipment stopped sending readings.",
+        "DOOR_OPEN": "The equipment door stayed open longer than its door policy allows.",
+        "SENSOR_FAULT": "The temperature probe reports invalid or frozen readings: the temperature shown may not be reliable. Check or replace the sensor."
       },
       "actionsTitle": "Actions",
       "requestServiceHint": "The request form opens prefilled with this equipment. You confirm it before it is sent.",
@@ -683,7 +698,9 @@
       "lifecycleTitle": "Lifecycle",
       "triggerTitle": {
         "TEMPERATURE_EXCURSION": "Reading that triggered the alert",
-        "DEVICE_OFFLINE": "Last reading before the device went offline"
+        "DEVICE_OFFLINE": "Last reading before the device went offline",
+        "DOOR_OPEN": "Door opening",
+        "SENSOR_FAULT": "Fault detection"
       },
       "viewServiceRequests": "View service requests opened for this alert"
     },
@@ -755,7 +772,10 @@
       "platformDefault": "Platform default policy",
       "equipmentSpecific": "Specific to this equipment",
       "loading": "Loading the alert policy…",
-      "unavailable": "The alert policy of this equipment couldn't be read."
+      "unavailable": "The alert policy of this equipment couldn't be read.",
+      "doorLightThreshold": "Light that means an open door",
+      "doorAlertAfter": "Door open before alerting",
+      "lightDebounce": "Sustained light before recording the opening"
     },
     "chart": {
       "average": "Average temperature",
@@ -782,7 +802,9 @@
       "alertNotFound": "This alert is no longer available.",
       "invalidDismissal": "Check the reason and evidence, then try again.",
       "accessDenied": "Your account can't change this alert.",
-      "unexpected": "We couldn't update the alert. Try again."
+      "unexpected": "We couldn't update the alert. Try again.",
+      "invalidDoorPolicy": "Check the door policy values.",
+      "equipmentNotFound": "The equipment is no longer available."
     },
     "live": {
       "connecting": "Connecting to live updates…",
@@ -808,7 +830,22 @@
       "confirm": "Resolve alert",
       "pending": "Resolving…"
     },
-    "maintenanceWindowOpen": "Maintenance window open"
+    "maintenanceWindowOpen": "Maintenance window open",
+    "seconds": "{{value}} s",
+    "doorPolicyForm": {
+      "title": "Door policy",
+      "hint": "The monitoring gateway detects an open door with the light sensor and applies these values on its next synchronization.",
+      "lightThreshold": "Light threshold (%)",
+      "lightThresholdHint": "Calibrate it with the installed sensor: between the level with the door closed and open.",
+      "alertMinutes": "Minutes before alerting",
+      "alertMinutesHint": "How long the door may stay open without an alert.",
+      "debounceSeconds": "Seconds of sustained light",
+      "debounceSecondsHint": "Keeps brief flashes from counting as openings.",
+      "outOfRange": "Enter a value from {{min}} to {{max}}.",
+      "discard": "Discard changes",
+      "save": "Save door policy",
+      "saved": "The door policy was saved. The monitoring gateway applies it on its next synchronization."
+    }
   },
   "serviceRequests": {
     "eyebrow": "Service requests",
@@ -1115,7 +1152,9 @@
       "SENSOR_FAILURE": "Sensor failure",
       "SERVICE_REQUEST_UPDATE": "Service request update",
       "MAINTENANCE_WINDOW": "Maintenance window",
-      "UNLINKED_MAINTENANCE_WINDOW": "Maintenance without a service request"
+      "UNLINKED_MAINTENANCE_WINDOW": "Maintenance without a service request",
+      "DOOR_OPEN": "Door open",
+      "MAINTENANCE_BUTTON_LIMIT": "Maintenance button limit"
     },
     "bell": {
       "label": "Notifications",
@@ -1183,6 +1222,9 @@
         },
         "sensor_failure": {
           "raised": "The temperature sensor of {{equipment_name}} failed."
+        },
+        "door_open": {
+          "raised": "The door of {{equipment_name}} has been open longer than allowed."
         }
       },
       "service_request": {
@@ -1202,7 +1244,8 @@
           "INTERVENTION_COMPLETED": "The maintenance window on {{equipment_name}} closed when the intervention was completed.",
           "EXPIRED": "The maintenance window on {{equipment_name}} expired.",
           "SAFETY_LIMIT": "The maintenance window on {{equipment_name}} was closed because the temperature reached the safety limit."
-        }
+        },
+        "button_limit_reached": "A maintenance button press on {{equipment_name}} was rejected: it already opened the maximum number of windows allowed in 24 hours."
       }
     }
   },

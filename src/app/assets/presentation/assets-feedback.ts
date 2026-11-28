@@ -20,6 +20,7 @@ export const EQUIPMENT_ACTION_SUCCESS_KEYS: Readonly<Record<EquipmentAction, str
   register: 'assets.equipmentList.registered',
   update: 'assets.equipmentDetail.updated',
   threshold: 'assets.equipmentDetail.thresholdSaved',
+  calibration: 'assets.equipmentDetail.calibrationSaved',
   status: 'assets.equipmentDetail.statusChanged',
 };
 
@@ -139,7 +140,12 @@ export function equipmentActionErrorKey(action: EquipmentAction, failure: Assets
     case 'CONCURRENT_MODIFICATION_CONFLICT':
       return 'assets.errors.concurrentChange';
     case 'VALIDATION_ERROR':
-      return action === 'threshold' ? 'assets.errors.invalidThreshold' : 'assets.errors.invalid';
+      if (action === 'threshold') {
+        return 'assets.errors.invalidThreshold';
+      }
+      return action === 'calibration'
+        ? 'assets.errors.invalidCalibration'
+        : 'assets.errors.invalid';
     default:
       return commonErrorKey(
         failure,

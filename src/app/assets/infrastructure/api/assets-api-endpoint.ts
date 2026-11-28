@@ -3,6 +3,7 @@ import type { Observable } from 'rxjs';
 import { environment } from '@env/environment';
 import { ifMatchHeaders, sendIdempotent } from '@shared/infrastructure/http/write-preconditions';
 import type {
+  ChangeCalibrationRequest,
   ChangeStatusRequest,
   ChangeThresholdRequest,
   RegisterEquipmentRequest,
@@ -45,6 +46,7 @@ export class AssetsApiEndpoint {
   private readonly equipmentUrl = `${baseUrl}${environment.iceTrackProviderEquipmentEndpointPath}`;
   private readonly equipmentByIdUrl = `${baseUrl}${environment.iceTrackProviderEquipmentByIdEndpointPath}`;
   private readonly thresholdUrl = `${baseUrl}${environment.iceTrackProviderEquipmentThresholdEndpointPath}`;
+  private readonly calibrationUrl = `${baseUrl}${environment.iceTrackProviderEquipmentCalibrationEndpointPath}`;
   private readonly statusUrl = `${baseUrl}${environment.iceTrackProviderEquipmentStatusEndpointPath}`;
 
   constructor(private readonly http: HttpClient) {}
@@ -155,6 +157,19 @@ export class AssetsApiEndpoint {
   ): Observable<EquipmentResource> {
     return this.http.put<EquipmentResource>(
       withId(this.thresholdUrl, '{equipmentId}', equipmentId),
+      request,
+      { headers: ifMatchHeaders(version) },
+    );
+  }
+
+  /** `PUT /assets/equipments/{equipmentId}/calibration` with `If-Match` */
+  changeCalibration(
+    equipmentId: number,
+    version: number,
+    request: ChangeCalibrationRequest,
+  ): Observable<EquipmentResource> {
+    return this.http.put<EquipmentResource>(
+      withId(this.calibrationUrl, '{equipmentId}', equipmentId),
       request,
       { headers: ifMatchHeaders(version) },
     );

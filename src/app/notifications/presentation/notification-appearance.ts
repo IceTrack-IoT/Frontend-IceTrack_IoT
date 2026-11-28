@@ -24,6 +24,8 @@ export const NOTIFICATION_TYPE_ICONS: Readonly<Record<NotificationType, IconName
   [NotificationType.SERVICE_REQUEST_UPDATE]: 'file-text',
   [NotificationType.MAINTENANCE_WINDOW]: 'calendar',
   [NotificationType.UNLINKED_MAINTENANCE_WINDOW]: 'calendar',
+  [NotificationType.DOOR_OPEN]: 'fridge',
+  [NotificationType.MAINTENANCE_BUTTON_LIMIT]: 'tools',
 };
 
 /** The confirmation announced when a notification action succeeds. */

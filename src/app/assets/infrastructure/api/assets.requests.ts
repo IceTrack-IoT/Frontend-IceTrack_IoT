@@ -48,6 +48,11 @@ export interface ChangeThresholdRequest {
   max_celsius: number;
 }
 
+/** Body of `PUT /assets/equipments/{equipmentId}/calibration`. */
+export interface ChangeCalibrationRequest {
+  calibration_offset_celsius: number;
+}
+
 /** Body of `PUT /assets/equipments/{equipmentId}/status`. */
 export interface ChangeStatusRequest {
   new_status: string;

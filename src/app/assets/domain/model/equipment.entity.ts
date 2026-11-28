@@ -28,6 +28,7 @@ export class Equipment implements BaseEntity {
   private _last_reading_at: Date | null;
   private _last_known_temperature: number | null;
   private _config_version: number;
+  private _calibration_offset_celsius: number;
   private _version: number;
 
   /**
@@ -49,6 +50,7 @@ export class Equipment implements BaseEntity {
     last_reading_at: Date | null;
     last_known_temperature: number | null;
     config_version: number;
+    calibration_offset_celsius: number;
     version: number;
   }) {
     this._id = equipment.id;
@@ -64,6 +66,7 @@ export class Equipment implements BaseEntity {
     this._last_reading_at = equipment.last_reading_at;
     this._last_known_temperature = equipment.last_known_temperature;
     this._config_version = equipment.config_version;
+    this._calibration_offset_celsius = equipment.calibration_offset_celsius;
     this._version = equipment.version;
   }
 
@@ -144,6 +147,13 @@ export class Equipment implements BaseEntity {
   }
   set config_version(config_version: number) {
     this._config_version = config_version;
+  }
+  /** Offset, in degrees Celsius, the edge gateway adds to the raw probe temperature. */
+  get calibration_offset_celsius(): number {
+    return this._calibration_offset_celsius;
+  }
+  set calibration_offset_celsius(calibration_offset_celsius: number) {
+    this._calibration_offset_celsius = calibration_offset_celsius;
   }
   get version(): number {
     return this._version;

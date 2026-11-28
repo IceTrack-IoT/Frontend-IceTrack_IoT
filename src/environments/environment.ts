@@ -39,6 +39,7 @@ export const environment = {
   iceTrackProviderSiteGeocodingRetryEndpointPath: '/assets/sites/{siteId}/geocoding/retry',
   iceTrackProviderEquipmentByIdEndpointPath: '/assets/equipments/{equipmentId}',
   iceTrackProviderEquipmentThresholdEndpointPath: '/assets/equipments/{equipmentId}/threshold',
+  iceTrackProviderEquipmentCalibrationEndpointPath: '/assets/equipments/{equipmentId}/calibration',
   iceTrackProviderEquipmentStatusEndpointPath: '/assets/equipments/{equipmentId}/status',
 
   /** Device management endpoints */
@@ -79,6 +80,7 @@ export const environment = {
   iceTrackProviderResolveAlertEndpointPath: '/alerts/{alertId}/resolve',
   iceTrackProviderDismissAlertEndpointPath: '/alerts/{alertId}/dismiss',
   iceTrackProviderAlertPolicyByEquipmentEndpointPath: '/alert-policies/equipment/{equipmentId}',
+  iceTrackProviderAlertPoliciesEndpointPath: '/alert-policies',
   iceTrackProviderReadingHistoryEndpointPath: '/telemetry/equipment/{equipmentId}',
   iceTrackProviderTelemetryStreamTicketEndpointPath: '/telemetry/stream-ticket',
   iceTrackProviderTelemetryStreamEndpointPath: '/telemetry/stream',

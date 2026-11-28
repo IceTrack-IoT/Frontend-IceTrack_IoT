@@ -1,4 +1,5 @@
 import { BaseEntity } from '@shared/domain/model/base-entity';
+import type { DoorPolicy } from '@monitoring/domain/value-objects/door-policy';
 
 /**
  * Represents the policy that decides when the readings of an equipment item raise an alert. The
@@ -11,6 +12,7 @@ export class AlertPolicy implements BaseEntity {
   private _hysteresis_margin_celsius: number;
   private _missed_sync_windows_for_offline: number;
   private _active: boolean;
+  private _door: DoorPolicy;
 
   /**
    * Creates a new instance of the AlertPolicy class.
@@ -24,6 +26,7 @@ export class AlertPolicy implements BaseEntity {
     hysteresis_margin_celsius: number;
     missed_sync_windows_for_offline: number;
     active: boolean;
+    door: DoorPolicy;
   }) {
     this._id = alertPolicy.id;
     this._equipment_id = alertPolicy.equipment_id;
@@ -31,6 +34,7 @@ export class AlertPolicy implements BaseEntity {
     this._hysteresis_margin_celsius = alertPolicy.hysteresis_margin_celsius;
     this._missed_sync_windows_for_offline = alertPolicy.missed_sync_windows_for_offline;
     this._active = alertPolicy.active;
+    this._door = alertPolicy.door;
   }
 
   /**
@@ -70,6 +74,13 @@ export class AlertPolicy implements BaseEntity {
   }
   set missed_sync_windows_for_offline(missed_sync_windows_for_offline: number) {
     this._missed_sync_windows_for_offline = missed_sync_windows_for_offline;
+  }
+  /** How the light level becomes door openings, and when an opening raises a DOOR_OPEN alert. */
+  get door(): DoorPolicy {
+    return this._door;
+  }
+  set door(door: DoorPolicy) {
+    this._door = door;
   }
   get active(): boolean {
     return this._active;

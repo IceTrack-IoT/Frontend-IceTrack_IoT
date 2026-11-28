@@ -1,0 +1,98 @@
+<form class="ui-form" novalidate [formGroup]="form" (ngSubmit)="submit()">
+  <div class="ui-form__grid">
+    @let lightError = fieldErrorKey('lightThreshold');
+    <div class="ui-field">
+      <label class="ui-field__label" for="door-lightThreshold">
+        {{ 'monitoring.doorPolicyForm.lightThreshold' | translate }}
+      </label>
+      <input
+        class="ui-field__control"
+        id="door-lightThreshold"
+        type="number"
+        step="1"
+        inputmode="numeric"
+        formControlName="lightThreshold"
+        [attr.min]="ranges.lightThreshold.min"
+        [attr.max]="ranges.lightThreshold.max"
+        [attr.aria-invalid]="lightError ? true : null"
+        [attr.aria-describedby]="describedBy('lightThreshold')"
+      />
+      <p class="ui-field__hint" id="door-lightThreshold-hint">
+        {{ 'monitoring.doorPolicyForm.lightThresholdHint' | translate }}
+      </p>
+      @if (lightError) {
+        <p class="ui-field__error" id="door-lightThreshold-error">
+          {{ lightError | translate: ranges.lightThreshold }}
+        </p>
+      }
+    </div>
+
+    @let minutesError = fieldErrorKey('alertMinutes');
+    <div class="ui-field">
+      <label class="ui-field__label" for="door-alertMinutes">
+        {{ 'monitoring.doorPolicyForm.alertMinutes' | translate }}
+      </label>
+      <input
+        class="ui-field__control"
+        id="door-alertMinutes"
+        type="number"
+        step="1"
+        inputmode="numeric"
+        formControlName="alertMinutes"
+        [attr.min]="ranges.alertMinutes.min"
+        [attr.max]="ranges.alertMinutes.max"
+        [attr.aria-invalid]="minutesError ? true : null"
+        [attr.aria-describedby]="describedBy('alertMinutes')"
+      />
+      <p class="ui-field__hint" id="door-alertMinutes-hint">
+        {{ 'monitoring.doorPolicyForm.alertMinutesHint' | translate }}
+      </p>
+      @if (minutesError) {
+        <p class="ui-field__error" id="door-alertMinutes-error">
+          {{ minutesError | translate: ranges.alertMinutes }}
+        </p>
+      }
+    </div>
+
+    @let debounceError = fieldErrorKey('debounceSeconds');
+    <div class="ui-field">
+      <label class="ui-field__label" for="door-debounceSeconds">
+        {{ 'monitoring.doorPolicyForm.debounceSeconds' | translate }}
+      </label>
+      <input
+        class="ui-field__control"
+        id="door-debounceSeconds"
+        type="number"
+        step="1"
+        inputmode="numeric"
+        formControlName="debounceSeconds"
+        [attr.min]="ranges.debounceSeconds.min"
+        [attr.max]="ranges.debounceSeconds.max"
+        [attr.aria-invalid]="debounceError ? true : null"
+        [attr.aria-describedby]="describedBy('debounceSeconds')"
+      />
+      <p class="ui-field__hint" id="door-debounceSeconds-hint">
+        {{ 'monitoring.doorPolicyForm.debounceSecondsHint' | translate }}
+      </p>
+      @if (debounceError) {
+        <p class="ui-field__error" id="door-debounceSeconds-error">
+          {{ debounceError | translate: ranges.debounceSeconds }}
+        </p>
+      }
+    </div>
+  </div>
+
+  <div class="ui-form__actions">
+    <button
+      class="ui-button ui-button--secondary"
+      type="button"
+      [disabled]="pending() || form.pristine"
+      (click)="discard()"
+    >
+      {{ 'monitoring.doorPolicyForm.discard' | translate }}
+    </button>
+    <button class="ui-button ui-button--primary" type="submit" [disabled]="pending()">
+      {{ (pending() ? 'shared.actions.saving' : 'monitoring.doorPolicyForm.save') | translate }}
+    </button>
+  </div>
+</form>

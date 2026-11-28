@@ -34,6 +34,24 @@ export function alertActionErrorKey(failure: MonitoringFailure | null): string {
   }
 }
 
+/**
+ * Resolves the translation key shown when changing the door policy fails.
+ * @param failure - Why it failed.
+ * @returns The translation key.
+ */
+export function policyActionErrorKey(failure: MonitoringFailure | null): string {
+  switch (failure) {
+    case 'VALIDATION_ERROR':
+      return 'monitoring.errors.invalidDoorPolicy';
+    case 'NOT_FOUND':
+      return 'monitoring.errors.equipmentNotFound';
+    case 'ACCESS_DENIED':
+      return 'monitoring.errors.accessDenied';
+    default:
+      return 'monitoring.errors.unexpected';
+  }
+}
+
 /** The translation key describing each state of the live feed. */
 export const LIVE_STATUS_KEYS = {
   idle: 'monitoring.live.connecting',
