@@ -18,7 +18,7 @@ import { LocalizedNumberPipe } from '@shared/presentation/pipes/localized-number
 import { TemperaturePipe } from '@shared/presentation/pipes/temperature.pipe';
 
 const HEIGHT = 280;
-const MARGIN = { top: 16, right: 20, bottom: 32, left: 48 } as const;
+const MARGIN = { top: 32, right: 20, bottom: 32, left: 48 } as const;
 const MIN_WIDTH = 320;
 
 interface ChartPoint {
@@ -142,10 +142,16 @@ export class TemperatureChart {
       segments[segments.length - 1].push(point);
     });
 
-    const xTickCount = Math.min(points.length, Math.max(2, Math.floor((right - left) / 110)));
+    // Time ticks are evenly spaced in time, not by reading index: clustered readings would otherwise
+    // stack their labels on top of each other. The edge labels anchor inward so they are not clipped.
+    const xTickCount =
+      points.length < 2 ? points.length : Math.max(2, Math.floor((right - left) / 120));
     const xTicks = Array.from({ length: xTickCount }, (_, index) => {
-      const point = points[Math.round((index * (points.length - 1)) / Math.max(xTickCount - 1, 1))];
-      return { x: point.x, time: point.sample.at };
+      const time = xTickCount < 2 ? first : first + (index * span) / (xTickCount - 1);
+      const isFirst = xTickCount > 1 && index === 0;
+      const isLast = xTickCount > 1 && index === xTickCount - 1;
+      const anchor = isFirst ? 'start' : isLast ? 'end' : 'middle';
+      return { x: x(time), time: new Date(time), anchor };
     });
 
     return {

@@ -71,7 +71,7 @@
     <text
       class="temperature-chart__axis"
       [attr.x]="chart.left - 8"
-      [attr.y]="chart.top - 4"
+      [attr.y]="chart.top - 16"
       text-anchor="end"
     >
       °C
@@ -107,7 +107,7 @@
         class="temperature-chart__axis"
         [attr.x]="tick.x"
         [attr.y]="chart.bottom + 22"
-        text-anchor="middle"
+        [attr.text-anchor]="tick.anchor"
       >
         {{ tick.time | localizedDate: timeDisplay() }}
       </text>
