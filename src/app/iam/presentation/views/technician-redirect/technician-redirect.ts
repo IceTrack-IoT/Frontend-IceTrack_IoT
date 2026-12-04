@@ -7,8 +7,7 @@ import { Icon } from '@shared/presentation/components/icon/icon';
 import { PublicLayout } from '@shared/presentation/components/public-layout/public-layout';
 
 /**
- * Approved QR code of the IceTrack mobile distribution URL.
- * TODO: Placeholder path; add the approved QR code image at `public/assets/images/mobile-app-qr.png`.
+ * QR code of the IceTrack mobile distribution URL (v1.0.0 APK).
  */
 const MOBILE_APP_QR_CODE_PATH = 'assets/images/mobile-app-qr.png';
 
