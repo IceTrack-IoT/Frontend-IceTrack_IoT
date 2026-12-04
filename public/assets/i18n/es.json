@@ -104,7 +104,29 @@
       "passwordTooLong": "La contraseña es demasiado larga.",
       "passwordMismatch": "Las contraseñas no coinciden."
     },
+    "legal": {
+      "accept": "He leído y acepto la política de privacidad, los términos del servicio y el acuerdo de tratamiento de datos. Acepto que los técnicos vean mi nombre y que quienes completen una orden conmigo conserven mi correo y teléfono.",
+      "newTab": "(se abre en una pestaña nueva)",
+      "required": "Acepta los documentos legales para continuar.",
+      "documents": {
+        "privacy": "Política de privacidad",
+        "terms": "Términos del servicio",
+        "dpa": "Acuerdo de tratamiento de datos",
+        "compliance": "Centro de cumplimiento"
+      }
+    },
+    "legalConsent": {
+      "title": "Revisa nuestros documentos legales actualizados",
+      "subtitle": "Acepta la versión vigente para seguir usando IceTrack.",
+      "changeName": "Cualquier técnico puede encontrarte por tu nombre en el directorio de propietarios.",
+      "changeContact": "Los técnicos que completen una orden contigo conservan tu correo y teléfono.",
+      "changePrivate": "Tu dirección y tu RUC nunca se muestran a nadie.",
+      "accept": "Aceptar y continuar",
+      "accepting": "Guardando…",
+      "failed": "No pudimos guardar tu aceptación. Revisa tu conexión e inténtalo de nuevo."
+    },
     "errors": {
+      "legalDocumentsOutdated": "Los documentos legales cambiaron mientras los leías. Revísalos de nuevo y acepta la versión vigente.",
       "invalidCredentials": "No pudimos iniciar tu sesión. Revisa tu usuario y contraseña e inténtalo de nuevo.",
       "tooManyAttempts": "Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.",
       "googleSignInFailed": "No pudimos continuar con Google. Inténtalo de nuevo o usa el formulario de abajo.",
@@ -335,6 +357,60 @@
       "discard": "Descartar cambios",
       "save": "Guardar umbral",
       "outOfRange": "Ingresa un valor de {{min}} a {{max}} °C."
+    },
+    "thresholdChange": {
+      "pendingTitle": "Cambio de umbral propuesto por un técnico",
+      "pendingLoading": "Comprobando si hay una propuesta de cambio de umbral…",
+      "pendingError": "No pudimos comprobar si un técnico propuso un cambio de umbral.",
+      "range": "{{min}} a {{max}}",
+      "currentRange": "Rango vigente",
+      "proposedRange": "Rango propuesto",
+      "previousRange": "Rango al proponer",
+      "newRange": "Nuevo rango",
+      "technician": "Técnico",
+      "unknownTechnician": "Técnico desconocido",
+      "serviceRequest": "Solicitud de servicio",
+      "serviceRequestLink": "Solicitud de servicio #{{id}}",
+      "requestedAt": "Propuesto el",
+      "resolvedAt": "Resuelto el",
+      "proposedOn": "Propuesto {{date}}",
+      "reason": "Motivo del técnico",
+      "rejectionReason": "Motivo del rechazo",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "supersedeWarning": "Hay una propuesta de un técnico pendiente. Si guardas aquí un umbral distinto, la propuesta quedará reemplazada y se avisará al técnico.",
+      "approveTitle": "¿Aprobar el cambio de umbral?",
+      "approveDescription": "El nuevo rango reemplaza al vigente. La pasarela de monitoreo lo aplica en su próxima sincronización.",
+      "confirmApprove": "Aprobar cambio",
+      "approving": "Aprobando…",
+      "rejectTitle": "¿Rechazar el cambio de umbral?",
+      "rejectDescription": "Se mantiene el umbral vigente. Se avisará al técnico con tu motivo.",
+      "rejectionReasonHint": "Obligatorio. Hasta {{max}} caracteres. El técnico lo verá.",
+      "reasonRequired": "Escribe el motivo del rechazo.",
+      "confirmReject": "Rechazar cambio",
+      "rejecting": "Rechazando…",
+      "approved": "Se aprobó el cambio de umbral. La pasarela de monitoreo aplica el nuevo rango en su próxima sincronización.",
+      "rejected": "Se rechazó el cambio de umbral. Se mantiene el umbral vigente.",
+      "historyTitle": "Propuestas de cambio de umbral",
+      "historySubtitle": "Cambios que los técnicos propusieron para este equipo, del más reciente al más antiguo.",
+      "historyLoading": "Cargando propuestas…",
+      "historyErrorTitle": "No pudimos cargar las propuestas de cambio de umbral.",
+      "historyEmptyTitle": "Aún no hay propuestas",
+      "historyEmptyMessage": "Aquí aparecerán los cambios de umbral que los técnicos propongan desde la aplicación móvil.",
+      "historyRefreshFailed": "No pudimos actualizar las propuestas. La lista puede estar desactualizada.",
+      "errors": {
+        "alreadyResolved": "Esta propuesta ya se resolvió. La volvimos a cargar.",
+        "alreadyResolvedAs": "Esta propuesta ya no está pendiente: ahora está {{status}}. La volvimos a cargar.",
+        "notFound": "Esta propuesta no existe o no es de tu equipo. Volvimos a cargar las propuestas.",
+        "invalidReason": "Se rechazó el motivo. Escribe un motivo de hasta 500 caracteres."
+      }
+    },
+    "thresholdChangeStatus": {
+      "PENDING": "Pendiente",
+      "APPROVED": "Aprobada",
+      "REJECTED": "Rechazada",
+      "CANCELED": "Cancelada",
+      "SUPERSEDED": "Reemplazada"
     },
     "coverageArea": {
       "LIMA_METROPOLITANA": "Lima Metropolitana",
@@ -1154,7 +1230,8 @@
       "MAINTENANCE_WINDOW": "Ventana de mantenimiento",
       "UNLINKED_MAINTENANCE_WINDOW": "Mantenimiento sin solicitud de servicio",
       "DOOR_OPEN": "Puerta abierta",
-      "MAINTENANCE_BUTTON_LIMIT": "Límite del botón de mantenimiento"
+      "MAINTENANCE_BUTTON_LIMIT": "Límite del botón de mantenimiento",
+      "THRESHOLD_CHANGE_REQUEST": "Propuesta de cambio de umbral"
     },
     "bell": {
       "label": "Notificaciones",
@@ -1246,6 +1323,9 @@
           "SAFETY_LIMIT": "Se cerró la ventana de mantenimiento de {{equipment_name}} porque la temperatura alcanzó el límite de seguridad."
         },
         "button_limit_reached": "Se rechazó una pulsación del botón de mantenimiento de {{equipment_name}}: ya abrió el máximo de ventanas permitidas en 24 horas."
+      },
+      "threshold_change": {
+        "requested": "{{technician_name}} propuso cambiar el umbral de {{equipment_name}} a {{min_celsius}} °C – {{max_celsius}} °C. Motivo: {{reason}}"
       }
     }
   },
@@ -1396,6 +1476,10 @@
     }
   },
   "profiles": {
+    "legal": {
+      "title": "Documentos legales",
+      "description": "Los documentos que aceptaste para usar IceTrack. Se abren en el sitio web de IceTrack."
+    },
     "cardType": {
       "MONITORED_EQUIPMENT": "Equipos monitoreados",
       "OPEN_ALERTS": "Alertas abiertas",

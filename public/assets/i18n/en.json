@@ -104,7 +104,29 @@
       "passwordTooLong": "The password is too long.",
       "passwordMismatch": "The passwords don't match."
     },
+    "legal": {
+      "accept": "I have read and accept the privacy policy, the terms of service and the data processing agreement. I agree that technicians can see my name, and that technicians who complete an order with me keep my email and phone.",
+      "newTab": "(opens in a new tab)",
+      "required": "Accept the legal documents to continue.",
+      "documents": {
+        "privacy": "Privacy policy",
+        "terms": "Terms of service",
+        "dpa": "Data processing agreement",
+        "compliance": "Compliance center"
+      }
+    },
+    "legalConsent": {
+      "title": "Review our updated legal documents",
+      "subtitle": "Accept the version in force to keep using IceTrack.",
+      "changeName": "Any technician can find you by name in the owner directory.",
+      "changeContact": "Technicians who complete an order with you keep your email and phone.",
+      "changePrivate": "Your address and RUC are never shown to anyone.",
+      "accept": "Accept and continue",
+      "accepting": "Saving…",
+      "failed": "We couldn't save your acceptance. Check your connection and try again."
+    },
     "errors": {
+      "legalDocumentsOutdated": "The legal documents changed while you were reading them. Review them again and accept the current version.",
       "invalidCredentials": "We couldn't sign you in. Check your username and password and try again.",
       "tooManyAttempts": "Too many failed attempts. Wait a few minutes and try again.",
       "googleSignInFailed": "We couldn't continue with Google. Try again, or use the form below.",
@@ -335,6 +357,60 @@
       "discard": "Discard changes",
       "save": "Save threshold",
       "outOfRange": "Enter a value from {{min}} to {{max}} °C."
+    },
+    "thresholdChange": {
+      "pendingTitle": "Threshold change proposed by a technician",
+      "pendingLoading": "Checking for a threshold change proposal…",
+      "pendingError": "We couldn't check whether a technician proposed a threshold change.",
+      "range": "{{min}} to {{max}}",
+      "currentRange": "Current range",
+      "proposedRange": "Proposed range",
+      "previousRange": "Range when proposed",
+      "newRange": "New range",
+      "technician": "Technician",
+      "unknownTechnician": "Unknown technician",
+      "serviceRequest": "Service request",
+      "serviceRequestLink": "Service request #{{id}}",
+      "requestedAt": "Proposed on",
+      "resolvedAt": "Resolved on",
+      "proposedOn": "Proposed {{date}}",
+      "reason": "Technician's reason",
+      "rejectionReason": "Reason for rejection",
+      "approve": "Approve",
+      "reject": "Reject",
+      "supersedeWarning": "A technician's proposal is pending. If you save a different threshold here, the proposal is replaced and the technician is notified.",
+      "approveTitle": "Approve the threshold change?",
+      "approveDescription": "The new range replaces the current one. The monitoring gateway applies it on its next sync.",
+      "confirmApprove": "Approve change",
+      "approving": "Approving…",
+      "rejectTitle": "Reject the threshold change?",
+      "rejectDescription": "The current threshold is kept. The technician is notified with your reason.",
+      "rejectionReasonHint": "Required. Up to {{max}} characters. The technician will see it.",
+      "reasonRequired": "Enter the reason for the rejection.",
+      "confirmReject": "Reject change",
+      "rejecting": "Rejecting…",
+      "approved": "The threshold change was approved. The monitoring gateway applies the new range on its next sync.",
+      "rejected": "The threshold change was rejected. The current threshold is kept.",
+      "historyTitle": "Threshold change proposals",
+      "historySubtitle": "Changes technicians proposed for this equipment, newest first.",
+      "historyLoading": "Loading proposals…",
+      "historyErrorTitle": "We couldn't load the threshold change proposals.",
+      "historyEmptyTitle": "No proposals yet",
+      "historyEmptyMessage": "Threshold changes proposed by technicians from the mobile app will appear here.",
+      "historyRefreshFailed": "We couldn't refresh the proposals. The list may be out of date.",
+      "errors": {
+        "alreadyResolved": "This proposal was already resolved. We reloaded it.",
+        "alreadyResolvedAs": "This proposal is no longer pending: it is now {{status}}. We reloaded it.",
+        "notFound": "This proposal doesn't exist or isn't for your equipment. We reloaded the proposals.",
+        "invalidReason": "The reason was rejected. Enter a reason of up to 500 characters."
+      }
+    },
+    "thresholdChangeStatus": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELED": "Canceled",
+      "SUPERSEDED": "Superseded"
     },
     "coverageArea": {
       "LIMA_METROPOLITANA": "Metropolitan Lima",
@@ -1154,7 +1230,8 @@
       "MAINTENANCE_WINDOW": "Maintenance window",
       "UNLINKED_MAINTENANCE_WINDOW": "Maintenance without a service request",
       "DOOR_OPEN": "Door open",
-      "MAINTENANCE_BUTTON_LIMIT": "Maintenance button limit"
+      "MAINTENANCE_BUTTON_LIMIT": "Maintenance button limit",
+      "THRESHOLD_CHANGE_REQUEST": "Threshold change proposal"
     },
     "bell": {
       "label": "Notifications",
@@ -1246,6 +1323,9 @@
           "SAFETY_LIMIT": "The maintenance window on {{equipment_name}} was closed because the temperature reached the safety limit."
         },
         "button_limit_reached": "A maintenance button press on {{equipment_name}} was rejected: it already opened the maximum number of windows allowed in 24 hours."
+      },
+      "threshold_change": {
+        "requested": "{{technician_name}} proposed changing the threshold of {{equipment_name}} to {{min_celsius}} °C – {{max_celsius}} °C. Reason: {{reason}}"
       }
     }
   },
@@ -1396,6 +1476,10 @@
     }
   },
   "profiles": {
+    "legal": {
+      "title": "Legal documents",
+      "description": "The documents you accepted to use IceTrack. They open on the IceTrack website."
+    },
     "cardType": {
       "MONITORED_EQUIPMENT": "Monitored equipment",
       "OPEN_ALERTS": "Open alerts",
