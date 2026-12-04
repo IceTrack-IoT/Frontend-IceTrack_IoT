@@ -1,0 +1,203 @@
+<div class="ui-stack">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-page-header__eyebrow">{{ 'profiles.technicians.eyebrow' | translate }}</p>
+      <h1 class="ui-page-header__title">{{ 'profiles.technicians.title' | translate }}</h1>
+      <p class="ui-page-header__subtitle">{{ 'profiles.technicians.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  <section class="ui-panel" aria-labelledby="technician-directory-title">
+    <div class="ui-panel__header">
+      <div>
+        <h2 class="ui-panel__title" id="technician-directory-title">
+          {{ 'profiles.technicians.directory' | translate }}
+        </h2>
+        <p class="ui-panel__subtitle" role="status" aria-live="polite">
+          @if (status() === 'ready') {
+            {{ 'profiles.technicians.found' | translate: { count: total() } }}
+          }
+        </p>
+      </div>
+    </div>
+
+    <form class="ui-toolbar technician-directory__filters" role="search" [formGroup]="filters">
+      <div class="ui-field technician-directory__search">
+        <label class="ui-field__label" for="technician-search">
+          {{ 'profiles.technicians.search' | translate }}
+        </label>
+        <input
+          class="ui-field__control"
+          id="technician-search"
+          type="search"
+          autocomplete="off"
+          formControlName="search"
+          [attr.maxlength]="searchMaxLength"
+          [placeholder]="'profiles.technicians.searchPlaceholder' | translate"
+          aria-describedby="technician-search-hint"
+        />
+        <p class="ui-field__hint" id="technician-search-hint">
+          {{
+            (searchTooShort()
+              ? 'profiles.technicians.searchTooShort'
+              : 'profiles.technicians.searchHint'
+            ) | translate: { min: searchMinLength }
+          }}
+        </p>
+      </div>
+      <div class="ui-field">
+        <label class="ui-field__label" for="technician-speciality">
+          {{ 'profiles.technicians.speciality' | translate }}
+        </label>
+        <input
+          class="ui-field__control"
+          id="technician-speciality"
+          type="text"
+          autocomplete="off"
+          formControlName="speciality"
+          [placeholder]="'profiles.technicians.specialityPlaceholder' | translate"
+        />
+      </div>
+      <div class="ui-field">
+        <label class="ui-field__label" for="technician-rating">
+          {{ 'profiles.technicians.minRating' | translate }}
+        </label>
+        <select class="ui-field__control" id="technician-rating" formControlName="minRating">
+          <option [ngValue]="'ANY'">{{ 'profiles.technicians.anyRating' | translate }}</option>
+          @for (rating of minRatings; track rating) {
+            <option [ngValue]="rating">
+              {{
+                'profiles.technicians.ratingAtLeast'
+                  | translate: { rating: (rating | localizedNumber: 1) }
+              }}
+            </option>
+          }
+        </select>
+      </div>
+      <div class="ui-field">
+        <label class="ui-field__label" for="technician-sort">
+          {{ 'profiles.technicians.sort' | translate }}
+        </label>
+        <select class="ui-field__control" id="technician-sort" formControlName="sort">
+          @for (sort of sorts; track sort) {
+            <option [ngValue]="sort">{{ 'profiles.technicians.sorts.' + sort | translate }}</option>
+          }
+        </select>
+      </div>
+      <label class="technician-directory__served">
+        <input type="checkbox" formControlName="servedMe" />
+        {{ 'profiles.technicians.servedMe' | translate }}
+      </label>
+    </form>
+
+    @switch (status()) {
+      @case ('loading') {
+        <app-state-panel kind="loading" [heading]="'profiles.technicians.loading' | translate" />
+      }
+      @case ('throttled') {
+        <app-state-panel
+          kind="error"
+          [heading]="'profiles.technicians.throttledTitle' | translate"
+          [message]="'profiles.technicians.throttledMessage' | translate"
+        >
+          <button class="ui-button ui-button--primary" type="button" (click)="reload()">
+            <app-icon class="ui-button__icon" name="refresh" />
+            {{ 'shared.actions.retry' | translate }}
+          </button>
+        </app-state-panel>
+      }
+      @case ('error') {
+        <app-state-panel
+          kind="error"
+          [heading]="'profiles.technicians.errorTitle' | translate"
+          [message]="'shared.states.errorMessage' | translate"
+        >
+          <button class="ui-button ui-button--primary" type="button" (click)="reload()">
+            <app-icon class="ui-button__icon" name="refresh" />
+            {{ 'shared.actions.retry' | translate }}
+          </button>
+        </app-state-panel>
+      }
+      @default {
+        @if (items().length === 0) {
+          @if (store.filtered()) {
+            <app-state-panel
+              kind="empty"
+              [heading]="'profiles.technicians.noMatchesTitle' | translate"
+              [message]="'profiles.technicians.noMatchesMessage' | translate"
+            >
+              <button class="ui-button ui-button--secondary" type="button" (click)="clearFilters()">
+                {{ 'profiles.technicians.clearFilters' | translate }}
+              </button>
+            </app-state-panel>
+          } @else {
+            <app-state-panel
+              kind="empty"
+              [heading]="'profiles.technicians.emptyTitle' | translate"
+              [message]="'profiles.technicians.emptyMessage' | translate"
+            />
+          }
+        } @else {
+          <div
+            class="ui-table-scroll"
+            role="region"
+            tabindex="0"
+            [attr.aria-label]="'profiles.technicians.directory' | translate"
+          >
+            <table class="ui-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'profiles.technicians.name' | translate }}</th>
+                  <th scope="col">{{ 'profiles.technicians.speciality' | translate }}</th>
+                  <th scope="col">{{ 'profiles.technicians.rating' | translate }}</th>
+                  <th scope="col">{{ 'profiles.technicians.completedServices' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (technician of items(); track technician.id) {
+                  <tr>
+                    <td>
+                      <a class="ui-link" [routerLink]="['/technicians', technician.id]">{{
+                        technician.full_name
+                      }}</a>
+                      <span class="ui-table__secondary">{{
+                        'profiles.technicians.certification'
+                          | translate: { number: technician.certification_number }
+                      }}</span>
+                      @if (technician.served_me) {
+                        <span class="ui-tag ui-tag--info">{{
+                          'profiles.technicians.servedMeTag' | translate
+                        }}</span>
+                      }
+                    </td>
+                    <td>{{ technician.speciality }}</td>
+                    <td>
+                      @if (technician.rating !== null) {
+                        <span class="technician-directory__rating">
+                          <app-icon class="technician-directory__star" name="star-filled" />
+                          {{
+                            'profiles.technicians.ratingValue'
+                              | translate: { rating: (technician.rating | localizedNumber: 1) }
+                          }}
+                        </span>
+                      } @else {
+                        {{ 'profiles.technicians.noRatings' | translate }}
+                      }
+                    </td>
+                    <td>{{ technician.completed_services }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <app-pagination
+            class="technician-directory__pagination"
+            [page]="page()"
+            [pageCount]="pageCount()"
+            (pageChange)="setPage($event)"
+          />
+        }
+      }
+    }
+  </section>
+</div>

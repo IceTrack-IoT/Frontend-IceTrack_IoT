@@ -1,0 +1,9 @@
+.technician-profile__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.technician-profile__star {
+  color: var(--tone-warning-fg);
+}

@@ -15,6 +15,7 @@ export class TechnicianPublicProfile implements BaseEntity {
   private readonly _completed_services: number;
   private readonly _average_rating: number | null;
   private readonly _rating_available: boolean;
+  private readonly _served_me: boolean;
 
   /**
    * @param publicProfile - An object containing the properties of the public profile.
@@ -27,6 +28,7 @@ export class TechnicianPublicProfile implements BaseEntity {
     completed_services: number;
     average_rating: number | null;
     rating_available: boolean;
+    served_me: boolean;
   }) {
     this._id = publicProfile.id;
     this._full_name = publicProfile.full_name;
@@ -35,6 +37,7 @@ export class TechnicianPublicProfile implements BaseEntity {
     this._completed_services = publicProfile.completed_services;
     this._average_rating = publicProfile.average_rating;
     this._rating_available = publicProfile.rating_available;
+    this._served_me = publicProfile.served_me;
   }
 
   get id(): number {
@@ -60,6 +63,10 @@ export class TechnicianPublicProfile implements BaseEntity {
   /** Whether the technician has been reviewed, so `average_rating` is available. */
   get rating_available(): boolean {
     return this._rating_available;
+  }
+  /** Whether the technician completed at least one service request of the signed-in owner. */
+  get served_me(): boolean {
+    return this._served_me;
   }
 
   /**

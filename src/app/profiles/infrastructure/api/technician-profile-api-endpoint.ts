@@ -1,6 +1,7 @@
 import { type HttpClient, HttpParams } from '@angular/common/http';
 import type { Observable } from 'rxjs';
 import { environment } from '@env/environment';
+import type { TechnicianDirectoryQuery } from '@profiles/application/contracts/technician-directory-query';
 import type { TechnicianProfileResource } from '@profiles/infrastructure/api/technician-profile.response';
 import type {
   PagedTechnicianPublicProfileResource,
@@ -27,14 +28,31 @@ export class TechnicianProfileApiEndpoint {
   }
 
   /**
-   * Retrieves one page of the public technician directory, ordered by name
-   * (`GET /profiles/technicians/public?page&size`).
-   * @param page - The zero-based page index.
-   * @param size - The page size, from 1 to 100.
+   * Retrieves one page of the public technician directory
+   * (`GET /profiles/technicians/public?search&speciality&min_rating&served_me&sort&page&size`). Filters
+   * left empty are not sent.
+   * @param query - The search, filters, order and page; the search is sent as it comes.
    * @returns An Observable of the PagedTechnicianPublicProfileResource.
    */
-  getPublicDirectory(page: number, size: number): Observable<PagedTechnicianPublicProfileResource> {
-    const params = new HttpParams().set('page', page).set('size', size);
+  getPublicDirectory(
+    query: TechnicianDirectoryQuery,
+  ): Observable<PagedTechnicianPublicProfileResource> {
+    let params = new HttpParams()
+      .set('sort', query.sort)
+      .set('page', query.page)
+      .set('size', query.size);
+    if (query.search !== '') {
+      params = params.set('search', query.search);
+    }
+    if (query.speciality !== '') {
+      params = params.set('speciality', query.speciality);
+    }
+    if (query.minRating !== null) {
+      params = params.set('min_rating', query.minRating);
+    }
+    if (query.servedMe) {
+      params = params.set('served_me', true);
+    }
     return this.http.get<PagedTechnicianPublicProfileResource>(this.publicDirectoryEndpointUrl, {
       params,
     });

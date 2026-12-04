@@ -23,6 +23,7 @@ const OWNER_NAVIGATION: readonly NavigationItem[] = [
   { path: '/assets/equipment', labelKey: 'shared.navigation.equipment', icon: 'fridge' },
   { path: '/devices', labelKey: 'shared.navigation.devices', icon: 'cpu' },
   { path: '/service-requests', labelKey: 'shared.navigation.serviceRequests', icon: 'tools' },
+  { path: '/technicians', labelKey: 'shared.navigation.technicians', icon: 'user' },
   { path: '/reports', labelKey: 'shared.navigation.reports', icon: 'report-analytics' },
 ];
 

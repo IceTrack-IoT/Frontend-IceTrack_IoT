@@ -39,6 +39,7 @@ export class TechnicianProfileAssembler {
       completed_services: resource.completed_services,
       average_rating: resource.average_rating ?? null,
       rating_available: resource.rating_available,
+      served_me: resource.served_me ?? false,
     });
   }
 }

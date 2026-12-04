@@ -6,6 +6,7 @@ import type { OwnerProfile } from '@profiles/domain/model/owner-profile.entity';
 import type { TechnicianProfile } from '@profiles/domain/model/technician-profile.entity';
 import type { TechnicianPublicProfile } from '@profiles/domain/model/technician-public-profile.entity';
 import type { TechnicianPublicProfilePage } from '@profiles/application/contracts/technician-public-profile-page';
+import type { TechnicianDirectoryQuery } from '@profiles/application/contracts/technician-directory-query';
 import type { OwnerProfileUpdate } from '@profiles/application/contracts/owner-profile-update';
 import type { ProfilesPort } from '@profiles/application/ports/profiles.port';
 import { OwnerProfileApiEndpoint } from '@profiles/infrastructure/api/owner-profile-api-endpoint';
@@ -57,10 +58,9 @@ export class ProfilesApi extends BaseApi implements ProfilesPort {
   }
 
   listTechnicianPublicProfiles(
-    page: number,
-    size: number,
+    query: TechnicianDirectoryQuery,
   ): Observable<TechnicianPublicProfilePage> {
-    return this.technicianProfilesEndpoint.getPublicDirectory(page, size).pipe(
+    return this.technicianProfilesEndpoint.getPublicDirectory(query).pipe(
       map((resource) => ({
         items: resource.content.map((item) =>
           this.technicianProfileAssembler.toPublicProfileFromResource(item),

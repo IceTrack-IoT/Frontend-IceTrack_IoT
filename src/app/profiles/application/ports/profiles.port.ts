@@ -3,6 +3,7 @@ import type { OwnerProfile } from '@profiles/domain/model/owner-profile.entity';
 import type { TechnicianProfile } from '@profiles/domain/model/technician-profile.entity';
 import type { TechnicianPublicProfile } from '@profiles/domain/model/technician-public-profile.entity';
 import type { TechnicianPublicProfilePage } from '@profiles/application/contracts/technician-public-profile-page';
+import type { TechnicianDirectoryQuery } from '@profiles/application/contracts/technician-directory-query';
 import type { OwnerProfileUpdate } from '@profiles/application/contracts/owner-profile-update';
 
 /**
@@ -53,14 +54,14 @@ export abstract class ProfilesPort {
   abstract getTechnicianPublicProfile(technicianId: number): Observable<TechnicianPublicProfile>;
 
   /**
-   * Lists one page of the public technician directory, ordered by name, with the statistics of each
-   * technician and no contact data.
-   * @param page - The zero-based page index.
-   * @param size - The number of technicians per page, from 1 to 100.
+   * Lists one page of the public technician directory, searched, filtered, ordered and paged by the
+   * backend, with the statistics of each technician and no contact data. Fails with ProfilesError code
+   * `VALIDATION_ERROR` for a search outside 2 to 100 characters and `TOO_MANY_REQUESTS` when the owner read
+   * the directories more than 60 times in a minute.
+   * @param query - The search, filters, order and page.
    * @returns An Observable of the page.
    */
   abstract listTechnicianPublicProfiles(
-    page: number,
-    size: number,
+    query: TechnicianDirectoryQuery,
   ): Observable<TechnicianPublicProfilePage>;
 }

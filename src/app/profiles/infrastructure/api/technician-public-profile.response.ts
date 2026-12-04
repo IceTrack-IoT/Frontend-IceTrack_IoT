@@ -1,6 +1,6 @@
 /**
- * TechnicianPublicProfileResource is returned by `GET /profiles/technicians/{technicianId}/public`. It
- * never carries contact data.
+ * TechnicianPublicProfileResource is returned by `GET /profiles/technicians/{technicianId}/public` and in
+ * the pages of `GET /profiles/technicians/public`. It never carries contact data.
  */
 export interface TechnicianPublicProfileResource {
   id: number;
@@ -11,6 +11,8 @@ export interface TechnicianPublicProfileResource {
   /** Between 1 and 5; null until the technician's first review. */
   average_rating: number | null;
   rating_available: boolean;
+  /** Whether the technician completed a service request of the calling owner; absent on older backends. */
+  served_me?: boolean;
 }
 
 /**

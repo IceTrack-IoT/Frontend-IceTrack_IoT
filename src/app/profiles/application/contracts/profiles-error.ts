@@ -10,6 +10,7 @@ export const PROFILES_ERROR_CODES = [
   'DASHBOARD_CARD_NOT_FOUND',
   'DASHBOARD_CONFIG_CONFLICT',
   'CONCURRENT_MODIFICATION_CONFLICT',
+  'TOO_MANY_REQUESTS',
 ] as const;
 
 export type ProfilesErrorCode = (typeof PROFILES_ERROR_CODES)[number];

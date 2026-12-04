@@ -22,6 +22,14 @@ const ownerProfileSettings = () =>
   import('@profiles/presentation/views/owner-profile-settings/owner-profile-settings').then(
     (m) => m.OwnerProfileSettings,
   );
+const technicianDirectory = () =>
+  import('@profiles/presentation/views/technician-directory/technician-directory').then(
+    (m) => m.TechnicianDirectory,
+  );
+const technicianPublicProfile = () =>
+  import('@profiles/presentation/views/technician-public-profile/technician-public-profile').then(
+    (m) => m.TechnicianPublicProfileView,
+  );
 const monitoringRoutes = () =>
   import('@monitoring/presentation/monitoring.routes').then((m) => m.MonitoringRoutes);
 const assetsRoutes = () => import('@assets/presentation/assets.routes').then((m) => m.AssetsRoutes);
@@ -65,6 +73,8 @@ export const routes: Routes = [
       { path: 'assets', loadChildren: assetsRoutes },
       { path: 'devices', loadChildren: deviceRoutes },
       { path: 'service-requests', loadChildren: serviceRequestsRoutes },
+      { path: 'technicians', loadComponent: technicianDirectory },
+      { path: 'technicians/:technicianId', loadComponent: technicianPublicProfile },
       { path: 'notifications', loadChildren: notificationsRoutes },
       { path: 'reports', loadChildren: reportingRoutes },
       {

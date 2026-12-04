@@ -1,13 +1,22 @@
 import { inject, Injectable } from '@angular/core';
-import { map, type Observable } from 'rxjs';
+import { catchError, map, type Observable, throwError } from 'rxjs';
 import type { TechnicianPublicProfile } from '@profiles/domain/model/technician-public-profile.entity';
 import { LoadTechnicianDirectoryUseCase } from '@profiles/application/use-cases/load-technician-directory.use-case';
 import { LoadTechnicianPublicProfileUseCase } from '@profiles/application/use-cases/load-technician-public-profile.use-case';
+import { SearchTechnicianDirectoryUseCase } from '@profiles/application/use-cases/search-technician-directory.use-case';
+import { INITIAL_TECHNICIAN_DIRECTORY_QUERY } from '@profiles/application/contracts/technician-directory-query';
+import { ProfilesError } from '@profiles/application/contracts/profiles-error';
+import { ServiceRequestsError } from '@service/application/contracts/service-requests-error';
 import type {
   TechnicianCandidate,
+  TechnicianCandidatePage,
+  TechnicianCandidateSearch,
   TechnicianSummary,
 } from '@service/application/contracts/technician-candidate';
 import type { TechnicianProfilePort } from '@service/application/ports/technician-profile.port';
+
+/** The candidates shown per page of the assignment dialog. */
+const CANDIDATES_PAGE_SIZE = 10;
 
 /**
  * TechnicianProfileFacade implements the TechnicianProfilePort of Service Request Management with the
@@ -21,6 +30,7 @@ import type { TechnicianProfilePort } from '@service/application/ports/technicia
 export class TechnicianProfileFacade implements TechnicianProfilePort {
   private readonly loadTechnicianDirectoryUseCase = inject(LoadTechnicianDirectoryUseCase);
   private readonly loadTechnicianPublicProfileUseCase = inject(LoadTechnicianPublicProfileUseCase);
+  private readonly searchTechnicianDirectoryUseCase = inject(SearchTechnicianDirectoryUseCase);
 
   listTechnicians(): Observable<TechnicianSummary[]> {
     return this.loadTechnicianDirectoryUseCase
@@ -28,10 +38,35 @@ export class TechnicianProfileFacade implements TechnicianProfilePort {
       .pipe(map((profiles) => profiles.map((profile) => toSummary(profile))));
   }
 
-  listTechnicianCandidates(): Observable<TechnicianCandidate[]> {
-    return this.loadTechnicianDirectoryUseCase
-      .execute()
-      .pipe(map((profiles) => profiles.map((profile) => toCandidate(profile))));
+  searchTechnicianCandidates(
+    search: TechnicianCandidateSearch,
+  ): Observable<TechnicianCandidatePage> {
+    return this.searchTechnicianDirectoryUseCase
+      .execute({
+        ...INITIAL_TECHNICIAN_DIRECTORY_QUERY,
+        search: search.search,
+        page: search.page,
+        size: CANDIDATES_PAGE_SIZE,
+      })
+      .pipe(
+        map((page) => ({
+          items: page.items.map((profile) => toCandidate(profile)),
+          page: page.page,
+          totalPages: page.totalPages,
+          totalElements: page.totalElements,
+        })),
+        // Service Request Management tells a throttled search apart to ask the owner to wait.
+        catchError((error: unknown) =>
+          throwError(() =>
+            error instanceof ProfilesError && error.code === 'TOO_MANY_REQUESTS'
+              ? new ServiceRequestsError(
+                  'TOO_MANY_REQUESTS',
+                  'The technician search was throttled.',
+                )
+              : error,
+          ),
+        ),
+      );
   }
 
   getTechnicianCandidate(technicianId: number): Observable<TechnicianCandidate> {

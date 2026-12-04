@@ -1,0 +1,98 @@
+<div class="ui-stack">
+  <a class="ui-link ui-back-link" routerLink="/technicians">
+    <app-icon name="arrow-left" />
+    {{ 'profiles.technicianProfile.back' | translate }}
+  </a>
+
+  @switch (status()) {
+    @case ('loading') {
+      <h1 class="visually-hidden">{{ 'profiles.technicianProfile.title' | translate }}</h1>
+      <app-state-panel
+        kind="loading"
+        [heading]="'profiles.technicianProfile.loading' | translate"
+      />
+    }
+    @case ('error') {
+      <h1 class="visually-hidden">{{ 'profiles.technicianProfile.title' | translate }}</h1>
+      <app-state-panel
+        kind="error"
+        [heading]="'profiles.technicianProfile.errorTitle' | translate"
+        [message]="'shared.states.errorMessage' | translate"
+      >
+        <button class="ui-button ui-button--primary" type="button" (click)="load()">
+          <app-icon class="ui-button__icon" name="refresh" />
+          {{ 'shared.actions.retry' | translate }}
+        </button>
+      </app-state-panel>
+    }
+    @case ('not-found') {
+      <h1 class="visually-hidden">{{ 'profiles.technicianProfile.title' | translate }}</h1>
+      <app-state-panel
+        kind="empty"
+        [heading]="'profiles.technicianProfile.notFoundTitle' | translate"
+        [message]="'profiles.technicianProfile.notFoundMessage' | translate"
+      />
+    }
+    @default {
+      @if (profile(); as technician) {
+        <header class="ui-page-header">
+          <div>
+            <p class="ui-page-header__eyebrow">{{ 'profiles.technicians.eyebrow' | translate }}</p>
+            <h1 class="ui-page-header__title">{{ technician.full_name }}</h1>
+            <p class="ui-page-header__subtitle">{{ technician.speciality }}</p>
+          </div>
+          <div class="ui-page-header__actions">
+            <a class="ui-button ui-button--primary" routerLink="/service-requests">
+              <app-icon class="ui-button__icon" name="tools" />
+              {{ 'profiles.technicianProfile.assign' | translate }}
+            </a>
+          </div>
+        </header>
+
+        @if (technician.served_me) {
+          <p class="ui-alert ui-alert--info">
+            <app-icon class="ui-alert__icon" name="circle-check" />
+            {{ 'profiles.technicianProfile.servedMe' | translate }}
+          </p>
+        }
+
+        <section class="ui-panel" aria-labelledby="technician-profile-details">
+          <h2 class="ui-panel__title" id="technician-profile-details">
+            {{ 'profiles.technicianProfile.details' | translate }}
+          </h2>
+          <dl class="ui-details">
+            <div>
+              <dt>{{ 'profiles.technicians.speciality' | translate }}</dt>
+              <dd>{{ technician.speciality }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'profiles.technicianProfile.certification' | translate }}</dt>
+              <dd>{{ technician.certification_number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'profiles.technicians.rating' | translate }}</dt>
+              <dd>
+                @if (technician.rating !== null) {
+                  <span class="technician-profile__rating">
+                    <app-icon class="technician-profile__star" name="star-filled" />
+                    {{
+                      'profiles.technicians.ratingValue'
+                        | translate: { rating: (technician.rating | localizedNumber: 1) }
+                    }}
+                  </span>
+                } @else {
+                  {{ 'profiles.technicianProfile.noRatings' | translate }}
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'profiles.technicians.completedServices' | translate }}</dt>
+              <dd>{{ technician.completed_services }}</dd>
+            </div>
+          </dl>
+          <p class="ui-field__hint">{{ 'profiles.technicianProfile.assignHint' | translate }}</p>
+        </section>
+      }
+    }
+  }
+</div>
