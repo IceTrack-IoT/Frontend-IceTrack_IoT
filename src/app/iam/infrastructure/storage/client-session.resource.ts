@@ -27,6 +27,8 @@ export interface ClientSessionResource {
   /** Access token expiration as epoch milliseconds. */
   readonly token_expires_at: number;
   readonly user: ClientSessionUserResource;
+  /** Whether the account still has to accept the legal documents; absent from sessions stored earlier. */
+  readonly legal_consent_required?: boolean;
 }
 
 /**

@@ -10,6 +10,7 @@ import {
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { LEGAL_DOCUMENTS_VERSION } from '@iam/domain/value-objects/legal-documents';
 import { IamStore } from '@iam/application/iam-store';
 import {
   authenticationContinuationUrl,
@@ -17,6 +18,7 @@ import {
   GOOGLE_REGISTRATION_URL,
 } from '@iam/presentation/authentication-continuation';
 import { registrationErrorKey } from '@iam/presentation/authentication-feedback';
+import { LegalConsentCheckbox } from '@iam/presentation/components/legal-consent-checkbox/legal-consent-checkbox';
 import { phoneValidators, rucValidators } from '@iam/presentation/owner-registration-validators';
 import { PublicLayout } from '@shared/presentation/components/public-layout/public-layout';
 
@@ -43,7 +45,7 @@ const PATTERN_ERROR_KEYS: Partial<Record<CompleteRegistrationControl, string>> =
  * view continues to the account link or the technician redirect.
  */
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PublicLayout],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PublicLayout, LegalConsentCheckbox],
   selector: 'app-complete-google-registration',
   styleUrls: [
     '../../styles/iam-card.css',
@@ -66,6 +68,7 @@ export class CompleteGoogleRegistration {
     city: ['', Validators.required],
     postalCode: ['', Validators.required],
     country: ['', Validators.required],
+    acceptLegalDocuments: [false, Validators.requiredTrue],
   });
 
   /**
@@ -107,9 +110,13 @@ export class CompleteGoogleRegistration {
       this.focusFirstInvalidField();
       return;
     }
-    const { ruc, ...profile } = this.form.getRawValue();
+    const { ruc, acceptLegalDocuments: _accepted, ...profile } = this.form.getRawValue();
     this.submitted.set(true);
-    this.iamStore.completeGoogleOwnerRegistration({ ...profile, ruc: Number(ruc) });
+    this.iamStore.completeGoogleOwnerRegistration({
+      ...profile,
+      ruc: Number(ruc),
+      acceptedLegalVersion: LEGAL_DOCUMENTS_VERSION,
+    });
   }
 
   protected fieldErrorKey(name: CompleteRegistrationControl): string | null {

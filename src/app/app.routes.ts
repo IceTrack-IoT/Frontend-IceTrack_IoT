@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 import { authenticatedLandingRedirect } from '@iam/presentation/guards/authenticated-landing.redirect';
 import { ownerOnlyGuard } from '@iam/presentation/guards/owner-only.guard';
+import { createLegalDocumentLinks } from '@iam/presentation/legal-document-links';
 import { createSignOutAction } from '@iam/presentation/sign-out-action';
 import { createSignedInAccount } from '@iam/presentation/signed-in-account';
 import { HEADER_ACTIONS_OUTLET } from '@shared/presentation/components/private-layout/header-actions-outlet';
+import { LEGAL_DOCUMENT_LINKS } from '@shared/presentation/components/private-layout/legal-document-links';
 import { SIGN_OUT_ACTION } from '@shared/presentation/components/private-layout/sign-out-action';
 import { SIGNED_IN_ACCOUNT } from '@shared/presentation/components/private-layout/signed-in-account';
 
@@ -45,6 +47,7 @@ export const routes: Routes = [
     providers: [
       { provide: SIGN_OUT_ACTION, useFactory: createSignOutAction },
       { provide: SIGNED_IN_ACCOUNT, useFactory: createSignedInAccount },
+      { provide: LEGAL_DOCUMENT_LINKS, useFactory: createLegalDocumentLinks },
     ],
     children: [
       { path: '', outlet: HEADER_ACTIONS_OUTLET, loadComponent: notificationBell },

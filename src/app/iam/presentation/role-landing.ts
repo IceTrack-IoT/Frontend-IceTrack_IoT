@@ -6,6 +6,9 @@ import { Role } from '@iam/domain/value-objects/role';
  */
 export type RoleLanding = 'owner-home' | 'technician-redirect' | 'unauthorized';
 
+/** Where an owner accepts the legal documents in force before using the platform. */
+export const LEGAL_CONSENT_URL = '/iam/legal-consent';
+
 export const ROLE_LANDING_URLS: Readonly<Record<RoleLanding, string>> = {
   'owner-home': '/dashboard',
   'technician-redirect': '/iam/technician-redirect',

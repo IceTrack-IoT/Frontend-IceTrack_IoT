@@ -1,0 +1,38 @@
+@let invalid = showError();
+<div class="legal-consent">
+  <div class="legal-consent__choice">
+    <input
+      class="legal-consent__checkbox"
+      type="checkbox"
+      [id]="fieldId()"
+      [formControl]="control()"
+      [attr.aria-invalid]="invalid ? true : null"
+      [attr.aria-describedby]="
+        invalid ? fieldId() + '-documents ' + fieldId() + '-error' : fieldId() + '-documents'
+      "
+    />
+    <label class="legal-consent__label" [for]="fieldId()">{{
+      'iam.legal.accept' | translate
+    }}</label>
+  </div>
+  <ul class="legal-consent__documents" [id]="fieldId() + '-documents'" role="list">
+    @for (document of documents; track document) {
+      <li>
+        <a
+          class="legal-consent__link"
+          [href]="urlOf(document)"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ 'iam.legal.documents.' + document | translate }}
+          <span class="visually-hidden">{{ 'iam.legal.newTab' | translate }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+  @if (invalid) {
+    <p class="legal-consent__error" [id]="fieldId() + '-error'">
+      {{ 'iam.legal.required' | translate }}
+    </p>
+  }
+</div>

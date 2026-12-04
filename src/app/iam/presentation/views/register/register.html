@@ -296,6 +296,11 @@
           </div>
         </div>
 
+        <app-legal-consent-checkbox
+          [control]="form.controls.acceptLegalDocuments"
+          fieldId="register-legal-documents"
+        />
+
         <button class="iam-button iam-button--primary" type="submit" [disabled]="iamStore.loading()">
           @if (iamStore.loading()) {
             {{ 'iam.register.submitting' | translate }}

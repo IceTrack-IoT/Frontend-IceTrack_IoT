@@ -203,6 +203,11 @@
             </div>
           </fieldset>
 
+          <app-legal-consent-checkbox
+            [control]="form.controls.acceptLegalDocuments"
+            fieldId="complete-registration-legal-documents"
+          />
+
           <div class="complete-registration__actions">
             <button
               class="iam-button iam-button--primary"

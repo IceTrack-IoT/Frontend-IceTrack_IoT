@@ -16,4 +16,6 @@ export interface CompleteGoogleOwnerRegistrationRequest {
   country: string;
   /** The 11-digit taxpayer registration number (RUC). */
   ruc: number;
+  /** The version of the legal documents the owner accepted; it must be the one in force. */
+  accepted_legal_version: string;
 }

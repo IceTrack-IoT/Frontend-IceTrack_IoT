@@ -18,9 +18,11 @@ import {
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { LEGAL_DOCUMENTS_VERSION } from '@iam/domain/value-objects/legal-documents';
 import { IamStore } from '@iam/application/iam-store';
 import type { GoogleCredential } from '@iam/application/contracts/google-credential';
 import { GoogleSignInButton } from '@iam/presentation/components/google-sign-in-button/google-sign-in-button';
+import { LegalConsentCheckbox } from '@iam/presentation/components/legal-consent-checkbox/legal-consent-checkbox';
 import {
   authenticationContinuationUrl,
   followAuthenticationContinuation,
@@ -73,7 +75,15 @@ const passwordsMatch: ValidatorFn = (group) => {
  * start a session, so a successful sign-up invites the owner to sign in.
  */
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PublicLayout, GoogleSignInButton, Icon],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslatePipe,
+    PublicLayout,
+    GoogleSignInButton,
+    LegalConsentCheckbox,
+    Icon,
+  ],
   selector: 'app-register',
   styleUrls: ['../../styles/iam-card.css', '../../styles/iam-form.css', './register.css'],
   templateUrl: './register.html',
@@ -106,6 +116,7 @@ export class Register {
         ],
       ],
       confirmPassword: ['', Validators.required],
+      acceptLegalDocuments: [false, Validators.requiredTrue],
     },
     { validators: passwordsMatch },
   );
@@ -161,6 +172,7 @@ export class Register {
       postalCode: value.postalCode,
       country: value.country,
       ruc: Number(value.ruc),
+      acceptedLegalVersion: LEGAL_DOCUMENTS_VERSION,
     });
   }
 

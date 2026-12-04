@@ -27,6 +27,11 @@ export interface ClientSession {
    * The access token expiration as epoch milliseconds, for local UX decisions only.
    */
   readonly accessTokenExpiresAt: number;
+
+  /**
+   * Whether the account still has to accept the legal documents in force before using the platform.
+   */
+  readonly legalConsentRequired: boolean;
 }
 
 /**
@@ -44,5 +49,6 @@ export function createClientSession(
     accessToken: result.accessToken,
     refreshToken: result.refreshToken,
     accessTokenExpiresAt,
+    legalConsentRequired: result.legalConsentRequired,
   };
 }

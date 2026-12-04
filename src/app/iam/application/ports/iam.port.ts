@@ -92,4 +92,11 @@ export abstract class AuthenticationPort {
    * Retrieves the authenticated user. Requires a valid platform access token.
    */
   abstract getCurrentUser(): Observable<User>;
+
+  /**
+   * Records that the authenticated account accepts the legal documents of the given version. Fails with
+   * `LEGAL_DOCUMENTS_VERSION_CONFLICT` when it is not the version in force.
+   * @param acceptedVersion - The version of the legal documents the user was shown.
+   */
+  abstract acceptLegalDocuments(acceptedVersion: string): Observable<void>;
 }

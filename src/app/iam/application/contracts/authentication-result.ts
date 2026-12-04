@@ -7,4 +7,6 @@ export interface AuthenticationResult {
   readonly user: User;
   readonly accessToken: string;
   readonly refreshToken: string;
+  /** Whether the account still has to accept the legal documents in force. */
+  readonly legalConsentRequired: boolean;
 }

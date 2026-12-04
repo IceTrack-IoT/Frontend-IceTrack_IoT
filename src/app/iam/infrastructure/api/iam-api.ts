@@ -65,7 +65,11 @@ export class IamApi extends BaseApi implements AuthenticationPort {
    * @returns An Observable of the registered User entity.
    */
   signUpOwner(signUp: OwnerSignUp): Observable<User> {
-    const request: SignUpOwnerRequest = { ...this.toSignUpRequest(signUp), ruc: signUp.ruc };
+    const request: SignUpOwnerRequest = {
+      ...this.toSignUpRequest(signUp),
+      ruc: signUp.ruc,
+      accepted_legal_version: signUp.acceptedLegalVersion,
+    };
     return this.authenticationEndpoint.signUpOwner(request).pipe(
       map((resource) => this.userAssembler.toEntityFromResource(resource)),
       catchError((error: unknown) => throwError(() => this.toAuthenticationError(error))),
@@ -119,6 +123,7 @@ export class IamApi extends BaseApi implements AuthenticationPort {
     const request: CompleteGoogleOwnerRegistrationRequest = {
       ...this.toGoogleRegistrationRequest(credential, registration),
       ruc: registration.ruc,
+      accepted_legal_version: registration.acceptedLegalVersion,
     };
     return this.toAuthenticationResult(
       this.authenticationEndpoint.completeGoogleOwnerRegistration(request),
@@ -161,6 +166,20 @@ export class IamApi extends BaseApi implements AuthenticationPort {
       .pipe(map((resource) => this.userAssembler.toEntityFromCurrentUserResponse(resource)));
   }
 
+  /**
+   * Records that the authenticated account accepts the legal documents of the given version.
+   *
+   * @param acceptedVersion The version of the legal documents the user was shown.
+   */
+  acceptLegalDocuments(acceptedVersion: string): Observable<void> {
+    return this.authenticationEndpoint
+      .acceptLegalDocuments({ accepted_legal_version: acceptedVersion })
+      .pipe(
+        map(() => undefined),
+        catchError((error: unknown) => throwError(() => this.toAuthenticationError(error))),
+      );
+  }
+
   private toAuthenticationResult(
     response: Observable<AuthenticatedUserResponse>,
   ): Observable<AuthenticationResult> {
@@ -190,7 +209,7 @@ export class IamApi extends BaseApi implements AuthenticationPort {
   private toGoogleRegistrationRequest(
     credential: GoogleCredential,
     profile: GoogleRegistrationProfile,
-  ): Omit<CompleteGoogleOwnerRegistrationRequest, 'ruc'> {
+  ): Omit<CompleteGoogleOwnerRegistrationRequest, 'ruc' | 'accepted_legal_version'> {
     return {
       id_token: credential.idToken,
       username: profile.username,

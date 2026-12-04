@@ -19,4 +19,6 @@ export interface LocalSignUp {
  */
 export interface OwnerSignUp extends LocalSignUp {
   readonly ruc: number;
+  /** The version of the legal documents the owner accepted. */
+  readonly acceptedLegalVersion: string;
 }

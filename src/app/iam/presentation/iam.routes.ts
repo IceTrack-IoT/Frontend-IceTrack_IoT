@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { legalConsentGuard } from './guards/legal-consent.guard';
 import { publicIamGuard } from './guards/public-iam.guard';
 import { technicianRedirectGuard } from './guards/technician-redirect.guard';
 
@@ -13,6 +14,8 @@ const linkGoogleAccount = () =>
 const technicianRedirect = () =>
   import('./views/technician-redirect/technician-redirect').then(m => m.TechnicianRedirect);
 const unauthorized = () => import('./views/unauthorized/unauthorized').then(m => m.Unauthorized);
+const legalConsent = () =>
+  import('./views/legal-consent/legal-consent').then(m => m.LegalConsent);
 
 export const IamRoutes: Routes = [
   { path: 'login', canActivate: [publicIamGuard], loadComponent: login },
@@ -29,4 +32,5 @@ export const IamRoutes: Routes = [
     loadComponent: technicianRedirect,
   },
   { path: 'unauthorized', canActivate: [publicIamGuard], loadComponent: unauthorized },
+  { path: 'legal-consent', canActivate: [legalConsentGuard], loadComponent: legalConsent },
 ];

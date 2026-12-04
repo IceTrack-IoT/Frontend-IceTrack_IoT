@@ -18,6 +18,7 @@ export class AuthenticatedUserAssembler {
       user: this.userAssembler.toEntityFromAuthenticatedUserResponse(resource),
       accessToken: resource.token,
       refreshToken: resource.refresh_token,
+      legalConsentRequired: resource.legal_consent_required === true,
     };
   }
 }

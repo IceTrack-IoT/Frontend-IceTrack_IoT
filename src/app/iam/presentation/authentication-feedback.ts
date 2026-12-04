@@ -37,6 +37,8 @@ export function registrationErrorKey(code: AuthenticationErrorCode | null): stri
   switch (code) {
     case 'VALIDATION_ERROR':
       return 'iam.errors.invalidRegistration';
+    case 'LEGAL_DOCUMENTS_VERSION_CONFLICT':
+      return 'iam.errors.legalDocumentsOutdated';
     case 'USER_CONFLICT':
     case 'PROFILE_CONFLICT':
       return 'iam.errors.accountAlreadyRegistered';

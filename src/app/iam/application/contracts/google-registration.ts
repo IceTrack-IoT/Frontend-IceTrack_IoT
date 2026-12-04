@@ -18,4 +18,6 @@ export interface GoogleRegistrationProfile {
  */
 export interface GoogleOwnerRegistration extends GoogleRegistrationProfile {
   readonly ruc: number;
+  /** The version of the legal documents the owner accepted. */
+  readonly acceptedLegalVersion: string;
 }

@@ -11,6 +11,7 @@ import type { LocalCredential } from '@iam/application/contracts/local-credentia
 import type { OwnerSignUp } from '@iam/application/contracts/local-sign-up';
 import type { GoogleOwnerRegistration } from '@iam/application/contracts/google-registration';
 import type { ClientSession } from '@iam/application/state/client-session';
+import { AcceptLegalDocumentsUseCase } from '@iam/application/use-cases/accept-legal-documents.use-case';
 import { CompleteGoogleRegistrationUseCase } from '@iam/application/use-cases/complete-google-registration.use-case';
 import { LinkGoogleAccountUseCase } from '@iam/application/use-cases/link-google-account.use-case';
 import { LoadCurrentUserUseCase } from '@iam/application/use-cases/load-current-user.use-case';
@@ -52,11 +53,26 @@ export class IamStore {
   private readonly linkGoogleAccountUseCase = inject(LinkGoogleAccountUseCase);
   private readonly loadCurrentUserUseCase = inject(LoadCurrentUserUseCase);
   private readonly signOutUseCase = inject(SignOutUseCase);
+  private readonly acceptLegalDocumentsUseCase = inject(AcceptLegalDocumentsUseCase);
 
   private readonly sessionSignal = signal<ClientSession | null>(null);
   readonly currentUser = computed(() => this.sessionSignal()?.user ?? null);
   readonly accessToken = computed(() => this.sessionSignal()?.accessToken ?? null);
   readonly isAuthenticated = computed(() => this.sessionSignal() !== null);
+  /** Whether the signed-in account must accept the legal documents in force before using the platform. */
+  readonly legalConsentRequired = computed(
+    () => this.sessionSignal()?.legalConsentRequired === true,
+  );
+
+  private readonly legalConsentPendingSignal = signal<boolean>(false);
+  /** Whether the acceptance of the legal documents is in progress. */
+  readonly legalConsentPending = this.legalConsentPendingSignal.asReadonly();
+
+  private readonly legalConsentFailureSignal = signal<
+    AuthenticationErrorCode | 'UNEXPECTED' | null
+  >(null);
+  /** Why the last acceptance of the legal documents failed, if it did. */
+  readonly legalConsentFailure = this.legalConsentFailureSignal.asReadonly();
 
   private readonly restoringSignal = signal<boolean>(false);
   readonly restoring = this.restoringSignal.asReadonly();
@@ -287,6 +303,28 @@ export class IamStore {
   }
 
   /**
+   * Accepts the legal documents this client shows for the signed-in account. Ignored while an
+   * acceptance is in progress.
+   */
+  acceptLegalDocuments(): void {
+    if (this.legalConsentPendingSignal()) {
+      return;
+    }
+    this.legalConsentPendingSignal.set(true);
+    this.legalConsentFailureSignal.set(null);
+    this.acceptLegalDocumentsUseCase
+      .execute()
+      .pipe(finalize(() => this.legalConsentPendingSignal.set(false)))
+      .subscribe({
+        next: (session) => this.sessionSignal.set(session),
+        error: (error: unknown) =>
+          this.legalConsentFailureSignal.set(
+            isAuthenticationError(error) && error.code !== null ? error.code : 'UNEXPECTED',
+          ),
+      });
+  }
+
+  /**
    * Signs out: discards the in-memory session immediately and revokes the refresh token remotely.
    */
   signOut(): void {
@@ -296,6 +334,7 @@ export class IamStore {
     this.errorCodeSignal.set(null);
     this.pendingGoogleSignal.set(null);
     this.mobileApplicationRequiredSignal.set(false);
+    this.legalConsentFailureSignal.set(null);
     this.signOutUseCase.execute(refreshToken).subscribe();
   }
 

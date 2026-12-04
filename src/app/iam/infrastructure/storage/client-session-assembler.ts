@@ -26,6 +26,7 @@ export class ClientSessionAssembler {
       accessToken: resource.token,
       refreshToken: resource.refresh_token,
       accessTokenExpiresAt: resource.token_expires_at,
+      legalConsentRequired: resource.legal_consent_required === true,
     };
   }
 
@@ -46,6 +47,7 @@ export class ClientSessionAssembler {
         role: session.user.role,
         provider: session.user.provider,
       },
+      legal_consent_required: session.legalConsentRequired,
     };
   }
 }
