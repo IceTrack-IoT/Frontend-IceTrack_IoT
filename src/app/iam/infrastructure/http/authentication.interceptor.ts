@@ -11,13 +11,16 @@ import {
 
 const apiBaseUrl = environment.iceTrackProviderApiBaseUrl;
 const authenticationBaseUrl = `${apiBaseUrl}/authentication/`;
+/** The one `POST /authentication/...` endpoint that acts on the signed-in account. */
+const legalConsentUrl = `${apiBaseUrl}${environment.iceTrackProviderLegalConsentEndpointPath}`;
 
 /**
  * Attaches the platform bearer token to protected API requests and, on their first 401, waits for the
  * shared session refresh and retries the original request exactly once.
  *
- * Public authentication endpoints (every `POST /authentication/...`) never carry a bearer token and
- * never trigger a refresh. Tokens are obtained from the IAM application layer, never from storage.
+ * Public authentication endpoints (every `POST /authentication/...` except the legal consent, which
+ * records the signed-in account's acceptance) never carry a bearer token and never trigger a refresh.
+ * Tokens are obtained from the IAM application layer, never from storage.
  */
 export const authenticationInterceptor: HttpInterceptorFn = (request, next) => {
   if (!requiresAuthentication(request)) {
@@ -53,7 +56,11 @@ function isPlatformApiRequest(request: HttpRequest<unknown>): boolean {
 }
 
 function isPublicAuthenticationRequest(request: HttpRequest<unknown>): boolean {
-  return request.method === 'POST' && request.url.startsWith(authenticationBaseUrl);
+  return (
+    request.method === 'POST' &&
+    request.url.startsWith(authenticationBaseUrl) &&
+    request.url !== legalConsentUrl
+  );
 }
 
 function canRefreshAfter(error: unknown, request: HttpRequest<unknown>): boolean {
