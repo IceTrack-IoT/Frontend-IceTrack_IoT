@@ -21,7 +21,7 @@ See [../guides/frontend-conventions.md](../guides/frontend-conventions.md).
 ## Contract shapes kept for compatibility
 
 - `ReportResource.result_payload` is JSON encoded inside a string; parse it twice.
-- Paged lists name their items differently: `content` (equipment, devices, alerts, service requests, public technician directory) and `items` (notifications).
+- Paged lists name their items differently: `content` (equipment, devices, alerts, service requests, public technician directory, reports) and `items` (notifications).
 - `GET /api/v1/assets/equipments` and `GET /api/v1/devices` return the unpaged array unless both `page` and `size` are sent.
 - A page `size` above 100 is refused with `400` by the equipment and service request listings, and capped to 100 by the device, alert and public technician directory listings.
 - `NotificationResource.created_at` of a notification stored before the column existed is the moment the column was added, not the moment the notification was raised.
@@ -34,16 +34,23 @@ Changing any of these would break existing clients; they are left as documented.
 
 - No upload endpoint for intervention photos: `photo_evidence` accepts URL strings (up to 20, 2048 characters each) and validates neither scheme nor host. Clients that display them should only open `https` URLs.
 - Notification `message` is English only. Clients localize from `message_key` and `message_params`; a key they do not know must fall back to `message`. Notifications stored before templates existed carry `notification.untemplated`.
-- Technicians receive no push for thermal alerts on the units they serve; only owners are notified of alerts.
-- Notification types `MAINTENANCE_REMINDER`, `LOW_BATTERY` and `SENSOR_FAILURE` have no producer.
+- Technicians receive no notification or push for alerts of any type on the units they serve; only owners are notified of alerts.
+- Nobody is notified when a service request is accepted, started or completed.
+- Notification types `MAINTENANCE_REMINDER` and `LOW_BATTERY` have no producer. `SENSOR_FAILURE` is the notification of a `SENSOR_FAULT` alert: the two names differ.
+- Error messages are English only: `Accept-Language: es` is accepted, but no Spanish message file exists. Clients localize from the error `code`.
+- `AlertResource` carries neither the reason of a `SENSOR_FAULT` alert nor the presence detected for a `DOOR_OPEN` alert; both are only stored with the edge event.
+- No endpoint lists door openings, and reports do not include them. The edge gateway does not send `door_open_seconds` yet, so its absence does not mean the door stayed closed.
+- The report of a completed service request is not generated automatically; request it with `POST /api/v1/reports` (`SERVICE_INTERVENTION`).
+- Technicians cannot propose threshold changes yet (US-57, TS-33); only the owner changes a threshold.
 
 ## Security and deployment settings (development team)
 
 - CORS allows every origin. It exposes `ETag`, `Retry-After`, `X-Telemetry-Bucket` and `Idempotent-Replayed` (`Access-Control-Expose-Headers`), so browsers can read them cross-origin; no other response header is exposed.
-- Sign-in throttling counts failures per client address; behind a reverse proxy the forwarded-header strategy must be configured, otherwise all clients share the proxy's address.
+- Sign-in throttling counts failures per client address; behind a reverse proxy the forwarded-header strategy must be configured, otherwise all clients share the proxy's address. The `prod` profile configures it; the default `dev` profile does not.
 - Access tokens are stateless for their lifetime (30 minutes by default); `logout` revokes only the refresh token.
 - `GET /api/v1/roles` is open to any authenticated user.
-- The default configuration keeps `open-in-view`, `show-sql` and `ddl-auto=update` on, uses placeholder defaults for the Google client id and Maps key, and fixes the report storage provider to `gcs`.
+- Every profile keeps `open-in-view` and `ddl-auto=update` on and uses placeholder defaults for the Google client id and Maps key; `show-sql` is on only in `dev`.
+- The `prod` profile stores reports on the local disk and sends no pushes unless `REPORTING_STORAGE_PROVIDER=gcs` and `PUSH_PROVIDER=fcm` are set.
 
 These are configuration or authorization choices; they were not changed.
 
@@ -55,8 +62,8 @@ Sign-in and address-validation rate limits, telemetry stream tickets, open strea
 
 `Retry-After` on the address-validation limit is always `60`, although the limit is a sliding window: treat it as an upper bound.
 
-## Code-level observations without client impact
+## Code-level observations
 
 - `NotificationsContextFacade` and `ReportingContextFacade`, and a few methods of other Facades, have no callers ([../architecture/inter-context-communication.md](../architecture/inter-context-communication.md)).
 - Five Facades read repositories directly instead of going through query services (`DeviceContextFacade` does so for its device count), and some signal "not found" with sentinel values (`0L`, empty string) that their callers translate to `Optional.empty()`.
-- With the `local` report storage provider (development only) `download_url` is a `file://` URL.
+- With the `local` report storage provider `download_url` is a `file://` URL that clients cannot open. It is the default in every profile, `prod` included, so a deployment must select `gcs` for downloads to work.

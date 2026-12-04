@@ -1,13 +1,13 @@
 # Backlog cross-reference
 
-Source of the stories: `docs/product-backlog.md` (56 user stories, 32 technical stories, 9 NFRs). The backlog is **supplementary**: a story does not prove an endpoint exists, a backlog JSON example does not prove a resource shape, and a story does not define a status code. The "Evidence" columns come from the code. Statuses:
+Source of the stories: `docs/product-backlog.md` (57 user stories, 33 technical stories, 10 NFRs). The backlog is **supplementary**: a story does not prove an endpoint exists, a backlog JSON example does not prove a resource shape, and a story does not define a status code. The "Evidence" columns come from the code. Statuses:
 
 - **Implemented**: an endpoint and domain behavior matching the story exist.
 - **Partial**: some of the story exists; the gap is stated.
 - **Not implemented (backend)**: no code was found in this repository.
 - **Outside this backend**: edge firmware/gateway, mobile/web UI, or marketing pages; nothing to find here. The cloud-side counterpart, if any, is stated.
 
-Statuses come from source reading; the rows touched by the latest remediation (US-01, US-18, US-19, US-42) were also exercised over HTTP against a locally running backend.
+Statuses come from source reading, last reviewed on 2026-12-04 for every row that was not fully implemented; the rows touched by an earlier remediation (US-01, US-18, US-19, US-42) were also exercised over HTTP against a locally running backend.
 
 ## User stories
 
@@ -27,20 +27,20 @@ Statuses come from source reading; the rows touched by the latest remediation (U
 | US-12 | Review a completed service | service.request | `POST /reviews`, `PUT /reviews/{id}`, `GET /service-requests/{id}/review` | `SubmitReviewResource`, `UpdateReviewResource` -> `ReviewResource` | `ReviewCommandService` | Implemented |
 | US-13 to US-17 | Landing page (value proposition, industries, features, mission, call to action) | none | none | none | none | Outside this backend (web UI) |
 | US-18 | View equipment list and detail | assets | `GET /assets/equipments`, `GET /assets/equipments/{id}` | -> `EquipmentResource` | `EquipmentQueryService` | Implemented: `online`, `last_reading_at`, `last_known_temperature` follow every stored reading batch |
-| US-19 | Real-time telemetry dashboard | monitoring | `POST /telemetry/stream-ticket`, `GET /telemetry/stream` (SSE) | -> `StreamTicketResource`, `ReadingRecordedStreamResource`, `AlertStatusChangedStreamResource` | `TelemetryStreamCommandService` | Partial: stream and unit online state exist; aggregated metrics do not |
+| US-19 | Real-time telemetry dashboard | monitoring | `GET /dashboard/summary`, `POST /telemetry/stream-ticket`, `GET /telemetry/stream` (SSE) | -> `DashboardSummaryResource`, `StreamTicketResource`, `ReadingRecordedStreamResource`, `AlertStatusChangedStreamResource` | `TelemetryStreamCommandService` | Implemented: totals come from the summary, live changes from the stream, recent reports from `GET /reports` |
 | US-20 | Register and view sites | assets | `POST /assets/sites`, `GET /assets/sites`, `GET /assets/sites/{id}` | `RegisterSiteResource` -> `SiteResource` | `SiteCommandService` | Implemented |
 | US-21 | View and filter service requests | service.request | `GET /service-requests?status&page&size` | -> `PagedServiceRequestResource` | `ServiceRequestQueryService` | Implemented |
-| US-22 | Search and filter reports by name/type/status | reporting | `GET /reports` | -> `ReportResource[]` | `ReportQueryService` | Partial: no server-side search or filters; the list is returned whole |
-| US-23 | Change interface language (en, es-419) | shared / notifications | `Accept-Language` | `ErrorResource.message` | `ErrorResponseAssembler` | Partial: `en` and `es` only (not `es-419`), localizes error messages only; notifications are English |
-| US-24 | View/download a completed service report | reporting, service.request | `GET /service-requests/{id}` (`intervention`), `POST/GET /reports` | `ServiceRequestResource.intervention`; `ReportResource.download_url` | `ReportCommandService`, `ReportQueryService` | Partial: intervention data is in the request; no per-service downloadable report type exists |
-| US-25 | Dashboard metrics | profiles | none (`/profiles/dashboard-configs/*` stores layout only) | none | none | Not implemented (backend): no metrics endpoint |
+| US-22 | Search and filter reports by name/type/status | reporting | `GET /reports?search&type&status&requested_from&requested_to&page&size` | -> `ReportResource[]` or a page of them | `ReportQueryService` | Partial: search ignores case but not accents |
+| US-23 | Change interface language (en, es-419) | shared / notifications | `Accept-Language` | `ErrorResource.message`; `NotificationResource.message_key`, `message_params` | `ErrorResponseAssembler` | Partial: `en` and `es` are negotiated, but only the English `messages.properties` exists, so error messages are English. Clients localize notifications from `message_key` |
+| US-24 | View/download a completed service report | reporting, service.request | `POST /reports` (`type: SERVICE_INTERVENTION`, `service_request_id` filter), `GET /reports/{id}/download-link` | `CreateReportResource` -> `ReportResource` | `ReportCommandService`, `ReportQueryService` | Partial: the document is generated on request, not automatically when the request is completed |
+| US-25 | Dashboard metrics | monitoring | `GET /dashboard/summary` | -> `DashboardSummaryResource` (`site_count`, `devices.paired`, `alerts.open`, `service_requests.by_status`, `generated_at`) | none (query only) | Implemented |
 | US-26 | ESP32 firmware to local gateway | none | none | none | none | Outside this backend (firmware) |
 | US-27 | Historical and current telemetry | monitoring | `GET /telemetry/equipment/{id}?from&to` | -> `SensorReadingResource[]` | `SensorReadingQueryService` | Implemented (owner, and technician with an active assignment) |
 | US-28 | Automatic alerts for sustained excursions | monitoring | `POST /telemetry/events` (edge) | `RecordEdgeEventResource` -> `EdgeEventResource` | `EdgeEventCommandService`, `SensorReadingCommandService` | Implemented: cloud records alerts reported by the gateway; detection itself is at the edge |
-| US-29 | Interpret alert and generate corrective order | monitoring, service.request | `GET /alerts/{id}`, `POST /service-requests` | `CreateServiceRequestResource` | `AlertQueryService`, `ServiceRequestCommandService` | Partial: `CreateServiceRequestResource` has no link to the alert |
+| US-29 | Interpret alert and generate corrective order | monitoring, service.request | `GET /alerts/{id}`, `POST /service-requests` | `CreateServiceRequestResource` (`source_alert_id`) | `AlertQueryService`, `ServiceRequestCommandService` | Implemented: the alert must belong to the same owner and unit; pre-filling the form is client-side |
 | US-30 | Receive, accept or reject assignments | service.request, notifications | `PUT /service-requests/{id}/accept`, `/reject`, `GET /notifications` | `RejectServiceRequestResource` -> `ServiceRequestResource` | `ServiceRequestCommandService` | Implemented |
 | US-31 | Offline intervention logging | service.request | `POST /interventions` (idempotent by `client_generated_id`) | `RegisterInterventionResource` -> `InterventionResource` | `ServiceRequestCommandService` | Implemented (backend side); offline queue is the mobile app's job. Photos are URL strings only |
-| US-32 | Push alerts for thermal anomalies to technicians | notifications | `PUT /notifications/device-tokens` | `RegisterDeviceTokenResource` | `NotificationCommandService` | Partial: FCM works; thermal alerts notify only the owner |
+| US-32 | Push alerts for thermal anomalies to technicians | notifications | `PUT /notifications/device-tokens` | `RegisterDeviceTokenResource` | `NotificationCommandService` | Partial: FCM works; alerts notify only the owner |
 | US-33 | Update status and view on-site telemetry | service.request, assets, monitoring | `PUT /service-requests/{id}/start`, `GET /assets/equipments/{id}`, `GET /telemetry/equipment/{id}` | `StartServiceRequestResource` | `ServiceRequestCommandService` | Implemented |
 | US-34 | Google sign-in | iam | `POST /authentication/google/verify`, `/link`, `/complete-registration/*` | `SignInWithGoogleResource`, `LinkGoogleAccountResource`, `Complete*RegistrationResource` -> `AuthenticatedUserResource` | `UserCommandService` | Implemented |
 | US-35 | Configure dashboard cards | profiles | `GET/POST /profiles/dashboard-configs...`, `PUT .../layout`, `PATCH .../visibility`, `PUT .../defaults`, `POST .../reset-defaults` | `UpdateDashboardLayoutResource`, `UpdateDashboardDefaultsResource` -> `DashboardConfigResource` | `DashboardConfigCommandService` | Implemented |
@@ -52,19 +52,20 @@ Statuses come from source reading; the rows touched by the latest remediation (U
 | US-41 | Alert lifecycle | monitoring | `PUT /alerts/{id}/acknowledge`, `/resolve`, `/dismiss` | `DismissAlertResource` -> `AlertResource` | `AlertCommandService` | Implemented |
 | US-42 | Detect non-reporting equipment | monitoring | none (time-driven) | none | `EquipmentConnectivityCommandService`, `SensorReadingCommandService` | Done: silence rule, offline marking, `DEVICE_OFFLINE` raising (maintenance-aware, no duplicates) and recovery on the next reading, run every 60 s by `OfflineDetectionScheduler` on one instance at a time; `EquipmentResource.connectivity` evaluates the same rule at read time |
 | US-43 | Notification center | notifications | `GET /notifications`, `/unread-count`, `/{id}`, `PUT .../read`, `PUT .../dismiss` | -> `PagedNotificationResource`, `NotificationResource`, `UnreadNotificationCountResource` | `NotificationQueryService`, `NotificationCommandService` | Implemented |
-| US-44 | Role-targeted notifications | notifications | same | same | same | Partial: inbox is per recipient; producers are limited (no technician alert pushes) |
+| US-44 | Role-targeted notifications | notifications | same | same | same | Partial: inbox is per recipient. Alerts reach only the owner, not technicians with an active order, and no notification is sent when a request is accepted, started or completed |
 | US-45 | Thermal excursion report with cold-chain metrics | reporting | `POST /reports` (`type: TEMPERATURE_EXCURSION`) | `CreateReportResource` -> `ReportResource` | `ReportCommandService` | Implemented (the KPI content of the file was not inspected) |
 | US-46 | Mobile sign-in | iam | sign-in endpoints with `channel: MOBILE` | same as US-02, US-34 | `UserCommandService` | Implemented |
 | US-47 | View site location and navigate | assets | `GET /assets/sites/{id}` | -> `SiteResource` (`location`, `navigation_url`) | `SiteQueryService` | Implemented (map rendering is the app's job) |
 | US-48 | Toggle maintenance mode from mobile | monitoring | `POST /telemetry/events` (`MAINTENANCE_WINDOW_STARTED/ENDED`, origin `APP`) from the gateway; `GET /maintenance-windows` | `RecordEdgeEventResource` -> `EdgeEventResource` | `EdgeEventCommandService` | Implemented for the cloud record; the command runs on the gateway (outside this backend) |
 | US-49 | Mute buzzer / test signaling | none | none | none | none | Outside this backend (gateway local) |
 | US-50 | Verify site address with Google Maps | assets | `POST /assets/sites/validate-address` | `ValidateAddressResource` -> `AddressValidationResource` | `AddressValidationCommandService` | Implemented |
-| US-51 | Maintenance mode via hardware button | monitoring | `POST /telemetry/events` (origin `BUTTON`) | `RecordEdgeEventResource` | `EdgeEventCommandService` | Implemented for the cloud record; button handling is firmware |
-| US-52 | Open-door detection by light sensor and alert owner | monitoring | readings carry `light_level_max`, `door_open_seconds` | `RecordReadingBatchResource` | `SensorReadingCommandService` | Partial: fields are stored; no door alert type, policy or event exists (see TS-31, TS-32) |
+| US-51 | Maintenance mode via hardware button | monitoring | `POST /telemetry/events` (origin `BUTTON`, `MAINTENANCE_BUTTON_LIMIT_REACHED`) | `RecordEdgeEventResource` | `EdgeEventCommandService` | Implemented for the cloud record and the owner notifications (unlinked window, daily limit); button handling is firmware and gateway |
+| US-52 | Open-door detection by light sensor and alert owner | monitoring | `POST /telemetry/events` (`DOOR_OPENED`, `DOOR_OPEN_LIMIT_EXCEEDED`, `DOOR_CLOSED`), `PUT /alert-policies` | `RecordEdgeEventResource` -> `EdgeEventResource` | `EdgeEventCommandService` | Partial: the `DOOR_OPEN` alert is opened once, suppressed during maintenance, resolved on closing and notified to the owner; presence is stored with the event but `AlertResource` does not expose it. Detection is at the edge |
 | US-53 | Record presence (PIR) | monitoring | `POST /telemetry` (`presence_detected`) | `RecordReadingBatchResource` -> `SensorReadingResource` | `SensorReadingCommandService` | Implemented (storage and read-back) |
-| US-54 | View door openings next to temperature | monitoring | `GET /telemetry/equipment/{id}` (`door_open_seconds`) | `SensorReadingResource` | `SensorReadingQueryService` | Partial: data is available; the chart is client-side |
-| US-55 | Detect defective temperature sensor | monitoring | none | none | none | Not implemented (backend): no sensor-fault event type (`EdgeEventType` has four values) |
-| US-56 | Calibrate temperature sensor | assets / monitoring | none | readings carry raw and calibrated values only | none | Not implemented (backend): no calibration offset endpoint |
+| US-54 | View door openings next to temperature | monitoring | `GET /telemetry/equipment/{id}` (`door_open_seconds`) | `SensorReadingResource` | `SensorReadingQueryService` | Partial: door events are stored but no endpoint lists them; the edge gateway does not send `door_open_seconds` yet; reports and excursion alerts carry no door data |
+| US-55 | Detect defective temperature sensor | monitoring | `POST /telemetry/events` (`SENSOR_FAULT_DETECTED`, `SENSOR_FAULT_CLEARED`) | `RecordEdgeEventResource` (`reason`) -> `EdgeEventResource` | `EdgeEventCommandService` | Partial: the `SENSOR_FAULT` alert is opened, resolved and notified to the owner; the reason (`INVALID_READINGS`, `FROZEN_VALUE`) is stored with the event but `AlertResource` does not expose it. Detection is at the edge |
+| US-56 | Calibrate temperature sensor | assets | `PUT /assets/equipments/{id}/calibration` | `ChangeCalibrationOffsetResource` -> `EquipmentResource` (`calibration_offset_celsius`) | `EquipmentCommandService` | Implemented: the gateway applies the offset from `GET /devices/me/config`; readings keep the raw and calibrated values |
+| US-57 | Propose a threshold change subject to owner approval | assets | none yet (planned in TS-33) | none | none | Not implemented (backend): only the owner can change a threshold, directly (US-36) |
 
 ## Technical stories
 
@@ -100,20 +101,22 @@ Statuses come from source reading; the rows touched by the latest remediation (U
 | TS-28 | Site registration and address update with validated location | `POST /assets/sites`, `PUT /assets/sites/{id}/address` | Implemented |
 | TS-29 | Link maintenance windows to service requests | `MaintenanceWindowLinkEventListener`, `ServiceRequestResource.maintenance_windows` | Implemented |
 | TS-30 | Maintenance window management and queries | `POST /telemetry/events`, `GET /maintenance-windows` | Implemented |
-| TS-31 | Telemetry/event contract for light, presence and sensor faults | `RecordReadingBatchResource` has `light_level_max`, `door_open_seconds`, `presence_detected`; `EdgeEventTypeResource` has no door or sensor-fault events | Partial |
-| TS-32 | Door threshold policy and calibration configuration | `UpdateAlertPolicyResource` has only `sustained_excursion_minutes`, `hysteresis_margin_celsius`, `missed_sync_windows_for_offline`; `GET /devices/me/config` does not carry door or calibration values | Not implemented (backend) |
+| TS-31 | Telemetry/event contract for light, presence and sensor faults | `RecordReadingBatchResource` has `light_level_max`, `door_open_seconds`, `presence_detected`; `EdgeEventTypeResource` has the door and sensor-fault events | Implemented (cloud side); the edge API part is outside this backend |
+| TS-32 | Door threshold policy and calibration configuration | `PUT /alert-policies` (`door_open_light_threshold_percent`, `door_open_alert_minutes`, `light_debounce_seconds`), `PUT /assets/equipments/{id}/calibration`; `GET /devices/me/config` carries the four values | Implemented |
+| TS-33 | Threshold change proposals | none; planned: `POST /assets/equipments/{id}/threshold-change-requests`, `GET /assets/threshold-change-requests`, `GET .../{requestId}`, `PUT .../{requestId}/approve`, `/reject`, `/cancel` | Not implemented (backend) |
 
 ## Non-functional requirements touching the API
 
 | NFR | Observation |
 |---|---|
-| NFR-07 Idempotency | Implemented for `POST /telemetry` (`reading_uid`), `POST /telemetry/events` (`event_uid`), `POST /interventions` (`client_generated_id`), `PUT .../start` (`started_at`). Other writes are not idempotent |
-| NFR-09 Internationalization | `Accept-Language` en/es for error messages; notification text English only |
+| NFR-07 Idempotency | Implemented for `POST /telemetry` (`reading_uid`), `POST /telemetry/events` (`event_uid`), `POST /interventions` (`client_generated_id`), `PUT .../start` (`started_at`). The `Idempotency-Key` header makes `POST /service-requests`, `POST /reviews`, `POST /devices`, `POST /assets/equipments`, `POST /assets/sites`, `POST /reports` safe to retry. Other writes are not idempotent |
+| NFR-09 Internationalization | `Accept-Language` negotiates en/es, but only English error messages exist; notification `message` is English, with `message_key` and `message_params` for clients to localize |
 | NFR-04 HTTPS | A deployment concern; the application listens on HTTP |
 
 ## Contradictions between backlog and implementation worth knowing
 
-1. Backlog scenarios speak of es-419; the code supports `es` (and English fallback).
-2. The backlog describes dashboard metrics; the API only stores layout.
-3. The backlog expects technician pushes for critical alerts; only owners are notified of alerts.
-4. Door, calibration and sensor-fault features are absent from the cloud API even though their reading fields exist.
+1. Backlog scenarios speak of es-419; the code negotiates `es` but ships only English messages.
+2. The backlog expects technician pushes for critical alerts; only owners are notified of alerts.
+3. The backlog generates the service report when a request is completed; the API generates it on request.
+4. The backlog shows door openings on the chart and in reports; the cloud stores door events but does not expose them.
+5. US-57 and TS-33 describe threshold proposals that do not exist yet; clients must not call those routes.
