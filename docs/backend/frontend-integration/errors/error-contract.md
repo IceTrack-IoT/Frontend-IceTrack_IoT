@@ -71,6 +71,7 @@ For codes whose message template is `{0}`, `message` equals `details` (for examp
 | Refresh token rejected | 401 | `AuthErrorResource` `{timestamp, status, error, code, message}`; codes `REFRESH_TOKEN_*` ([security/authentication.md](../security/authentication.md)) |
 | Too many sign-in failures | 429 | Standard body `TOO_MANY_REQUESTS` + `Retry-After` header |
 | Address validation rate limit (20/min per owner) | 429 | Standard body + `Retry-After: 60` |
+| Directory reads (60/min per caller, technician and owner directories together) | 429 | Standard body + `Retry-After: 60` |
 | Maps service unavailable | 503 | Standard body `GEOCODING_UNAVAILABLE` + `Retry-After: 30` |
 | `ADDRESS_NOT_VERIFIED` | 422 | **Not** the standard body: `{ "code", "message", "candidates": [ "formatted address", ... ] }` (up to 5 candidates, may be empty) |
 | Stream ticket rejected (`GET /api/v1/telemetry/stream`) | 401 | Standard body, content type `application/json` |
@@ -95,7 +96,7 @@ Every 404 of the user chain carries a standard body. The lookups that answer "no
 | `409 CONCURRENT_MODIFICATION_CONFLICT` | Safe to reload and retry once |
 | `409 DUPLICATE_RESOURCE_CONFLICT`, `*_CONFLICT` | Show `message`; a duplicate value (equipment uid, username, email) must be changed |
 | `422` | Business rule: show `message`/`details`; for `ADDRESS_NOT_VERIFIED` offer the `candidates` list |
-| `429` | Wait for `Retry-After` when readable, else back off (60 s for address validation, 5 min for sign-in) |
+| `429` | Wait for `Retry-After` when readable, else back off (60 s for address validation and directory reads, 5 min for sign-in) |
 | `503 GEOCODING_UNAVAILABLE` | Retryable after ~30 s; allow the user to retry later |
 | `5xx` | Retryable only for idempotent reads; show the `Reference` from `details` to the user for support |
 | `204` / `304` / edge `401` | There is no JSON; do not call `response.json()` |

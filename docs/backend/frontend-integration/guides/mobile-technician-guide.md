@@ -71,6 +71,8 @@ After sign-in and on every app start, call `PUT /api/v1/notifications/device-tok
 
 `PUT /profiles/technicians/{technicianId}` (own profile): `full_name`, `phone`, `street`, `number?`, `city`, `postal_code`, `country`, `speciality`, `certification_number` (3 to 50 letters, digits, `-`, `.`, `/`). `GET /service-requests/{id}/review` lets a technician read the review about them.
 
+**Owner directory.** `GET /profiles/owners/directory?search&worked_with&page=0&size=20` lists first the owners the technician worked with (a request still assigned to it, or one it completed), most recent first, with `email`, `phone`, the `sites` it worked at (with coordinates for directions) and `service_requests_count`, `last_service_request_at`, `has_active_service_request`, even after the orders are over. With `search` (2 to 100 characters, case and accents ignored) the other owners whose name matches follow, name only. Wait 300 ms after the last keystroke and cancel the previous search; the directory allows 60 reads per minute (`429` with `Retry-After: 60`). `GET /profiles/owners/{ownerId}` answers the same view of one owner: contact for an owner worked with, name only otherwise; never the address nor the RUC. The directory is online only: keep the last page read to show it read-only without connection.
+
 ## 9. Backend behavior vs frontend responsibility
 
 | Backend | Frontend (mobile) |

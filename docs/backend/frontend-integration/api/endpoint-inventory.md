@@ -1,6 +1,6 @@
 # Consolidated REST endpoint inventory
 
-97 endpoints across 8 bounded contexts, discovered from 25 controllers. Detailed contracts are in `api/<context>/endpoints.md`.
+98 endpoints across 8 bounded contexts, discovered from 25 controllers. Detailed contracts are in `api/<context>/endpoints.md`.
 
 | Context | Method | Path | Auth | Request body | Controller.method |
 |---|---|---|---|---|---|
@@ -28,6 +28,7 @@
 | profiles | `GET` | `/api/v1/profiles/owners/{ownerId}` | Authenticated (any valid bearer token) | none | `OwnerProfilesController.getOwnerById` |
 | profiles | `GET` | `/api/v1/profiles/owners/user/{userId}` | Authenticated (any valid bearer token) | none | `OwnerProfilesController.getOwnerByUserId` |
 | profiles | `GET` | `/api/v1/profiles/owners/me` | OWNER_ROLE | none | `OwnerProfilesController.getMyOwnerProfile` |
+| profiles | `GET` | `/api/v1/profiles/owners/directory` | TECHNICIAN_ROLE | none | `OwnerProfilesController.getOwnerDirectory` |
 | profiles | `GET` | `/api/v1/profiles/dashboard-configs/me` | Authenticated (any valid bearer token) | none | `DashboardConfigsController.getMyDashboardConfig` |
 | profiles | `GET` | `/api/v1/me/context` | Authenticated (any valid bearer token) | none | `SessionContextController.getSessionContext` |
 | profiles | `PUT` | `/api/v1/profiles/owners/{ownerId}` | OWNER_ROLE and the owner profile must be the caller's own | `UpdateOwnerResource` | `OwnerProfilesController.updateOwner` |

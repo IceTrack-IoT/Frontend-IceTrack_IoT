@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OwnerDirectoryEntryResource",
+  "type": "object",
+  "properties": {
+    "owner_id": {
+      "type": "integer",
+      "format": "int64",
+      "description": "Owner profile unique identifier"
+    },
+    "full_name": {
+      "type": "string",
+      "description": "Owner full name"
+    },
+    "worked_with": {
+      "type": "boolean",
+      "description": "Whether the technician worked or is working for the owner"
+    },
+    "email": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Owner email address; null unless the technician worked for the owner"
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Owner phone number; null unless the technician worked for the owner"
+    },
+    "sites": {
+      "type": "array",
+      "items": {
+        "$ref": "WorkedSiteResource.schema.json"
+      },
+      "description": "Sites of the owner where the technician worked; empty unless it worked for the owner"
+    },
+    "service_requests_count": {
+      "type": "integer",
+      "format": "int64",
+      "description": "Requests of the owner still assigned to the technician or completed by it"
+    },
+    "last_service_request_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "When the most recent of those requests was raised; null when there is none"
+    },
+    "has_active_service_request": {
+      "type": "boolean",
+      "description": "Whether one of those requests is still assigned to the technician"
+    }
+  },
+  "x-source": "src/main/java/pe/edu/upc/ice/track/platform/profiles/interfaces/rest/resources/OwnerDirectoryEntryResource.java"
+}

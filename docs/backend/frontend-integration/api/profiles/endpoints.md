@@ -25,12 +25,15 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | 17 | `GET` | `/api/v1/profiles/owners/me` | OWNER_ROLE | Get my owner profile (`404 OWNER_NOT_FOUND` without one) |
 | 18 | `GET` | `/api/v1/profiles/dashboard-configs/me` | Authenticated (any valid bearer token) | Get my dashboard configuration (`404 DASHBOARD_CONFIG_NOT_FOUND` while not set up) |
 | 19 | `GET` | `/api/v1/me/context` | Authenticated (any valid bearer token) | Get my session context (`SessionContextResource`, `Cache-Control: no-store`); controller `profiles/interfaces/rest/SessionContextController.java` |
+| 20 | `GET` | `/api/v1/profiles/owners/directory` | TECHNICIAN_ROLE | Search the owner directory |
+
+**Directory reads.** `GET /technicians/public` (owners) and `GET /owners/directory` (technicians) share a limit of 60 reads per minute per caller; past it they answer `429 TOO_MANY_REQUESTS` with `Retry-After: 60`. `search` ignores case and accents (`pena` finds `Peña`) and must hold 2 to 100 characters, else `400 VALIDATION_ERROR`. Clients wait 300 ms after the last keystroke and cancel the previous search.
 
 **Concurrent edits.** `PUT /owners/{ownerId}`, `PUT .../layout`, `PATCH .../cards/{cardId}/visibility` and `PUT .../defaults` accept `If-Match: "<version>"` with the `version` of the profile or configuration being edited. A stale version answers `409 CONCURRENT_MODIFICATION_CONFLICT`, `details` naming the current version, and changes nothing; a malformed header answers `400 VALIDATION_ERROR`. Without the header only writes that overlap in time are refused.
 
 ## `GET /api/v1/profiles/technicians/public`
 
-**Get the public technician directory** - Lists the public profile of the technicians - name, speciality, certification number, `completed_services` and `average_rating` - one page at a time. Optionally searched by name or speciality, filtered by an exact speciality and by a minimum rating, which leaves out technicians not rated yet, and ordered by name, by rating (best first, unrated last) or by completed services (most first). Email, phone and address are never included. A `size` above 100 is capped to 100.
+**Get the public technician directory** - Lists the public profile of the technicians - name, speciality, certification number, `completed_services`, `average_rating` and `served_me` - one page at a time. Optionally searched by name, speciality or certification number, whatever the case and accents, filtered by an exact speciality, by a minimum rating, which leaves out technicians not rated yet, and by `served_me`, which keeps the technicians that completed a request of the caller, and ordered by name, by rating (best first, unrated last) or by completed services (most first). Searched, filtered, ordered and paged in the database. Email, phone and address are never included. A `size` above 100 is capped to 100. Shares the directory limit of 60 reads per minute.
 
 | Field | Value |
 |---|---|
@@ -39,10 +42,26 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | Authentication / authorization | OWNER_ROLE |
 | Headers | `Accept: application/json`, `Authorization: Bearer <access token>` |
 | Path parameters | none |
-| Query parameters | `search` (String; optional; matches the full name or the speciality, case-insensitive)<br>`speciality` (String; optional; exact match, case-insensitive)<br>`min_rating` (Double, 0 to 5; optional)<br>`sort` (String; optional; `name`, `rating` or `completed_services`; default `name`)<br>`page` (Integer, 0 or more; default 0)<br>`size` (Integer, 1 or more, capped at 100; default 20) |
+| Query parameters | `search` (String, 2 to 100 characters; optional; matches the full name, the speciality or the certification number, ignoring case and accents)<br>`speciality` (String; optional; exact match, case-insensitive)<br>`min_rating` (Double, 0 to 5; optional)<br>`served_me` (Boolean; default `false`; keeps the technicians that completed a request of the caller)<br>`sort` (String; optional; `name`, `rating` or `completed_services`; default `name`)<br>`page` (Integer, 0 or more; default 0)<br>`size` (Integer, 1 or more, capped at 100; default 20) |
 | Request body | none (no JSON request body) |
-| Declared statuses / responses | `200` - `PagedTechnicianPublicProfileResource` (`content` of `TechnicianPublicProfileResource`, `page`, `size`, `total_elements`, `total_pages`) - Technicians found<br>`400` - error body - VALIDATION_ERROR - unknown sort, min_rating outside 0 to 5, negative page or size below 1<br>`401` - error body - Unauthorized - JWT token required or invalid<br>`403` - error body - Forbidden - the caller is not an owner |
-| Application flow | controller -> `technicianQueryService` |
+| Declared statuses / responses | `200` - `PagedTechnicianPublicProfileResource` (`content` of `TechnicianPublicProfileResource`, `page`, `size`, `total_elements`, `total_pages`) - Technicians found<br>`400` - error body - VALIDATION_ERROR - search shorter than 2 or longer than 100 characters, unknown sort, min_rating outside 0 to 5, negative page or size below 1<br>`401` - error body - Unauthorized - JWT token required or invalid<br>`403` - error body - Forbidden - the caller is not an owner<br>`429` - error body - TOO_MANY_REQUESTS - more than 60 directory reads in a minute; `Retry-After: 60` |
+| Application flow | controller -> `technicianQueryService` -> `TechnicianProfileRepository.findDirectoryPage` (database) and `ExternalServiceRequestService` (who served the caller) |
+
+## `GET /api/v1/profiles/owners/directory`
+
+**Search the owner directory** - Lists owners for a technician, one page at a time. The owners the caller worked with (a request of theirs still assigned to it, or one it completed; a rejected or canceled request does not count) come first, the most recently engaged first, with `email`, `phone`, the `sites` it worked at and its requests for them, even after those requests are over. The other owners whose name matches `search` follow, by name, with their name only; without `search` they are left out. `search` ignores case and accents and, for owners the caller worked with, also matches the name and address of the sites it worked at; it never looks at other sites. The owner's address and RUC are never included. A `size` above 100 is capped to 100. Shares the directory limit of 60 reads per minute.
+
+| Field | Value |
+|---|---|
+| Bounded context | Profiles |
+| Controller | `src/main/java/pe/edu/upc/ice/track/platform/profiles/interfaces/rest/OwnerProfilesController.java` - method `getOwnerDirectory` |
+| Authentication / authorization | TECHNICIAN_ROLE |
+| Headers | `Accept: application/json`, `Authorization: Bearer <access token>` |
+| Path parameters | none |
+| Query parameters | `search` (String, 2 to 100 characters; optional)<br>`worked_with` (Boolean; default `false`; keeps only the owners the caller worked with)<br>`page` (Integer, 0 or more; default 0)<br>`size` (Integer, 1 or more, capped at 100; default 20) |
+| Request body | none (no JSON request body) |
+| Declared statuses / responses | `200` - `PagedOwnerDirectoryResource` (`content` of `OwnerDirectoryEntryResource` ([`responses/OwnerDirectoryEntryResource.json`](responses/OwnerDirectoryEntryResource.json)), `page`, `size`, `total_elements`, `total_pages`) - Owners found<br>`400` - error body - VALIDATION_ERROR - search shorter than 2 or longer than 100 characters, negative page or size below 1<br>`401` - error body - Unauthorized - JWT token required or invalid<br>`403` - error body - Forbidden - the caller is not a technician<br>`429` - error body - TOO_MANY_REQUESTS - more than 60 directory reads in a minute; `Retry-After: 60` |
+| Application flow | controller -> `ownerQueryService` -> `ExternalServiceRequestService` (owners worked with), `ExternalAssetsService` (their sites), `OwnerProfileRepository.findDirectoryPage` (other owners, database) |
 
 ## `GET /api/v1/profiles/dashboard-configs/user/{userId}`
 
@@ -158,7 +177,7 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 
 ## `GET /api/v1/profiles/owners/{ownerId}`
 
-**Get owner by ID** - Retrieves an ice track owner profile by its unique identifier.
+**Get owner by ID** - Retrieves an ice track owner profile by its unique identifier. The owner sees all of it. A technician sees `full_name`, `email` and `phone` of an owner it works or worked for (a request still assigned to it, or one it completed), and `full_name` only of any other owner; address, `ruc` and `version` are `null` for a technician. Another owner gets `404`.
 
 | Field | Value |
 |---|---|
@@ -174,7 +193,7 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 
 ## `GET /api/v1/profiles/owners/user/{userId}`
 
-**Get owner by user ID** - Retrieves the ice track owner profile bound to a platform account.
+**Get owner by user ID** - Retrieves the ice track owner profile bound to a platform account, trimmed like `GET /owners/{ownerId}`.
 
 | Field | Value |
 |---|---|
@@ -238,7 +257,7 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 
 ## `GET /api/v1/profiles/technicians/{technicianId}/public`
 
-**Get the public profile of a technician** - Retrieves a technician's name, speciality and certification number together with completed_services and average_rating. average_rating is null, and rating_available false, until the technician's first review. Email, phone and address are never included. The statistics are a read model updated shortly after each completion or review, so they may lag a few seconds behind.
+**Get the public profile of a technician** - Retrieves a technician's name, speciality and certification number together with completed_services, average_rating and served_me (whether it completed a request of the caller). average_rating is null, and rating_available false, until the technician's first review. Email, phone and address are never included. The statistics are a read model updated shortly after each completion or review, so they may lag a few seconds behind.
 
 | Field | Value |
 |---|---|

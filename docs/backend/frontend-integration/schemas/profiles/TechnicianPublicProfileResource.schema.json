@@ -33,6 +33,10 @@
     "rating_available": {
       "type": "boolean",
       "description": "Whether average_rating is available, i.e. the technician has been reviewed"
+    },
+    "served_me": {
+      "type": "boolean",
+      "description": "Whether the technician completed at least one service request of the calling owner"
     }
   },
   "x-source": "src/main/java/pe/edu/upc/ice/track/platform/profiles/interfaces/rest/resources/TechnicianPublicProfileResource.java"

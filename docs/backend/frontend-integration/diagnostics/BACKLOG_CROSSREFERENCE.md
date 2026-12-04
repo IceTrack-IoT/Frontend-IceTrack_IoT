@@ -20,8 +20,8 @@ Statuses come from source reading, last reviewed on 2026-12-04 for every row tha
 | US-05 | Track progress and history | service.request | `GET /service-requests/{id}` | -> `ServiceRequestResource` (`history`, `maintenance_windows`) | `ServiceRequestQueryService` | Implemented |
 | US-06 | Cancel with reason | service.request | `PUT /service-requests/{id}/cancel` | `CancelServiceRequestResource` -> `ServiceRequestResource` | `ServiceRequestCommandService` | Implemented |
 | US-07 | Update technician profile | profiles | `PUT /profiles/technicians/{id}` | `UpdateTechnicianResource` -> `TechnicianProfileResource` | `TechnicianCommandService` | Implemented |
-| US-08 | View technician profile | profiles | `GET /profiles/technicians/{id}/public` | -> `TechnicianPublicProfileResource` | `TechnicianQueryService` | Implemented |
-| US-09 | Assign / reassign technician | service.request | `PUT /service-requests/{id}/assign` | `AssignTechnicianResource` -> `ServiceRequestResource` | `ServiceRequestCommandService` | Implemented |
+| US-08 | View technician profile | profiles | `GET /profiles/technicians/{id}/public` | -> `TechnicianPublicProfileResource` (with `served_me`) | `TechnicianQueryService` | Implemented; the web opens it on its own route from the technician screen (US-58) |
+| US-09 | Assign / reassign technician | service.request, profiles | `PUT /service-requests/{id}/assign`; candidates from `GET /profiles/technicians/public?search&speciality&min_rating&sort` | `AssignTechnicianResource` -> `ServiceRequestResource` | `ServiceRequestCommandService` | Implemented; the candidates are searched on the server, one page at a time |
 | US-10 | Intervention history per unit | service.request | `GET /assets/equipments/{id}/interventions` | -> `InterventionResource[]` | `ServiceRequestQueryService` | Implemented |
 | US-11 | Filter equipment by site/type/status | assets | `GET /assets/equipments?site_id&equipment_type&status&search` | -> `EquipmentResource[]` or `PagedEquipmentResource` | `EquipmentQueryService` | Implemented |
 | US-12 | Review a completed service | service.request | `POST /reviews`, `PUT /reviews/{id}`, `GET /service-requests/{id}/review` | `SubmitReviewResource`, `UpdateReviewResource` -> `ReviewResource` | `ReviewCommandService` | Implemented |
@@ -66,6 +66,8 @@ Statuses come from source reading, last reviewed on 2026-12-04 for every row tha
 | US-55 | Detect defective temperature sensor | monitoring | `POST /telemetry/events` (`SENSOR_FAULT_DETECTED`, `SENSOR_FAULT_CLEARED`) | `RecordEdgeEventResource` (`reason`) -> `EdgeEventResource` | `EdgeEventCommandService` | Partial: the `SENSOR_FAULT` alert is opened, resolved and notified to the owner; the reason (`INVALID_READINGS`, `FROZEN_VALUE`) is stored with the event but `AlertResource` does not expose it. Detection is at the edge |
 | US-56 | Calibrate temperature sensor | assets | `PUT /assets/equipments/{id}/calibration` | `ChangeCalibrationOffsetResource` -> `EquipmentResource` (`calibration_offset_celsius`) | `EquipmentCommandService` | Implemented: the gateway applies the offset from `GET /devices/me/config`; readings keep the raw and calibrated values |
 | US-57 | Propose a threshold change subject to owner approval | assets, notifications | `POST /assets/equipments/{id}/threshold-change-requests`, `GET /assets/threshold-change-requests`, `GET .../{requestId}`, `PUT .../{requestId}/approve`, `/reject`, `/cancel` | `ProposeThresholdChangeResource`, `RejectThresholdChangeResource` -> `ThresholdChangeRequestResource` | `ThresholdChangeRequestCommandService`, `ThresholdChangeRequestQueryService` | Implemented (backend side); the web and mobile screens are the clients' job |
+| US-58 | Search the technician directory | profiles | `GET /profiles/technicians/public?search&speciality&min_rating&served_me&sort&page&size` | -> `PagedTechnicianPublicProfileResource` | `TechnicianQueryService` | Implemented (TS-35) |
+| US-59 | Find business owners on mobile | profiles, service.request, assets | `GET /profiles/owners/directory?search&worked_with&page&size`, `GET /profiles/owners/{id}` | -> `PagedOwnerDirectoryResource`, `OwnerProfileResource` | `OwnerQueryService`, `ProfileAccessEvaluator` | Implemented (TS-36) |
 
 ## Technical stories
 
@@ -105,6 +107,8 @@ Statuses come from source reading, last reviewed on 2026-12-04 for every row tha
 | TS-32 | Door threshold policy and calibration configuration | `PUT /alert-policies` (`door_open_light_threshold_percent`, `door_open_alert_minutes`, `light_debounce_seconds`), `PUT /assets/equipments/{id}/calibration`; `GET /devices/me/config` carries the four values | Implemented |
 | TS-33 | Threshold change proposals | `ThresholdChangeRequestsController`; one pending request per unit is guaranteed by `uk_threshold_change_requests_pending_equipment_id` | Implemented |
 | TS-34 | Legal consent recording | `AuthenticationController.acceptLegalDocuments`, `accepted_legal_version` on every registration, `legal_consent_required` on session responses; consents in `legal_consents`, only inserted | Implemented |
+| TS-35 | Searchable technician directory | `TechnicianProfileRepositoryImpl.findDirectoryPage` (JPQL over `profiles.search_text`, joined to `technician_metrics_projection`), `ProfileSearchTextBackfill`, `DirectorySearchRateLimiter` (60/min) | Implemented; the p95 of NFR-11 is not measured yet |
+| TS-36 | Owner directory for technicians | `OwnerProfilesController.getOwnerDirectory`, `ServiceRequestContextFacade.fetchOwnerEngagementsOfTechnician` / `hasWorkedTogether`, `AssetContextFacade.fetchSiteSummaries`, `ProfileView.NAME_ONLY` | Implemented |
 
 ## Non-functional requirements touching the API
 
@@ -113,6 +117,7 @@ Statuses come from source reading, last reviewed on 2026-12-04 for every row tha
 | NFR-07 Idempotency | Implemented for `POST /telemetry` (`reading_uid`), `POST /telemetry/events` (`event_uid`), `POST /interventions` (`client_generated_id`), `PUT .../start` (`started_at`). The `Idempotency-Key` header makes `POST /service-requests`, `POST /reviews`, `POST /devices`, `POST /assets/equipments`, `POST /assets/sites`, `POST /reports` safe to retry. Other writes are not idempotent |
 | NFR-09 Internationalization | `Accept-Language` negotiates en/es, but only English error messages exist; notification `message` is English, with `message_key` and `message_params` for clients to localize |
 | NFR-04 HTTPS | A deployment concern; the application listens on HTTP |
+| NFR-11 Search privacy and responsiveness | Privacy and the 60 reads per minute limit are covered by `ProfileDirectoryFlowTest`; the 500 ms p95 with 5,000 users has not been measured |
 
 ## Contradictions between backlog and implementation worth knowing
 

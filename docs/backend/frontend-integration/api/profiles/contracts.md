@@ -62,7 +62,7 @@ Legend: **Required** = enforced by Bean Validation (`@NotNull` / `@NotBlank`). O
 - Example: [`responses/OwnerProfileResource.json`](responses/OwnerProfileResource.json) | JSON Schema: [`schemas/profiles/OwnerProfileResource.schema.json`](../../schemas/profiles/OwnerProfileResource.schema.json)
 - Used by: `GET /api/v1/profiles/owners`, `GET /api/v1/profiles/owners/me`, `GET /api/v1/profiles/owners/{ownerId}`, `GET /api/v1/profiles/owners/user/{userId}`, `PUT /api/v1/profiles/owners/{ownerId}`, `GET /api/v1/me/context` (`owner_profile`)
 
-A caller who may only see the owner's contact channels (a technician working on one of its requests) receives every address field, `ruc` and `version` as `null`.
+A technician never receives the address fields, `ruc` nor `version` (all `null`). It receives `email` and `phone` while a request of the owner is assigned to it and after it completed one; of any other owner it receives `full_name` (and `id`, `user_id`) only, with `email` and `phone` as `null`.
 
 | JSON property | Type | Required | Validation | Notes |
 |---|---|---|---|---|
@@ -115,7 +115,7 @@ A caller who may only see the owner's contact channels (a technician working on 
 
 - Source: `src/main/java/pe/edu/upc/ice/track/platform/profiles/interfaces/rest/resources/TechnicianPublicProfileResource.java`
 - Example: [`responses/TechnicianPublicProfileResource.json`](responses/TechnicianPublicProfileResource.json) | JSON Schema: [`schemas/profiles/TechnicianPublicProfileResource.schema.json`](../../schemas/profiles/TechnicianPublicProfileResource.schema.json)
-- Used by: `GET /api/v1/profiles/technicians/{technicianId}/public`
+- Used by: `GET /api/v1/profiles/technicians/{technicianId}/public`, `GET /api/v1/profiles/technicians/public` (`content`)
 
 | JSON property | Type | Required | Validation | Notes |
 |---|---|---|---|---|
@@ -126,6 +126,7 @@ A caller who may only see the owner's contact channels (a technician working on 
 | `completed_services` | integer | no |  | Service requests the technician completed |
 | `average_rating` | number | no |  | Average of the technician's review scores, between 1 and 5; null until the first review; nullable |
 | `rating_available` | boolean | no |  | Whether average_rating is available, i.e. the technician has been reviewed |
+| `served_me` | boolean | no |  | Whether the technician completed at least one service request of the calling owner |
 
 ## `PagedTechnicianPublicProfileResource` (response)
 
@@ -139,6 +140,53 @@ A caller who may only see the owner's contact channels (a technician working on 
 | `size` | integer | no |  | Maximum number of technicians a page may hold |
 | `total_elements` | integer | no |  | Total number of technicians matching the filters |
 | `total_pages` | integer | no |  | Number of pages the matching technicians span; at least 1 |
+
+## `OwnerDirectoryEntryResource` (response)
+
+- Source: `src/main/java/pe/edu/upc/ice/track/platform/profiles/interfaces/rest/resources/OwnerDirectoryEntryResource.java`
+- Example: [`responses/OwnerDirectoryEntryResource.json`](responses/OwnerDirectoryEntryResource.json) | JSON Schema: [`schemas/profiles/OwnerDirectoryEntryResource.schema.json`](../../schemas/profiles/OwnerDirectoryEntryResource.schema.json)
+- Used by: `GET /api/v1/profiles/owners/directory` (`content`)
+
+Of an owner the technician worked with (`worked_with: true`) it carries the contact channels, the sites it worked at and its requests for the owner, even after those requests are over. Of any other owner it carries `owner_id` and `full_name` only: `email` and `phone` are `null`, `sites` is empty, `service_requests_count` is `0`, `last_service_request_at` is `null` and `has_active_service_request` is `false`. The owner's address and RUC are never part of it.
+
+| JSON property | Type | Required | Validation | Notes |
+|---|---|---|---|---|
+| `owner_id` | integer | no |  | Owner profile unique identifier; use it with `GET /api/v1/profiles/owners/{ownerId}` |
+| `full_name` | string | no |  | Owner full name |
+| `worked_with` | boolean | no |  | Whether a request of the owner is assigned to the technician or was completed by it; a rejected or canceled request does not count |
+| `email` | string | no |  | Owner email address; `null` unless `worked_with`; nullable |
+| `phone` | string | no |  | Owner phone number; `null` unless `worked_with`; nullable |
+| `sites` | array<object (`WorkedSiteResource`)> | no |  | Sites of the owner where the technician worked; empty unless `worked_with` |
+| `service_requests_count` | integer | no |  | Requests of the owner still assigned to the technician or completed by it |
+| `last_service_request_at` | string (date-time) | no |  | When the most recent of those requests was raised; nullable |
+| `has_active_service_request` | boolean | no |  | Whether one of those requests is still assigned to the technician (`PENDING`, `ACCEPTED` or `IN_PROGRESS`) |
+
+## `WorkedSiteResource` (nested object)
+
+- Source: `src/main/java/pe/edu/upc/ice/track/platform/profiles/interfaces/rest/resources/WorkedSiteResource.java`
+- JSON Schema: [`schemas/profiles/WorkedSiteResource.schema.json`](../../schemas/profiles/WorkedSiteResource.schema.json)
+- Used by: `OwnerDirectoryEntryResource.sites`
+
+| JSON property | Type | Required | Validation | Notes |
+|---|---|---|---|---|
+| `site_id` | integer | no |  | Site unique identifier |
+| `name` | string | no |  | Site name |
+| `address` | string | no |  | Street address of the site |
+| `latitude` | number | no |  | Latitude of the site; `null` while it is not located; nullable |
+| `longitude` | number | no |  | Longitude of the site; `null` while it is not located; nullable. Build directions with `https://www.google.com/maps/dir/?api=1&destination=<latitude>,<longitude>` |
+
+## `PagedOwnerDirectoryResource` (response)
+
+- Source: `src/main/java/pe/edu/upc/ice/track/platform/profiles/interfaces/rest/resources/PagedOwnerDirectoryResource.java`
+- Used by: `GET /api/v1/profiles/owners/directory`
+
+| JSON property | Type | Required | Validation | Notes |
+|---|---|---|---|---|
+| `content` | array<object (`OwnerDirectoryEntryResource`)> | no |  | Owners of this page: those the technician worked with first, then the others matching `search` |
+| `page` | integer | no |  | Zero-based index of this page |
+| `size` | integer | no |  | Maximum number of owners a page may hold |
+| `total_elements` | integer | no |  | Total number of owners matching the search |
+| `total_pages` | integer | no |  | Number of pages the matching owners span; at least 1 |
 
 ## `TemperatureRangeResource` (nested object)
 

@@ -38,16 +38,23 @@ profiles/
 
 ## Authorization model (`ProfileAccessEvaluator`)
 
-`ProfileView` decides what a caller sees of someone else's profile: `FULL` (own profile), `CONTACT` (email and phone, for people with an active engagement), `PUBLIC` (name, speciality, certification), `NONE` (answered as `404`). Owner profile of another owner is never visible; a technician sees an owner's name, email and phone only during an active engagement. `PUT` methods use `isOwnerSelf` / `isTechnicianSelf`; dashboard endpoints use `isAccountSelf(userId)`.
+`ProfileView` decides what a caller sees of someone else's profile: `FULL` (own profile), `CONTACT` (email and phone), `PUBLIC` (name, speciality, certification), `NAME_ONLY` (the name), `NONE` (answered as `404`). Owner profile of another owner is never visible. An owner sees a technician's contact only during an active engagement. A technician sees an owner's name, email and phone during an active engagement and keeps them once it completed a request of the owner (a rejected or canceled request does not count); of any other owner it sees the name only. `PUT` methods use `isOwnerSelf` / `isTechnicianSelf`; dashboard endpoints use `isAccountSelf(userId)`.
 
 ## Internal data flow, `GET /api/v1/profiles/technicians/{technicianId}/public`
 
 `TechnicianProfilesController.getTechnicianPublicProfile` (owner only) -> `TechnicianQueryService.handle(GetTechnicianByIdQuery)` -> `TechnicianQueryService.handle(GetTechnicianMetricsQuery)` -> `TechnicianPublicProfileResourceFromEntityAssembler` -> `TechnicianPublicProfileResource` (`average_rating` null and `rating_available` false until the first review). Metrics are written asynchronously by `TechnicianMetricsProjector`, which listens to `ServiceRequestCompletedIntegrationEvent`, `ReviewSubmittedIntegrationEvent` and `ReviewUpdatedIntegrationEvent` (outbox events from service.request).
 
+## Directories
+
+- `GET /api/v1/profiles/technicians/public` (owners) and `GET /api/v1/profiles/owners/directory` (technicians) search the profile's `search_text` column: the name, and for a technician the speciality and certification number, in lower case and without diacritics (`SearchTerm.normalize`). It is written on every save; `ProfileSearchTextBackfill` fills it in at start-up for profiles stored before the column existed, without touching their `version`. Hibernate creates the column (`ddl-auto: update`); no manual migration.
+- The technician directory is searched, filtered (speciality, minimum rating, `served_me`), ordered and paged by one query that joins `technician_metrics_projection` by identifier. `served_me` comes from `ServiceRequestContextFacade.fetchTechnicianIdsThatCompletedForOwner`.
+- The owner directory reads the technician's work from `ServiceRequestContextFacade.fetchOwnerEngagementsOfTechnician` (requests assigned to it or completed by it, grouped by owner) and the sites from `AssetContextFacade.fetchSiteSummaries`. Those owners come first, the most recently engaged first, and are searched in memory by name and by the name and address of the sites the technician worked at. The other owners matching `search` follow, by name, from the database, with their name only; without `search` they are not listed.
+- `search` holds 2 to 100 characters. Both directories share `DirectorySearchRateLimiter`: 60 reads per minute per caller, in memory per instance; past it `429 TOO_MANY_REQUESTS` with `Retry-After: 60`.
+
 ## Interfaces
 
-Controllers: `OwnerProfilesController` (4), `TechnicianProfilesController` (5), `DashboardConfigsController` (6). Note the technician list masks email/phone/address (`null`) unless the technician is actively assigned to the caller's requests. `GET /api/v1/profiles/owners` returns **only the caller's own** owner profile as a one-element list (or empty).
+Controllers: `OwnerProfilesController` (6), `TechnicianProfilesController` (6), `DashboardConfigsController` (7). Note the technician list masks email/phone/address (`null`) unless the technician is actively assigned to the caller's requests. `GET /api/v1/profiles/owners` returns **only the caller's own** owner profile as a one-element list (or empty).
 
 ## Dependencies
 
-Outbound: `ExternalIamService` (`fetchUserIdByUsername`, `existsUserById`), `ExternalServiceRequestService` (`hasActiveEngagementBetween`). Inbound: `ProfilesContextFacade` called by iam (registration, email lookup) and by assets, device, monitoring, notifications, reporting, service.request (resolving owner/technician profile ids).
+Outbound: `ExternalIamService` (`fetchUserIdByUsername`, `existsUserById`), `ExternalServiceRequestService` (`hasActiveEngagementBetween`, `hasWorkedTogether`, `fetchEngagementsOfTechnician`, `fetchTechnicianIdsWhoServed`), `ExternalAssetsService` (`countSites`, `countEquipment`, `fetchWorkedSites`). Inbound: `ProfilesContextFacade` called by iam (registration, email lookup) and by assets, device, monitoring, notifications, reporting, service.request (resolving owner/technician profile ids).

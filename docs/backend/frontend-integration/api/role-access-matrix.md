@@ -25,7 +25,7 @@ Every endpoint grouped by who may call it, derived from `@PreAuthorize` and the 
 | `GET` | `/api/v1/roles` | Get all roles | iam |
 | `GET` | `/api/v1/users` | Get my account | iam |
 | `GET` | `/api/v1/users/{userId}` | Get user by ID | iam |
-| `GET` | `/api/v1/profiles/owners/{ownerId}` | Get owner by ID | profiles |
+| `GET` | `/api/v1/profiles/owners/{ownerId}` | Get owner by ID (a technician: contact of an owner it worked for, name only of the rest) | profiles |
 | `GET` | `/api/v1/profiles/owners/user/{userId}` | Get owner by user ID | profiles |
 | `GET` | `/api/v1/profiles/technicians/{technicianId}` | Get technician by ID | profiles |
 | `GET` | `/api/v1/profiles/technicians/user/{userId}` | Get technician by user ID | profiles |
@@ -84,10 +84,11 @@ Every endpoint grouped by who may call it, derived from `@PreAuthorize` and the 
 | `PUT` | `/api/v1/service-requests/{serviceRequestId}/assign` | Assign a technician | service-request |
 | `PUT` | `/api/v1/service-requests/{serviceRequestId}/cancel` | Cancel a service request | service-request |
 
-## TECHNICIAN_ROLE only (mobile) (7)
+## TECHNICIAN_ROLE only (mobile) (8)
 
 | Method | Path | Summary | Context |
 |---|---|---|---|
+| `GET` | `/api/v1/profiles/owners/directory` | Search the owner directory (contact of owners worked with, name only of the rest) | profiles |
 | `POST` | `/api/v1/interventions` | Register an intervention | service-request |
 | `PUT` | `/api/v1/service-requests/{serviceRequestId}/accept` | Accept a service request | service-request |
 | `POST` | `/api/v1/assets/equipments/{equipmentId}/threshold-change-requests` | Propose a threshold change | assets |

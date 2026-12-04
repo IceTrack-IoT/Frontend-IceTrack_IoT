@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorkedSiteResource",
+  "type": "object",
+  "properties": {
+    "site_id": {
+      "type": "integer",
+      "format": "int64",
+      "description": "Site unique identifier"
+    },
+    "name": {
+      "type": "string",
+      "description": "Site name"
+    },
+    "address": {
+      "type": "string",
+      "description": "Street address of the site"
+    },
+    "latitude": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "description": "Latitude of the site; null while it is not located"
+    },
+    "longitude": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "description": "Longitude of the site; null while it is not located"
+    }
+  },
+  "x-source": "src/main/java/pe/edu/upc/ice/track/platform/profiles/interfaces/rest/resources/WorkedSiteResource.java"
+}

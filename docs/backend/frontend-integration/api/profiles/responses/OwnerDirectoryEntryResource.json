@@ -1,0 +1,19 @@
+{
+  "owner_id": 1,
+  "full_name": "John Doe",
+  "worked_with": true,
+  "email": "john.doe@example.com",
+  "phone": "+51 987654321",
+  "sites": [
+    {
+      "site_id": 3,
+      "name": "Main Store",
+      "address": "Av. Primavera 123, Lima",
+      "latitude": -12.1056,
+      "longitude": -76.9718
+    }
+  ],
+  "service_requests_count": 2,
+  "last_service_request_at": "2026-11-20T15:00:00Z",
+  "has_active_service_request": false
+}
