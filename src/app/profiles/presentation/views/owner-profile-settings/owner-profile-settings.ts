@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ProfilesStore } from '@profiles/application/profiles-store';
 import { ownerProfileSaveErrorKey } from '@profiles/presentation/profiles-feedback';
 import { Icon } from '@shared/presentation/components/icon/icon';
+import { LEGAL_DOCUMENT_LINKS } from '@shared/presentation/components/private-layout/legal-document-links';
 import { SHELL_LIFETIME } from '@shared/presentation/components/private-layout/shell-lifetime';
 import { SIGNED_IN_ACCOUNT } from '@shared/presentation/components/private-layout/signed-in-account';
 import { StatePanel } from '@shared/presentation/components/state-panel/state-panel';
@@ -49,6 +50,8 @@ const FORMAT_ERROR_KEYS: Partial<Record<OwnerProfileControl, string>> = {
 export class OwnerProfileSettings {
   protected readonly store = inject(ProfilesStore);
   private readonly account = inject(SIGNED_IN_ACCOUNT);
+  /** The legal documents the owner accepted, each opening in a new tab. */
+  protected readonly legalDocuments = inject(LEGAL_DOCUMENT_LINKS);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 

@@ -280,3 +280,18 @@
     }
   }
 </section>
+
+<section class="ui-panel owner-profile__legal" aria-labelledby="owner-legal-title">
+  <h2 class="ui-panel__title" id="owner-legal-title">{{ 'profiles.legal.title' | translate }}</h2>
+  <p class="ui-panel__subtitle">{{ 'profiles.legal.description' | translate }}</p>
+  <ul class="owner-profile__legal-list" role="list">
+    @for (document of legalDocuments; track document.url) {
+      <li>
+        <a class="ui-link" [href]="document.url" target="_blank" rel="noopener noreferrer">
+          {{ document.labelKey | translate }}
+          <span class="visually-hidden">{{ 'iam.legal.newTab' | translate }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
