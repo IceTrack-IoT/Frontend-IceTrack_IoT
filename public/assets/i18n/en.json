@@ -14,7 +14,8 @@
       "devices": "Devices",
       "serviceRequests": "Service requests",
       "reports": "Reports",
-      "settings": "Account settings"
+      "settings": "Account settings",
+      "technicians": "Technicians"
     },
     "privateLayout": {
       "skipToContent": "Skip to main content",
@@ -985,7 +986,8 @@
       "concurrentChange": "Someone else changed this request at the same time. We reloaded it; try again.",
       "unexpected": "We couldn't complete the action. Check your connection and try again.",
       "equipmentOrAlertNotFound": "The selected equipment or the alert this request was drafted from doesn't exist or doesn't belong to your account.",
-      "submissionInProgress": "This submission is still being processed. Wait a moment and reload before trying again."
+      "submissionInProgress": "This submission is still being processed. Wait a moment and reload before trying again.",
+      "tooManyRequests": "Too many attempts. Wait a minute and try again."
     },
     "list": {
       "title": "Service requests",
@@ -1143,15 +1145,12 @@
       "errorTitle": "We couldn't load the technicians.",
       "emptyTitle": "No technicians available",
       "emptyMessage": "There are no registered technicians to assign yet.",
-      "specialtyFilter": "Filter by specialty",
-      "allSpecialties": "All specialties",
       "certification": "Certification {{number}}",
       "rating": "Rating {{rating}} / 5",
       "noRatings": "No ratings yet",
       "completedServices": "Completed services: {{count}}",
       "current": "Currently assigned",
       "profileUnavailable": "This technician's profile couldn't be loaded, so they can't be assigned.",
-      "noCandidates": "No technicians have this specialty.",
       "required": "Select a technician to assign.",
       "continue": "Continue",
       "back": "Back",
@@ -1159,7 +1158,18 @@
       "replaceWarning": "The currently assigned technician will be replaced.",
       "acceptanceNote": "The request stays pending until the technician accepts it.",
       "confirm": "Assign technician",
-      "pending": "Assigning…"
+      "pending": "Assigning…",
+      "search": "Search technicians",
+      "searchPlaceholder": "Name, specialty or certification",
+      "searchHint": "Type at least {{min}} characters. Accents and capital letters are ignored.",
+      "searchTooShort": "Type at least {{min}} characters to search.",
+      "chosen": "Selected: {{technician}}",
+      "found": "{{count}} technicians found",
+      "noMatchesTitle": "No technician matches",
+      "noMatchesMessage": "Try another name, specialty or certification.",
+      "clearSearch": "Clear search",
+      "throttledTitle": "Too many searches",
+      "throttledMessage": "Wait a minute and try again."
     },
     "cancel": {
       "title": "Cancel service request",
@@ -1586,6 +1596,59 @@
         "ruc": "The RUC must have exactly 11 digits."
       },
       "changedMeanwhile": "Your profile was changed somewhere else while you were editing. We loaded the latest version; review your changes and save again."
+    },
+    "technicians": {
+      "eyebrow": "Profiles",
+      "title": "Technicians",
+      "subtitle": "Find technicians by name, specialty or certification before assigning work.",
+      "directory": "Technician directory",
+      "found": "{{count}} technicians found",
+      "search": "Search",
+      "searchPlaceholder": "Name, specialty or certification",
+      "searchHint": "Type at least {{min}} characters. Accents and capital letters are ignored.",
+      "searchTooShort": "Type at least {{min}} characters to search.",
+      "speciality": "Specialty",
+      "specialityPlaceholder": "Exact specialty, e.g. Refrigeration",
+      "minRating": "Minimum rating",
+      "anyRating": "Any rating",
+      "ratingAtLeast": "{{rating}} or more",
+      "sort": "Order by",
+      "sorts": {
+        "name": "Name",
+        "rating": "Best rated",
+        "completed_services": "Most completed services"
+      },
+      "servedMe": "Only technicians who already served me",
+      "servedMeTag": "Served you",
+      "loading": "Loading technicians…",
+      "errorTitle": "We could not load the technicians.",
+      "throttledTitle": "Too many searches",
+      "throttledMessage": "Wait a minute and try again.",
+      "noMatchesTitle": "No technician matches",
+      "noMatchesMessage": "Try another search or clear the filters.",
+      "clearFilters": "Clear filters",
+      "emptyTitle": "No technicians yet",
+      "emptyMessage": "No technician has registered on the platform yet.",
+      "name": "Technician",
+      "rating": "Rating",
+      "ratingValue": "{{rating}} / 5",
+      "noRatings": "No ratings yet",
+      "completedServices": "Completed services",
+      "certification": "Certification {{number}}"
+    },
+    "technicianProfile": {
+      "title": "Technician profile",
+      "back": "Back to technicians",
+      "loading": "Loading profile…",
+      "errorTitle": "We could not load this profile.",
+      "notFoundTitle": "Technician not found",
+      "notFoundMessage": "This technician does not exist or is no longer available.",
+      "details": "Professional details",
+      "certification": "Certification number",
+      "noRatings": "No ratings yet",
+      "servedMe": "This technician has already completed one of your service requests.",
+      "assign": "Assign to a request",
+      "assignHint": "To assign this technician, open one of your pending service requests and choose them in the assignment."
     }
   }
 }

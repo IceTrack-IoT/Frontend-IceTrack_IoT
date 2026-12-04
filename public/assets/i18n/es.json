@@ -14,7 +14,8 @@
       "devices": "Dispositivos",
       "serviceRequests": "Solicitudes de servicio",
       "reports": "Reportes",
-      "settings": "Configuración de la cuenta"
+      "settings": "Configuración de la cuenta",
+      "technicians": "Técnicos"
     },
     "privateLayout": {
       "skipToContent": "Saltar al contenido principal",
@@ -985,7 +986,8 @@
       "concurrentChange": "Otra persona cambió esta solicitud al mismo tiempo. La recargamos; inténtalo de nuevo.",
       "unexpected": "No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo.",
       "equipmentOrAlertNotFound": "El equipo seleccionado o la alerta de la que proviene esta solicitud no existe o no pertenece a tu cuenta.",
-      "submissionInProgress": "Este envío todavía se está procesando. Espera un momento y recarga antes de volver a intentarlo."
+      "submissionInProgress": "Este envío todavía se está procesando. Espera un momento y recarga antes de volver a intentarlo.",
+      "tooManyRequests": "Demasiados intentos. Espera un minuto y vuelve a intentarlo."
     },
     "list": {
       "title": "Solicitudes de servicio",
@@ -1143,15 +1145,12 @@
       "errorTitle": "No pudimos cargar los técnicos.",
       "emptyTitle": "No hay técnicos disponibles",
       "emptyMessage": "Aún no hay técnicos registrados para asignar.",
-      "specialtyFilter": "Filtrar por especialidad",
-      "allSpecialties": "Todas las especialidades",
       "certification": "Certificación {{number}}",
       "rating": "Calificación {{rating}} / 5",
       "noRatings": "Aún sin calificaciones",
       "completedServices": "Servicios completados: {{count}}",
       "current": "Asignado actualmente",
       "profileUnavailable": "No se pudo cargar el perfil de este técnico, así que no se puede asignar.",
-      "noCandidates": "Ningún técnico tiene esta especialidad.",
       "required": "Selecciona un técnico para asignar.",
       "continue": "Continuar",
       "back": "Volver",
@@ -1159,7 +1158,18 @@
       "replaceWarning": "Se reemplazará al técnico asignado actualmente.",
       "acceptanceNote": "La solicitud seguirá pendiente hasta que el técnico la acepte.",
       "confirm": "Asignar técnico",
-      "pending": "Asignando…"
+      "pending": "Asignando…",
+      "search": "Buscar técnicos",
+      "searchPlaceholder": "Nombre, especialidad o certificación",
+      "searchHint": "Escribe al menos {{min}} caracteres. No importan las tildes ni las mayúsculas.",
+      "searchTooShort": "Escribe al menos {{min}} caracteres para buscar.",
+      "chosen": "Seleccionado: {{technician}}",
+      "found": "{{count}} técnicos encontrados",
+      "noMatchesTitle": "Ningún técnico coincide",
+      "noMatchesMessage": "Prueba otro nombre, especialidad o certificación.",
+      "clearSearch": "Limpiar búsqueda",
+      "throttledTitle": "Demasiadas búsquedas",
+      "throttledMessage": "Espera un minuto y vuelve a intentarlo."
     },
     "cancel": {
       "title": "Cancelar solicitud de servicio",
@@ -1586,6 +1596,59 @@
         "ruc": "El RUC debe tener exactamente 11 dígitos."
       },
       "changedMeanwhile": "Tu perfil se cambió en otro lugar mientras lo editabas. Cargamos la versión más reciente; revisa tus cambios y vuelve a guardar."
+    },
+    "technicians": {
+      "eyebrow": "Perfiles",
+      "title": "Técnicos",
+      "subtitle": "Encuentra técnicos por nombre, especialidad o certificación antes de asignar trabajo.",
+      "directory": "Directorio de técnicos",
+      "found": "{{count}} técnicos encontrados",
+      "search": "Buscar",
+      "searchPlaceholder": "Nombre, especialidad o certificación",
+      "searchHint": "Escribe al menos {{min}} caracteres. No importan las tildes ni las mayúsculas.",
+      "searchTooShort": "Escribe al menos {{min}} caracteres para buscar.",
+      "speciality": "Especialidad",
+      "specialityPlaceholder": "Especialidad exacta, p. ej. Refrigeración",
+      "minRating": "Calificación mínima",
+      "anyRating": "Cualquier calificación",
+      "ratingAtLeast": "{{rating}} o más",
+      "sort": "Ordenar por",
+      "sorts": {
+        "name": "Nombre",
+        "rating": "Mejor calificados",
+        "completed_services": "Más servicios completados"
+      },
+      "servedMe": "Solo técnicos que ya me atendieron",
+      "servedMeTag": "Ya te atendió",
+      "loading": "Cargando técnicos…",
+      "errorTitle": "No pudimos cargar los técnicos.",
+      "throttledTitle": "Demasiadas búsquedas",
+      "throttledMessage": "Espera un minuto y vuelve a intentarlo.",
+      "noMatchesTitle": "Ningún técnico coincide",
+      "noMatchesMessage": "Prueba otra búsqueda o limpia los filtros.",
+      "clearFilters": "Limpiar filtros",
+      "emptyTitle": "Aún no hay técnicos",
+      "emptyMessage": "Todavía no se ha registrado ningún técnico en la plataforma.",
+      "name": "Técnico",
+      "rating": "Calificación",
+      "ratingValue": "{{rating}} / 5",
+      "noRatings": "Aún sin calificaciones",
+      "completedServices": "Servicios completados",
+      "certification": "Certificación {{number}}"
+    },
+    "technicianProfile": {
+      "title": "Perfil del técnico",
+      "back": "Volver a técnicos",
+      "loading": "Cargando perfil…",
+      "errorTitle": "No pudimos cargar este perfil.",
+      "notFoundTitle": "Técnico no encontrado",
+      "notFoundMessage": "Este técnico no existe o ya no está disponible.",
+      "details": "Datos profesionales",
+      "certification": "Número de certificación",
+      "noRatings": "Aún sin calificaciones",
+      "servedMe": "Este técnico ya completó una de tus solicitudes de servicio.",
+      "assign": "Asignar a una solicitud",
+      "assignHint": "Para asignar a este técnico, abre una de tus solicitudes de servicio pendientes y elígelo en la asignación."
     }
   }
 }
