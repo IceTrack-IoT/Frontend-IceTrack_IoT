@@ -59,6 +59,10 @@ const TEMPLATES: Readonly<Record<string, MessageTemplate>> = {
       values: ['MANUAL_APP', 'MANUAL_BUTTON', 'INTERVENTION_COMPLETED', 'EXPIRED', 'SAFETY_LIMIT'],
     },
   },
+  'threshold_change.requested': {
+    texts: ['equipment_name', 'technician_name', 'reason'],
+    numbers: { min_celsius: 1, max_celsius: 1 },
+  },
 };
 
 /**
