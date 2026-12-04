@@ -29,3 +29,21 @@ export interface TechnicianCandidate extends TechnicianSummary {
    */
   readonly averageRating: number | null;
 }
+
+/**
+ * One page of the technicians an owner can choose from, searched by the backend.
+ */
+export interface TechnicianCandidatePage {
+  readonly items: readonly TechnicianCandidate[];
+  /** The zero-based page index. */
+  readonly page: number;
+  readonly totalPages: number;
+  readonly totalElements: number;
+}
+
+/** What the owner searches the candidates by: a text and a zero-based page. */
+export interface TechnicianCandidateSearch {
+  /** Text matched against the name, the speciality or the certification number; empty for none. */
+  readonly search: string;
+  readonly page: number;
+}

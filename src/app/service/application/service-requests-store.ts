@@ -30,6 +30,8 @@ import {
 } from '@service/application/contracts/service-requests-error';
 import type {
   TechnicianCandidate,
+  TechnicianCandidatePage,
+  TechnicianCandidateSearch,
   TechnicianSummary,
 } from '@service/application/contracts/technician-candidate';
 import { AssignTechnicianUseCase } from '@service/application/use-cases/assign-technician.use-case';
@@ -219,8 +221,19 @@ export class ServiceRequestsStore {
   readonly serviceReportPending = computed(() => this.serviceReportSignal()?.status === 'pending');
 
   // Technician candidates.
-  private readonly candidatesState = readState<readonly TechnicianCandidate[]>([]);
-  readonly technicianCandidates = this.candidatesState.value.asReadonly();
+  private readonly candidatesSearchState = signal<TechnicianCandidateSearch>({
+    search: '',
+    page: 0,
+  });
+  /** The text and page the candidates were last searched by. */
+  readonly technicianCandidatesSearch = this.candidatesSearchState.asReadonly();
+  private readonly candidatesState = readState<TechnicianCandidatePage | null>(null);
+  /** The page of candidates last read, or null until one is read. */
+  readonly technicianCandidatesPage = this.candidatesState.value.asReadonly();
+  /** The candidates of the page last read. */
+  readonly technicianCandidates: Signal<readonly TechnicianCandidate[]> = computed(
+    () => this.candidatesState.value()?.items ?? [],
+  );
   readonly technicianCandidatesLoading = this.candidatesState.loading.asReadonly();
   readonly technicianCandidatesFailure = this.candidatesState.failure.asReadonly();
 
@@ -247,6 +260,7 @@ export class ServiceRequestsStore {
   private reviewSubscription: Subscription | null = null;
   private assignedTechnicianSubscription: Subscription | null = null;
   private interventionsSubscription: Subscription | null = null;
+  private candidatesSubscription: Subscription | null = null;
   /** Every read and write of the session in progress, stopped when the session ends. */
   private sessionWork = new Subscription();
   private retainedSession: DestroyRef | null = null;
@@ -354,12 +368,34 @@ export class ServiceRequestsStore {
   }
 
   /**
-   * Loads the technicians the owner can assign, with their statistics.
+   * Loads a page of the technicians the owner can assign, with their statistics. A newer search
+   * supersedes one still in progress.
+   * @param change - The text or page to apply; the rest of the last search is kept. A new text returns
+   * to the first page.
    */
-  loadTechnicianCandidates(): void {
-    this.run(this.loadTechnicianCandidatesUseCase.execute(), this.candidatesState, (candidates) =>
-      this.candidatesState.value.set(candidates),
+  loadTechnicianCandidates(change: Partial<TechnicianCandidateSearch> = {}): void {
+    this.candidatesSearchState.update((current) => ({
+      search: change.search ?? current.search,
+      page:
+        change.page ??
+        (change.search !== undefined && change.search !== current.search ? 0 : current.page),
+    }));
+    this.candidatesSubscription?.unsubscribe();
+    this.candidatesSubscription = this.run(
+      this.loadTechnicianCandidatesUseCase.execute(this.candidatesSearchState()),
+      this.candidatesState,
+      (page) => this.candidatesState.value.set(page),
     );
+  }
+
+  /**
+   * Starts the candidate search over: no text, first page, nothing loaded.
+   */
+  resetTechnicianCandidates(): void {
+    this.candidatesSubscription?.unsubscribe();
+    this.candidatesSubscription = null;
+    this.candidatesSearchState.set({ search: '', page: 0 });
+    resetReadState(this.candidatesState, null);
   }
 
   /**
@@ -642,6 +678,8 @@ export class ServiceRequestsStore {
     this.reviewSubscription = null;
     this.assignedTechnicianSubscription = null;
     this.interventionsSubscription = null;
+    this.candidatesSubscription = null;
+    this.candidatesSearchState.set({ search: '', page: 0 });
     this.queryState.set(INITIAL_SERVICE_REQUEST_QUERY);
     resetReadState(this.pageState, null);
     resetReadState(this.equipmentState, null);
@@ -649,7 +687,7 @@ export class ServiceRequestsStore {
     resetReadState(this.selectedState, null);
     resetReadState(this.reviewState, null);
     resetReadState(this.assignedTechnicianState, null);
-    resetReadState(this.candidatesState, []);
+    resetReadState(this.candidatesState, null);
     resetReadState(this.interventionsState, []);
     this.interventionsEquipmentIdSignal.set(null);
     this.actionStateSignal.set(null);

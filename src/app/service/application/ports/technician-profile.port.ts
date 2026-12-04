@@ -1,6 +1,8 @@
 import type { Observable } from 'rxjs';
 import type {
   TechnicianCandidate,
+  TechnicianCandidatePage,
+  TechnicianCandidateSearch,
   TechnicianSummary,
 } from '@service/application/contracts/technician-candidate';
 
@@ -19,11 +21,15 @@ export abstract class TechnicianProfilePort {
   abstract listTechnicians(): Observable<TechnicianSummary[]>;
 
   /**
-   * Lists the technicians an owner can choose from, each with the statistics of its public profile,
-   * read from the public technician directory.
-   * @returns An Observable of the technician candidates.
+   * Searches the technicians an owner can choose from, one page at a time, ordered by name, each with the
+   * statistics of its public profile. The search ignores case and accents and is only applied from 2
+   * characters.
+   * @param search - The text and page to read.
+   * @returns An Observable of the page of candidates.
    */
-  abstract listTechnicianCandidates(): Observable<TechnicianCandidate[]>;
+  abstract searchTechnicianCandidates(
+    search: TechnicianCandidateSearch,
+  ): Observable<TechnicianCandidatePage>;
 
   /**
    * Retrieves the public profile of one technician, with its statistics.

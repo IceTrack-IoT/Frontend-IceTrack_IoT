@@ -19,135 +19,165 @@
       }
       <p class="assign-dialog__meta">{{ 'serviceRequests.assign.acceptanceNote' | translate }}</p>
     </div>
-  } @else if (loading()) {
-    <app-state-panel kind="loading" [heading]="'serviceRequests.assign.loading' | translate" />
-  } @else if (failed()) {
-    <app-state-panel
-      kind="error"
-      [heading]="'serviceRequests.assign.errorTitle' | translate"
-      [message]="'shared.states.errorMessage' | translate"
-    >
-      <button class="ui-button ui-button--primary" type="button" (click)="retry.emit()">
-        <app-icon class="ui-button__icon" name="refresh" />
-        {{ 'shared.actions.retry' | translate }}
-      </button>
-    </app-state-panel>
-  } @else if (candidates().length === 0) {
-    <app-state-panel
-      kind="empty"
-      [heading]="'serviceRequests.assign.emptyTitle' | translate"
-      [message]="'serviceRequests.assign.emptyMessage' | translate"
-    />
   } @else {
-    @if (specialities().length > 1) {
-      <div
-        class="ui-segmented"
-        role="group"
-        [attr.aria-label]="'serviceRequests.assign.specialtyFilter' | translate"
-      >
-        <button
-          class="ui-segmented__option"
-          type="button"
-          [attr.aria-pressed]="speciality() === allSpecialities"
-          (click)="speciality.set(allSpecialities)"
-        >
-          {{ 'serviceRequests.assign.allSpecialties' | translate }}
-        </button>
-        @for (filter of specialities(); track filter) {
-          <button
-            class="ui-segmented__option"
-            type="button"
-            [attr.aria-pressed]="speciality() === filter"
-            (click)="speciality.set(filter)"
-          >
-            {{ filter }}
-          </button>
-        }
-      </div>
+    <div class="ui-field" role="search">
+      <label class="ui-field__label" for="assign-search">
+        {{ 'serviceRequests.assign.search' | translate }}
+      </label>
+      <input
+        class="ui-field__control"
+        id="assign-search"
+        type="search"
+        maxlength="100"
+        autocomplete="off"
+        [formControl]="searchControl"
+        [placeholder]="'serviceRequests.assign.searchPlaceholder' | translate"
+        aria-describedby="assign-search-hint"
+      />
+      <p class="ui-field__hint" id="assign-search-hint">
+        {{
+          (tooShort()
+            ? 'serviceRequests.assign.searchTooShort'
+            : 'serviceRequests.assign.searchHint'
+          ) | translate: { min: searchMinLength }
+        }}
+      </p>
+    </div>
+
+    @if (chosen(); as candidate) {
+      <p class="assign-dialog__meta" role="status">
+        {{ 'serviceRequests.assign.chosen' | translate: { technician: candidate.fullName } }}
+      </p>
     }
 
-    <fieldset
-      class="ui-fieldset"
-      [attr.aria-describedby]="attempted() && !chosen() ? 'assign-error' : null"
-    >
-      <legend class="visually-hidden">{{ 'serviceRequests.assign.legend' | translate }}</legend>
-      @if (visible().length === 0) {
-        <p class="ui-field__hint" role="status">
-          {{ 'serviceRequests.assign.noCandidates' | translate }}
-        </p>
+    @if (loading()) {
+      <app-state-panel kind="loading" [heading]="'serviceRequests.assign.loading' | translate" />
+    } @else if (failed()) {
+      <app-state-panel
+        kind="error"
+        [heading]="
+          (throttled()
+            ? 'serviceRequests.assign.throttledTitle'
+            : 'serviceRequests.assign.errorTitle'
+          ) | translate
+        "
+        [message]="
+          (throttled() ? 'serviceRequests.assign.throttledMessage' : 'shared.states.errorMessage')
+            | translate
+        "
+      >
+        <button class="ui-button ui-button--primary" type="button" (click)="retry.emit()">
+          <app-icon class="ui-button__icon" name="refresh" />
+          {{ 'shared.actions.retry' | translate }}
+        </button>
+      </app-state-panel>
+    } @else if (candidates().length === 0) {
+      @if (searching()) {
+        <app-state-panel
+          kind="empty"
+          [heading]="'serviceRequests.assign.noMatchesTitle' | translate"
+          [message]="'serviceRequests.assign.noMatchesMessage' | translate"
+        >
+          <button class="ui-button ui-button--secondary" type="button" (click)="clearSearch()">
+            {{ 'serviceRequests.assign.clearSearch' | translate }}
+          </button>
+        </app-state-panel>
+      } @else {
+        <app-state-panel
+          kind="empty"
+          [heading]="'serviceRequests.assign.emptyTitle' | translate"
+          [message]="'serviceRequests.assign.emptyMessage' | translate"
+        />
       }
-      <ul class="assign-dialog__list">
-        @for (candidate of visible(); track candidate.technicianId) {
-          <li>
-            <label
-              class="assign-dialog__candidate"
-              [class.assign-dialog__candidate--unavailable]="!candidate.profileAvailable"
-            >
-              <input
-                type="radio"
-                name="technician"
-                [value]="candidate.technicianId"
-                [checked]="selectedId() === candidate.technicianId"
-                [disabled]="!candidate.profileAvailable"
-                (change)="select(candidate)"
-                [attr.aria-describedby]="
-                  candidate.profileAvailable ? null : 'assign-unavailable-' + candidate.technicianId
-                "
-              />
-              <span class="assign-dialog__details">
-                <span class="assign-dialog__name">
-                  {{ candidate.fullName }}
-                  @if (candidate.technicianId === currentTechnicianId()) {
-                    <span class="ui-tag ui-tag--info">{{
-                      'serviceRequests.assign.current' | translate
-                    }}</span>
+    } @else {
+      <p class="assign-dialog__meta" role="status" aria-live="polite">
+        {{ 'serviceRequests.assign.found' | translate: { count: total() } }}
+      </p>
+      <fieldset
+        class="ui-fieldset"
+        [attr.aria-describedby]="attempted() && !chosen() ? 'assign-error' : null"
+      >
+        <legend class="visually-hidden">{{ 'serviceRequests.assign.legend' | translate }}</legend>
+        <ul class="assign-dialog__list">
+          @for (candidate of candidates(); track candidate.technicianId) {
+            <li>
+              <label
+                class="assign-dialog__candidate"
+                [class.assign-dialog__candidate--unavailable]="!candidate.profileAvailable"
+              >
+                <input
+                  type="radio"
+                  name="technician"
+                  [value]="candidate.technicianId"
+                  [checked]="chosen()?.technicianId === candidate.technicianId"
+                  [disabled]="!candidate.profileAvailable"
+                  (change)="select(candidate)"
+                  [attr.aria-describedby]="
+                    candidate.profileAvailable
+                      ? null
+                      : 'assign-unavailable-' + candidate.technicianId
+                  "
+                />
+                <span class="assign-dialog__details">
+                  <span class="assign-dialog__name">
+                    {{ candidate.fullName }}
+                    @if (candidate.technicianId === currentTechnicianId()) {
+                      <span class="ui-tag ui-tag--info">{{
+                        'serviceRequests.assign.current' | translate
+                      }}</span>
+                    }
+                  </span>
+                  <span class="assign-dialog__meta">
+                    {{ candidate.speciality }} ·
+                    {{
+                      'serviceRequests.assign.certification'
+                        | translate: { number: candidate.certificationNumber }
+                    }}
+                  </span>
+                  @if (candidate.profileAvailable) {
+                    <span class="assign-dialog__meta">
+                      @if (candidate.averageRating !== null) {
+                        <app-icon class="assign-dialog__star" name="star-filled" />
+                        {{
+                          'serviceRequests.assign.rating'
+                            | translate: { rating: (candidate.averageRating | localizedNumber: 1) }
+                        }}
+                      } @else {
+                        {{ 'serviceRequests.assign.noRatings' | translate }}
+                      }
+                      @if (candidate.completedServices !== null) {
+                        ·
+                        {{
+                          'serviceRequests.assign.completedServices'
+                            | translate: { count: candidate.completedServices }
+                        }}
+                      }
+                    </span>
+                  } @else {
+                    <span
+                      class="assign-dialog__meta"
+                      [id]="'assign-unavailable-' + candidate.technicianId"
+                    >
+                      {{ 'serviceRequests.assign.profileUnavailable' | translate }}
+                    </span>
                   }
                 </span>
-                <span class="assign-dialog__meta">
-                  {{ candidate.speciality }} ·
-                  {{
-                    'serviceRequests.assign.certification'
-                      | translate: { number: candidate.certificationNumber }
-                  }}
-                </span>
-                @if (candidate.profileAvailable) {
-                  <span class="assign-dialog__meta">
-                    @if (candidate.averageRating !== null) {
-                      <app-icon class="assign-dialog__star" name="star-filled" />
-                      {{
-                        'serviceRequests.assign.rating'
-                          | translate: { rating: (candidate.averageRating | localizedNumber: 1) }
-                      }}
-                    } @else {
-                      {{ 'serviceRequests.assign.noRatings' | translate }}
-                    }
-                    @if (candidate.completedServices !== null) {
-                      ·
-                      {{
-                        'serviceRequests.assign.completedServices'
-                          | translate: { count: candidate.completedServices }
-                      }}
-                    }
-                  </span>
-                } @else {
-                  <span
-                    class="assign-dialog__meta"
-                    [id]="'assign-unavailable-' + candidate.technicianId"
-                  >
-                    {{ 'serviceRequests.assign.profileUnavailable' | translate }}
-                  </span>
-                }
-              </span>
-            </label>
-          </li>
+              </label>
+            </li>
+          }
+        </ul>
+        @if (attempted() && !chosen()) {
+          <p class="ui-field__error" id="assign-error">
+            {{ 'serviceRequests.assign.required' | translate }}
+          </p>
         }
-      </ul>
-      @if (attempted() && !chosen()) {
-        <p class="ui-field__error" id="assign-error">
-          {{ 'serviceRequests.assign.required' | translate }}
-        </p>
-      }
-    </fieldset>
+      </fieldset>
+      <app-pagination
+        [page]="page()"
+        [pageCount]="pageCount()"
+        (pageChange)="pageChange.emit($event)"
+      />
+    }
   }
 
   <div dialogActions class="ui-form__actions">
@@ -178,7 +208,7 @@
       <button
         class="ui-button ui-button--primary"
         type="button"
-        [disabled]="loading() || failed() || candidates().length === 0"
+        [disabled]="chosen() === null && (loading() || failed() || candidates().length === 0)"
         (click)="review()"
       >
         {{ 'serviceRequests.assign.continue' | translate }}

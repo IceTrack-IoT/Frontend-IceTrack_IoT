@@ -239,6 +239,7 @@ export class ServiceRequestDetail {
     this.store.clearActionState();
     this.now.set(new Date());
     if (dialog === 'assign') {
+      this.store.resetTechnicianCandidates();
       this.store.loadTechnicianCandidates();
     }
     this.dialog.set(dialog);

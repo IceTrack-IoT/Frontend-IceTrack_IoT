@@ -502,12 +502,18 @@
                   | translate: { id: item.id, equipment: equipmentLabel }
               "
               [candidates]="store.technicianCandidates()"
+              [page]="store.technicianCandidatesSearch().page + 1"
+              [pageCount]="store.technicianCandidatesPage()?.totalPages ?? 1"
+              [total]="store.technicianCandidatesPage()?.totalElements ?? 0"
               [loading]="store.technicianCandidatesLoading()"
               [failed]="store.technicianCandidatesFailure() !== null"
+              [throttled]="store.technicianCandidatesFailure() === 'TOO_MANY_REQUESTS'"
               [currentTechnicianId]="item.technician_id"
               [pending]="store.actionPending()"
               [errorKey]="dialogErrorKey()"
               (assigned)="assign($event)"
+              (searched)="store.loadTechnicianCandidates({ search: $event })"
+              (pageChange)="store.loadTechnicianCandidates({ page: $event - 1 })"
               (retry)="store.loadTechnicianCandidates()"
               (closed)="closeDialog()"
             />

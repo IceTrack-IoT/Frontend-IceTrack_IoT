@@ -4,6 +4,7 @@
  * Every `404` is reported as `NOT_FOUND`, whatever its specific code: the backend answers "not found" for
  * resources that do not exist and for resources the caller may not reach, and the two must not be
  * distinguished. `IDEMPOTENCY_KEY_CONFLICT` means the same creation or review is still being processed.
+ * `TOO_MANY_REQUESTS` means the owner searched the technicians too often and must wait a minute.
  */
 export const SERVICE_REQUESTS_ERROR_CODES = [
   'VALIDATION_ERROR',
@@ -15,6 +16,7 @@ export const SERVICE_REQUESTS_ERROR_CODES = [
   'DUPLICATE_RESOURCE_CONFLICT',
   'CONCURRENT_MODIFICATION_CONFLICT',
   'IDEMPOTENCY_KEY_CONFLICT',
+  'TOO_MANY_REQUESTS',
 ] as const;
 
 export type ServiceRequestsErrorCode = (typeof SERVICE_REQUESTS_ERROR_CODES)[number];

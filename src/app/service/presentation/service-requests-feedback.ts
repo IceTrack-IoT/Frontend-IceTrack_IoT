@@ -49,6 +49,8 @@ export function actionErrorKey(
       return 'serviceRequests.errors.concurrentChange';
     case 'IDEMPOTENCY_KEY_CONFLICT':
       return 'serviceRequests.errors.submissionInProgress';
+    case 'TOO_MANY_REQUESTS':
+      return 'serviceRequests.errors.tooManyRequests';
     case 'UNEXPECTED':
       return 'serviceRequests.errors.unexpected';
   }
