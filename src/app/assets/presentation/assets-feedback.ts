@@ -2,6 +2,7 @@ import { GeocodingFailureReason } from '@assets/domain/value-objects/geocoding-f
 import { GeocodingStatus } from '@assets/domain/value-objects/geocoding-status';
 import type { AssetsFailure } from '@assets/application/contracts/assets-error';
 import type { EquipmentAction, SiteAction } from '@assets/application/assets-store';
+import type { ThresholdChangeDecisionState } from '@assets/application/threshold-change-request-store';
 
 /**
  * Translation keys of the feedback shown for Assets Management operations. Backend messages are never
@@ -150,6 +151,52 @@ export function equipmentActionErrorKey(action: EquipmentAction, failure: Assets
       return commonErrorKey(
         failure,
         action === 'register' ? 'assets.errors.siteNotFound' : 'assets.errors.equipmentNotFound',
+      );
+  }
+}
+
+/**
+ * Resolves the translation key announced when a decision on a threshold change request succeeds.
+ * @param state - The outcome of the decision.
+ * @returns The translation key, or null while the decision has not succeeded.
+ */
+export function thresholdChangeDecisionSuccessKey(
+  state: ThresholdChangeDecisionState | null,
+): string | null {
+  if (state?.status !== 'succeeded') {
+    return null;
+  }
+  return state.action === 'approve'
+    ? 'assets.thresholdChange.approved'
+    : 'assets.thresholdChange.rejected';
+}
+
+/**
+ * Resolves the translation key shown when a decision on a threshold change request fails. When the
+ * request was resolved meanwhile and has been read again, the key takes its current status as `status`.
+ * @param state - The outcome of the decision.
+ * @returns The translation key, or null while the decision has not failed.
+ */
+export function thresholdChangeDecisionErrorKey(
+  state: ThresholdChangeDecisionState | null,
+): string | null {
+  if (state?.status !== 'failed') {
+    return null;
+  }
+  switch (state.failure) {
+    case 'INVALID_STATUS_TRANSITION':
+    case 'CONCURRENT_MODIFICATION_CONFLICT':
+      return state.request !== null && !state.request.isPending()
+        ? 'assets.thresholdChange.errors.alreadyResolvedAs'
+        : 'assets.thresholdChange.errors.alreadyResolved';
+    case 'NOT_FOUND':
+      return 'assets.thresholdChange.errors.notFound';
+    case 'VALIDATION_ERROR':
+      return 'assets.thresholdChange.errors.invalidReason';
+    default:
+      return commonErrorKey(
+        state.failure ?? 'UNEXPECTED',
+        'assets.thresholdChange.errors.notFound',
       );
   }
 }

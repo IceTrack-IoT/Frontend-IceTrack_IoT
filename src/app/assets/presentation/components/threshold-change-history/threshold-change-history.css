@@ -1,0 +1,41 @@
+.threshold-history {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.threshold-history__item {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.threshold-history__item:last-child {
+  padding-block-end: 0;
+  border-block-end: none;
+}
+
+.threshold-history__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.threshold-history__date {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.threshold-history__text {
+  grid-column: 1 / -1;
+}
+
+.threshold-history__text dd {
+  font-weight: 400;
+  white-space: pre-line;
+}

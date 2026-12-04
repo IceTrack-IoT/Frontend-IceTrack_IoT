@@ -1,0 +1,62 @@
+<app-dialog
+  [heading]="'assets.thresholdChange.approveTitle' | translate"
+  [description]="'assets.thresholdChange.approveDescription' | translate"
+  (closed)="closed.emit()"
+>
+  @if (errorKey(); as failureKey) {
+    <p class="ui-alert ui-alert--critical" role="alert">
+      <app-icon class="ui-alert__icon" name="alert-triangle" />
+      {{ failureKey | translate }}
+    </p>
+  }
+
+  <dl class="ui-details">
+    <div>
+      <dt>{{ 'assets.thresholdChange.currentRange' | translate }}</dt>
+      <dd class="telemetry">
+        {{
+          'assets.thresholdChange.range'
+            | translate
+              : {
+                  min: (currentThreshold().min_celsius | temperature),
+                  max: (currentThreshold().max_celsius | temperature),
+                }
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'assets.thresholdChange.newRange' | translate }}</dt>
+      <dd class="telemetry">
+        {{
+          'assets.thresholdChange.range'
+            | translate
+              : {
+                  min: (request().proposed_threshold.min_celsius | temperature),
+                  max: (request().proposed_threshold.max_celsius | temperature),
+                }
+        }}
+      </dd>
+    </div>
+  </dl>
+
+  <button
+    dialogActions
+    class="ui-button ui-button--secondary"
+    type="button"
+    (click)="closed.emit()"
+  >
+    {{ 'shared.actions.cancel' | translate }}
+  </button>
+  <button
+    dialogActions
+    class="ui-button ui-button--primary"
+    type="button"
+    [disabled]="pending()"
+    (click)="confirm()"
+  >
+    {{
+      (pending() ? 'assets.thresholdChange.approving' : 'assets.thresholdChange.confirmApprove')
+        | translate
+    }}
+  </button>
+</app-dialog>

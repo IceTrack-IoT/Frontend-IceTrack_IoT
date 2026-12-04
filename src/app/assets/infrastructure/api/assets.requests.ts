@@ -57,3 +57,8 @@ export interface ChangeCalibrationRequest {
 export interface ChangeStatusRequest {
   new_status: string;
 }
+
+/** Body of `PUT /assets/threshold-change-requests/{requestId}/reject`. */
+export interface RejectThresholdChangeRequest {
+  reason: string;
+}

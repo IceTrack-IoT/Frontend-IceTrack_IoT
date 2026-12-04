@@ -159,6 +159,57 @@
                 {{ key | translate }}
               </p>
             }
+            @if (decisionSuccessKey(); as key) {
+              <p class="ui-alert ui-alert--success equipment-detail__saved" role="status">
+                <app-icon class="ui-alert__icon" name="circle-check" />
+                {{ key | translate }}
+              </p>
+            }
+            @if (dialog() === null && decisionErrorKey(); as key) {
+              <p class="ui-alert ui-alert--critical equipment-detail__saved" role="alert">
+                <app-icon class="ui-alert__icon" name="alert-triangle" />
+                @let status = resolvedStatus();
+                {{
+                  key
+                    | translate
+                      : {
+                          status: status
+                            ? ('assets.thresholdChangeStatus.' + status | translate)
+                            : '',
+                        }
+                }}
+              </p>
+            }
+            @if (pendingProposalLoading()) {
+              <p class="ui-field__hint equipment-detail__saved" role="status">
+                {{ 'assets.thresholdChange.pendingLoading' | translate }}
+              </p>
+            } @else if (pendingProposalFailed()) {
+              <div class="ui-alert ui-alert--warning equipment-detail__saved" role="alert">
+                <app-icon class="ui-alert__icon" name="alert-triangle" />
+                <span>{{ 'assets.thresholdChange.pendingError' | translate }}</span>
+                <button
+                  class="ui-button ui-button--secondary ui-button--small"
+                  type="button"
+                  (click)="proposals.loadPending()"
+                >
+                  {{ 'shared.actions.retry' | translate }}
+                </button>
+              </div>
+            }
+            @if (pendingProposal(); as proposal) {
+              <app-threshold-change-proposal
+                [request]="proposal"
+                [currentThreshold]="item.temperature_threshold"
+                [disabled]="decisionDisabled()"
+                (approveRequested)="openDecisionDialog('approve-threshold-change')"
+                (rejectRequested)="openDecisionDialog('reject-threshold-change')"
+              />
+              <p class="ui-alert ui-alert--warning equipment-detail__saved">
+                <app-icon class="ui-alert__icon" name="info-circle" />
+                {{ 'assets.thresholdChange.supersedeWarning' | translate }}
+              </p>
+            }
             <!-- Every accepted threshold raises the configuration version, so the form starts over from it. -->
             @for (version of [item.config_version]; track version) {
               <app-equipment-threshold-form
@@ -256,6 +307,60 @@
           </section>
         </div>
 
+        <section class="ui-panel" aria-labelledby="threshold-history-title">
+          <h2 class="ui-panel__title" id="threshold-history-title">
+            {{ 'assets.thresholdChange.historyTitle' | translate }}
+          </h2>
+          <p class="ui-panel__subtitle equipment-detail__section-title">
+            {{ 'assets.thresholdChange.historySubtitle' | translate }}
+          </p>
+          @let history = proposalHistory();
+          @if (history === null) {
+            @if (proposals.historyFailure()) {
+              <app-state-panel
+                kind="error"
+                [heading]="'assets.thresholdChange.historyErrorTitle' | translate"
+                [message]="'shared.states.errorMessage' | translate"
+              >
+                <button
+                  class="ui-button ui-button--primary"
+                  type="button"
+                  (click)="proposals.loadHistory(0)"
+                >
+                  <app-icon class="ui-button__icon" name="refresh" />
+                  {{ 'shared.actions.retry' | translate }}
+                </button>
+              </app-state-panel>
+            } @else {
+              <app-state-panel
+                kind="loading"
+                [heading]="'assets.thresholdChange.historyLoading' | translate"
+              />
+            }
+          } @else if (history.items.length === 0) {
+            <app-state-panel
+              kind="empty"
+              [heading]="'assets.thresholdChange.historyEmptyTitle' | translate"
+              [message]="'assets.thresholdChange.historyEmptyMessage' | translate"
+            />
+          } @else {
+            @if (proposals.historyFailure()) {
+              <p class="ui-alert ui-alert--critical equipment-detail__saved" role="alert">
+                <app-icon class="ui-alert__icon" name="alert-triangle" />
+                {{ 'assets.thresholdChange.historyRefreshFailed' | translate }}
+              </p>
+            }
+            <div [attr.aria-busy]="proposals.historyLoading() || null">
+              <app-threshold-change-history [requests]="history.items" />
+            </div>
+            <app-pagination
+              [page]="proposalHistoryPage()"
+              [pageCount]="proposalHistoryPageCount()"
+              (pageChange)="setProposalHistoryPage($event)"
+            />
+          }
+        </section>
+
         <section aria-labelledby="equipment-related-title">
           <h2 class="ui-panel__title equipment-detail__section-title" id="equipment-related-title">
             {{ 'assets.equipmentDetail.relatedTitle' | translate }}
@@ -337,6 +442,28 @@
               (confirmed)="changeStatus($event)"
               (closed)="closeDialog()"
             />
+          }
+          @case ('approve-threshold-change') {
+            @if (pendingProposal(); as proposal) {
+              <app-approve-threshold-change-dialog
+                [request]="proposal"
+                [currentThreshold]="item.temperature_threshold"
+                [pending]="proposals.decisionPending()"
+                [errorKey]="decisionErrorKey()"
+                (confirmed)="approveProposal()"
+                (closed)="closeDialog()"
+              />
+            }
+          }
+          @case ('reject-threshold-change') {
+            @if (pendingProposal()) {
+              <app-reject-threshold-change-dialog
+                [pending]="proposals.decisionPending()"
+                [errorKey]="decisionErrorKey()"
+                (rejected)="rejectProposal($event)"
+                (closed)="closeDialog()"
+              />
+            }
           }
         }
       }

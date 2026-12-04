@@ -1,0 +1,86 @@
+<ul class="threshold-history">
+  @for (request of requests(); track request.id) {
+    <li class="threshold-history__item">
+      <div class="threshold-history__header">
+        <app-status-tag
+          [label]="'assets.thresholdChangeStatus.' + request.status | translate"
+          [appearance]="statusAppearance[request.status]"
+        />
+        <time class="threshold-history__date" [attr.datetime]="request.requested_at.toISOString()">
+          {{
+            'assets.thresholdChange.proposedOn'
+              | translate: { date: (request.requested_at | localizedDate) }
+          }}
+        </time>
+      </div>
+
+      <dl class="ui-details">
+        <div>
+          <dt>{{ 'assets.thresholdChange.previousRange' | translate }}</dt>
+          <dd class="telemetry">
+            {{
+              'assets.thresholdChange.range'
+                | translate
+                  : {
+                      min: (request.previous_threshold.min_celsius | temperature),
+                      max: (request.previous_threshold.max_celsius | temperature),
+                    }
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'assets.thresholdChange.proposedRange' | translate }}</dt>
+          <dd class="telemetry">
+            {{
+              'assets.thresholdChange.range'
+                | translate
+                  : {
+                      min: (request.proposed_threshold.min_celsius | temperature),
+                      max: (request.proposed_threshold.max_celsius | temperature),
+                    }
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'assets.thresholdChange.technician' | translate }}</dt>
+          <dd>
+            {{
+              request.technician_name ?? ('assets.thresholdChange.unknownTechnician' | translate)
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'assets.thresholdChange.serviceRequest' | translate }}</dt>
+          <dd>
+            <a class="ui-link" [routerLink]="['/service-requests', request.service_request_id]">
+              {{
+                'assets.thresholdChange.serviceRequestLink'
+                  | translate: { id: request.service_request_id }
+              }}
+            </a>
+          </dd>
+        </div>
+        @if (request.resolved_at; as resolvedAt) {
+          <div>
+            <dt>{{ 'assets.thresholdChange.resolvedAt' | translate }}</dt>
+            <dd>
+              <time [attr.datetime]="resolvedAt.toISOString()">
+                {{ resolvedAt | localizedDate }}
+              </time>
+            </dd>
+          </div>
+        }
+        <div class="threshold-history__text">
+          <dt>{{ 'assets.thresholdChange.reason' | translate }}</dt>
+          <dd>{{ request.reason }}</dd>
+        </div>
+        @if (request.rejection_reason; as rejectionReason) {
+          <div class="threshold-history__text">
+            <dt>{{ 'assets.thresholdChange.rejectionReason' | translate }}</dt>
+            <dd>{{ rejectionReason }}</dd>
+          </div>
+        }
+      </dl>
+    </li>
+  }
+</ul>

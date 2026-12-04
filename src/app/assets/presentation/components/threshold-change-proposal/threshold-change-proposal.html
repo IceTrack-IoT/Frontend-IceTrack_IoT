@@ -1,0 +1,86 @@
+@let proposal = request();
+<article class="threshold-proposal" aria-labelledby="threshold-proposal-title">
+  <h3 class="threshold-proposal__title" id="threshold-proposal-title">
+    <app-icon name="clock" />
+    {{ 'assets.thresholdChange.pendingTitle' | translate }}
+  </h3>
+
+  <dl class="ui-details threshold-proposal__details">
+    <div>
+      <dt>{{ 'assets.thresholdChange.currentRange' | translate }}</dt>
+      <dd class="telemetry">
+        {{
+          'assets.thresholdChange.range'
+            | translate
+              : {
+                  min: (currentThreshold().min_celsius | temperature),
+                  max: (currentThreshold().max_celsius | temperature),
+                }
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'assets.thresholdChange.proposedRange' | translate }}</dt>
+      <dd class="telemetry">
+        {{
+          'assets.thresholdChange.range'
+            | translate
+              : {
+                  min: (proposal.proposed_threshold.min_celsius | temperature),
+                  max: (proposal.proposed_threshold.max_celsius | temperature),
+                }
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'assets.thresholdChange.technician' | translate }}</dt>
+      <dd>
+        {{ proposal.technician_name ?? ('assets.thresholdChange.unknownTechnician' | translate) }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'assets.thresholdChange.serviceRequest' | translate }}</dt>
+      <dd>
+        <a class="ui-link" [routerLink]="['/service-requests', proposal.service_request_id]">
+          {{
+            'assets.thresholdChange.serviceRequestLink'
+              | translate: { id: proposal.service_request_id }
+          }}
+        </a>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'assets.thresholdChange.requestedAt' | translate }}</dt>
+      <dd>
+        <time [attr.datetime]="proposal.requested_at.toISOString()">
+          {{ proposal.requested_at | localizedDate }}
+        </time>
+      </dd>
+    </div>
+    <div class="threshold-proposal__reason">
+      <dt>{{ 'assets.thresholdChange.reason' | translate }}</dt>
+      <dd>{{ proposal.reason }}</dd>
+    </div>
+  </dl>
+
+  <div class="threshold-proposal__actions">
+    <button
+      class="ui-button ui-button--secondary ui-button--small"
+      type="button"
+      [disabled]="disabled()"
+      (click)="rejectRequested.emit()"
+    >
+      <app-icon class="ui-button__icon" name="x" />
+      {{ 'assets.thresholdChange.reject' | translate }}
+    </button>
+    <button
+      class="ui-button ui-button--primary ui-button--small"
+      type="button"
+      [disabled]="disabled()"
+      (click)="approveRequested.emit()"
+    >
+      <app-icon class="ui-button__icon" name="check" />
+      {{ 'assets.thresholdChange.approve' | translate }}
+    </button>
+  </div>
+</article>

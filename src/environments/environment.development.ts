@@ -12,6 +12,7 @@ export const environment = {
     '/authentication/google/complete-registration/owner',
   iceTrackProviderRefreshTokensEndpointPath: '/authentication/refresh-token',
   iceTrackProviderLogoutEndpointPath: '/authentication/logout',
+  iceTrackProviderLegalConsentEndpointPath: '/authentication/legal-consent',
 
   /** Profile endpoints */
   iceTrackProviderOwnerProfilesEndpointPath: '/profiles/owners',
@@ -37,6 +38,13 @@ export const environment = {
   iceTrackProviderEquipmentThresholdEndpointPath: '/assets/equipments/{equipmentId}/threshold',
   iceTrackProviderEquipmentCalibrationEndpointPath: '/assets/equipments/{equipmentId}/calibration',
   iceTrackProviderEquipmentStatusEndpointPath: '/assets/equipments/{equipmentId}/status',
+  iceTrackProviderThresholdChangeRequestsEndpointPath: '/assets/threshold-change-requests',
+  iceTrackProviderThresholdChangeRequestByIdEndpointPath:
+    '/assets/threshold-change-requests/{requestId}',
+  iceTrackProviderApproveThresholdChangeRequestEndpointPath:
+    '/assets/threshold-change-requests/{requestId}/approve',
+  iceTrackProviderRejectThresholdChangeRequestEndpointPath:
+    '/assets/threshold-change-requests/{requestId}/reject',
 
   /** Device management endpoints */
   iceTrackProviderDevicesEndpointPath: '/devices',
@@ -80,6 +88,9 @@ export const environment = {
   iceTrackProviderTelemetryStreamTicketEndpointPath: '/telemetry/stream-ticket',
   iceTrackProviderTelemetryStreamEndpointPath: '/telemetry/stream',
   iceTrackProviderDashboardSummaryEndpointPath: '/dashboard/summary',
+
+  /** Landing site that publishes the legal documents (privacy policy, terms, DPA, compliance center) */
+  iceTrackLandingBaseUrl: 'https://icetrack-iot.github.io/LandingPage-IceTrack_IoT',
 
   /** Google Identity Services */
   googleClientId: '',

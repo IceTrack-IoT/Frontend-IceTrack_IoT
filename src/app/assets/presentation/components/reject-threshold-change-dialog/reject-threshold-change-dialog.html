@@ -1,0 +1,67 @@
+<app-dialog
+  [heading]="'assets.thresholdChange.rejectTitle' | translate"
+  [description]="'assets.thresholdChange.rejectDescription' | translate"
+  (closed)="closed.emit()"
+>
+  @if (errorKey(); as failureKey) {
+    <p class="ui-alert ui-alert--critical" role="alert">
+      <app-icon class="ui-alert__icon" name="alert-triangle" />
+      {{ failureKey | translate }}
+    </p>
+  }
+
+  @let error = reasonErrorKey();
+  <form
+    class="ui-form"
+    id="reject-threshold-change-form"
+    novalidate
+    [formGroup]="form"
+    (ngSubmit)="confirm()"
+  >
+    <div class="ui-field">
+      <label class="ui-field__label" for="reject-threshold-change-reason">
+        {{ 'assets.thresholdChange.rejectionReason' | translate }}
+      </label>
+      <textarea
+        class="ui-field__control"
+        id="reject-threshold-change-reason"
+        rows="4"
+        formControlName="reason"
+        [attr.maxlength]="reasonMaxLength"
+        [attr.aria-invalid]="error ? true : null"
+        [attr.aria-describedby]="
+          error
+            ? 'reject-threshold-change-hint reject-threshold-change-error'
+            : 'reject-threshold-change-hint'
+        "
+      ></textarea>
+      <p class="ui-field__hint" id="reject-threshold-change-hint">
+        {{ 'assets.thresholdChange.rejectionReasonHint' | translate: { max: reasonMaxLength } }}
+      </p>
+      @if (error) {
+        <p class="ui-field__error" id="reject-threshold-change-error">{{ error | translate }}</p>
+      }
+    </div>
+  </form>
+
+  <button
+    dialogActions
+    class="ui-button ui-button--secondary"
+    type="button"
+    (click)="closed.emit()"
+  >
+    {{ 'shared.actions.cancel' | translate }}
+  </button>
+  <button
+    dialogActions
+    class="ui-button ui-button--danger"
+    type="submit"
+    form="reject-threshold-change-form"
+    [disabled]="pending()"
+  >
+    {{
+      (pending() ? 'assets.thresholdChange.rejecting' : 'assets.thresholdChange.confirmReject')
+        | translate
+    }}
+  </button>
+</app-dialog>
