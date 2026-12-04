@@ -31,6 +31,14 @@
         "GOOGLE"
       ],
       "description": "User identity provider"
+    },
+    "legal_consent_required": {
+      "type": "boolean",
+      "description": "Whether the account still has to accept the legal documents in force"
+    },
+    "current_legal_version": {
+      "type": "string",
+      "description": "Version of the legal documents in force"
     }
   },
   "x-source": "src/main/java/pe/edu/upc/ice/track/platform/iam/interfaces/rest/resources/CurrentUserResource.java"

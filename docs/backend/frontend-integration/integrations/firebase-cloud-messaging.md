@@ -30,7 +30,7 @@ Created by `NotificationCreatedEventHandler` (async, after the notification exis
 |---|---|
 | FCM `notification.title` | `IceTrack - Critical alert` (severity `CRITICAL`), `IceTrack - Warning` (`WARNING`), `IceTrack` (`INFO`) |
 | FCM `notification.body` | The notification `message` (English text composed by `NotificationMessageComposer`) |
-| FCM `data` map (all values are strings) | `notification_id`, `type` (`NotificationType`), `severity`, and when present `equipment_id`, `alert_id` |
+| FCM `data` map (all values are strings) | `notification_id`, `type` (`NotificationType`), `severity`, and when present `equipment_id`, `alert_id`, `threshold_change_request_id` (only on `THRESHOLD_CHANGE_REQUEST`) |
 | Android priority | `HIGH` |
 | Batching | 500 tokens per multicast |
 | Dead tokens | `UNREGISTERED` and `SENDER_ID_MISMATCH` responses delete the token. When the Admin SDK cannot read FCM's error body (observed against the real provider: the code arrives empty), an HTTP `404` still counts as `UNREGISTERED`. Other errors, such as `400 INVALID_ARGUMENT` for a malformed token, are only logged and the token is kept |
@@ -46,6 +46,8 @@ Created by `NotificationCreatedEventHandler` (async, after the notification exis
 | Service request rejected by the technician | the owner |
 | Service request canceled by the owner | the assigned technician, if any |
 | Maintenance window opened / closed | recipients resolved by `NotificationCommandServiceImpl` |
+| Threshold change proposed (`ThresholdChangeRequestedIntegrationEvent`) | the owner of the unit |
+| Threshold change approved, rejected or superseded (`ThresholdChangeRequestResolvedIntegrationEvent`) | the technician who proposed it; a cancellation notifies nobody |
 
 Technicians do **not** receive thermal-alert pushes in the current code (backlog US-32 expects them).
 

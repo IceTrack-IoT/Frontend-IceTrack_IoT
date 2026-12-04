@@ -4,6 +4,16 @@ Generated from the REST resource records under `src/main/java/pe/edu/upc/ice/tra
 
 Legend: **Required** = enforced by Bean Validation (`@NotNull` / `@NotBlank`). Optional properties may be omitted or `null`. A resource marked `@JsonInclude(NON_NULL)` **omits** null properties; every other resource writes them as `null`.
 
+## `AcceptLegalDocumentsResource` (request)
+
+- Source: `src/main/java/pe/edu/upc/ice/track/platform/iam/interfaces/rest/resources/AcceptLegalDocumentsResource.java`
+- Example: [`requests/AcceptLegalDocumentsResource.json`](requests/AcceptLegalDocumentsResource.json) | JSON Schema: [`schemas/iam/AcceptLegalDocumentsResource.schema.json`](../../schemas/iam/AcceptLegalDocumentsResource.schema.json)
+- Used by: `POST /api/v1/authentication/legal-consent`
+
+| JSON property | Type | Required | Validation | Notes |
+|---|---|---|---|---|
+| `accepted_legal_version` | string | yes | not blank | Version of the legal documents (privacy policy, terms of service, data processing agreement and compliance center) the user accepted; must be the one in force (`2026-12-04`), otherwise `409 LEGAL_DOCUMENTS_VERSION_CONFLICT` |
+
 ## `AuthenticatedUserResource` (response)
 
 - Source: `src/main/java/pe/edu/upc/ice/track/platform/iam/interfaces/rest/resources/AuthenticatedUserResource.java`
@@ -18,6 +28,8 @@ Legend: **Required** = enforced by Bean Validation (`@NotNull` / `@NotBlank`). O
 | `provider` | string | no |  | documented values: `LOCAL`, `GOOGLE`; User identity provider |
 | `token` | string | no |  | Short-lived JWT Bearer access token for authentication |
 | `refresh_token` | string | no |  | Single-use refresh token, exchanged at /api/v1/authentication/refresh-token for a new token pair |
+| `legal_consent_required` | boolean | no |  | Whether the account still has to accept the legal documents in force; when true, the client asks for it and sends `POST /api/v1/authentication/legal-consent` |
+| `current_legal_version` | string | no |  | Version of the legal documents in force |
 
 ## `AuthErrorResource` (response)
 
@@ -50,6 +62,7 @@ Legend: **Required** = enforced by Bean Validation (`@NotNull` / `@NotBlank`). O
 | `postal_code` | string | yes | not blank | Postal code of the address |
 | `country` | string | yes | not blank | Country of the address |
 | `ruc` | integer | yes |  | 11 digit taxpayer registration number (RUC) |
+| `accepted_legal_version` | string | yes | not blank | Version of the legal documents (privacy policy, terms of service, data processing agreement and compliance center) the user accepted; must be the one in force (`2026-12-04`), otherwise `409 LEGAL_DOCUMENTS_VERSION_CONFLICT` |
 
 ## `CompleteGoogleTechnicianRegistrationResource` (request)
 
@@ -69,6 +82,7 @@ Legend: **Required** = enforced by Bean Validation (`@NotNull` / `@NotBlank`). O
 | `country` | string | yes | not blank | Country of the address |
 | `speciality` | string | yes | not blank | Technician speciality |
 | `certification_number` | string | yes | not blank | Technician certification number |
+| `accepted_legal_version` | string | yes | not blank | Version of the legal documents (privacy policy, terms of service, data processing agreement and compliance center) the user accepted; must be the one in force (`2026-12-04`), otherwise `409 LEGAL_DOCUMENTS_VERSION_CONFLICT` |
 
 ## `CurrentUserResource` (response)
 
@@ -83,6 +97,19 @@ Legend: **Required** = enforced by Bean Validation (`@NotNull` / `@NotBlank`). O
 | `email` | string | no |  | User email address |
 | `role` | string | no |  | documented values: `OWNER_ROLE`, `TECHNICIAN_ROLE`; User role |
 | `provider` | string | no |  | documented values: `LOCAL`, `GOOGLE`; User identity provider |
+| `legal_consent_required` | boolean | no |  | Whether the account still has to accept the legal documents in force; when true, the client asks for it and sends `POST /api/v1/authentication/legal-consent` |
+| `current_legal_version` | string | no |  | Version of the legal documents in force |
+
+## `LegalConsentResource` (response)
+
+- Source: `src/main/java/pe/edu/upc/ice/track/platform/iam/interfaces/rest/resources/LegalConsentResource.java`
+- Example: [`responses/LegalConsentResource.json`](responses/LegalConsentResource.json) | JSON Schema: [`schemas/iam/LegalConsentResource.schema.json`](../../schemas/iam/LegalConsentResource.schema.json)
+- Used by: `POST /api/v1/authentication/legal-consent`
+
+| JSON property | Type | Required | Validation | Notes |
+|---|---|---|---|---|
+| `documents_version` | string | no |  | Version of the legal documents accepted |
+| `accepted_at` | string (date-time) | no |  | When that version was first accepted; accepting it again keeps this instant |
 
 ## `LinkGoogleAccountResource` (request)
 
@@ -160,6 +187,7 @@ Legend: **Required** = enforced by Bean Validation (`@NotNull` / `@NotBlank`). O
 | `postal_code` | string | yes | not blank | Postal code of the address |
 | `country` | string | yes | not blank | Country of the address |
 | `ruc` | integer | yes |  | 11 digit taxpayer registration number (RUC) |
+| `accepted_legal_version` | string | yes | not blank | Version of the legal documents (privacy policy, terms of service, data processing agreement and compliance center) the user accepted; must be the one in force (`2026-12-04`), otherwise `409 LEGAL_DOCUMENTS_VERSION_CONFLICT` |
 
 ## `SignUpTechnicianResource` (request)
 
@@ -181,6 +209,7 @@ Legend: **Required** = enforced by Bean Validation (`@NotNull` / `@NotBlank`). O
 | `country` | string | yes | not blank | Country of the address |
 | `speciality` | string | yes | not blank | Technician speciality |
 | `certification_number` | string | yes | not blank | Technician certification number |
+| `accepted_legal_version` | string | yes | not blank | Version of the legal documents (privacy policy, terms of service, data processing agreement and compliance center) the user accepted; must be the one in force (`2026-12-04`), otherwise `409 LEGAL_DOCUMENTS_VERSION_CONFLICT` |
 
 ## `UserResource` (response)
 

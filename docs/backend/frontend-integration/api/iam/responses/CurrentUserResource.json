@@ -3,5 +3,7 @@
   "username": "john.doe",
   "email": "john.doe@example.com",
   "role": "OWNER_ROLE",
-  "provider": "LOCAL"
+  "provider": "LOCAL",
+  "legal_consent_required": false,
+  "current_legal_version": "2026-12-04"
 }

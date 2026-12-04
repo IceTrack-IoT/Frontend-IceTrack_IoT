@@ -13,7 +13,7 @@ Statuses come from source reading, last reviewed on 2026-12-04 for every row tha
 
 | Story | Objective | Context | Endpoint(s) | Request resource -> response resource | Application service | Status |
 |---|---|---|---|---|---|---|
-| US-01 | Register by role | iam | `POST /authentication/sign-up/owner`, `/technician` | `SignUpOwnerResource` / `SignUpTechnicianResource` -> `UserResource` | `UserCommandService` | Implemented, including the password policy (8 to 64 characters, upper and lower case letter, digit) |
+| US-01 | Register by role | iam | `POST /authentication/sign-up/owner`, `/technician` | `SignUpOwnerResource` / `SignUpTechnicianResource` -> `UserResource` | `UserCommandService` | Implemented, including the password policy (8 to 64 characters, upper and lower case letter, digit) and the required `accepted_legal_version` (TS-34) |
 | US-02 | Sign in | iam | `POST /authentication/sign-in/local` | `SignInWithLocalResource` -> `AuthenticatedUserResource` | `UserCommandService` | Implemented |
 | US-03 | Register/update equipment | assets | `POST /assets/equipments`, `PUT /assets/equipments/{id}` | `RegisterEquipmentResource`, `UpdateEquipmentResource` -> `EquipmentResource` | `EquipmentCommandService` | Implemented |
 | US-04 | Request maintenance or repair | service.request | `POST /service-requests` | `CreateServiceRequestResource` -> `ServiceRequestResource` | `ServiceRequestCommandService` | Implemented |
@@ -65,7 +65,7 @@ Statuses come from source reading, last reviewed on 2026-12-04 for every row tha
 | US-54 | View door openings next to temperature | monitoring | `GET /telemetry/equipment/{id}` (`door_open_seconds`) | `SensorReadingResource` | `SensorReadingQueryService` | Partial: door events are stored but no endpoint lists them; the edge gateway does not send `door_open_seconds` yet; reports and excursion alerts carry no door data |
 | US-55 | Detect defective temperature sensor | monitoring | `POST /telemetry/events` (`SENSOR_FAULT_DETECTED`, `SENSOR_FAULT_CLEARED`) | `RecordEdgeEventResource` (`reason`) -> `EdgeEventResource` | `EdgeEventCommandService` | Partial: the `SENSOR_FAULT` alert is opened, resolved and notified to the owner; the reason (`INVALID_READINGS`, `FROZEN_VALUE`) is stored with the event but `AlertResource` does not expose it. Detection is at the edge |
 | US-56 | Calibrate temperature sensor | assets | `PUT /assets/equipments/{id}/calibration` | `ChangeCalibrationOffsetResource` -> `EquipmentResource` (`calibration_offset_celsius`) | `EquipmentCommandService` | Implemented: the gateway applies the offset from `GET /devices/me/config`; readings keep the raw and calibrated values |
-| US-57 | Propose a threshold change subject to owner approval | assets | none yet (planned in TS-33) | none | none | Not implemented (backend): only the owner can change a threshold, directly (US-36) |
+| US-57 | Propose a threshold change subject to owner approval | assets, notifications | `POST /assets/equipments/{id}/threshold-change-requests`, `GET /assets/threshold-change-requests`, `GET .../{requestId}`, `PUT .../{requestId}/approve`, `/reject`, `/cancel` | `ProposeThresholdChangeResource`, `RejectThresholdChangeResource` -> `ThresholdChangeRequestResource` | `ThresholdChangeRequestCommandService`, `ThresholdChangeRequestQueryService` | Implemented (backend side); the web and mobile screens are the clients' job |
 
 ## Technical stories
 
@@ -103,7 +103,8 @@ Statuses come from source reading, last reviewed on 2026-12-04 for every row tha
 | TS-30 | Maintenance window management and queries | `POST /telemetry/events`, `GET /maintenance-windows` | Implemented |
 | TS-31 | Telemetry/event contract for light, presence and sensor faults | `RecordReadingBatchResource` has `light_level_max`, `door_open_seconds`, `presence_detected`; `EdgeEventTypeResource` has the door and sensor-fault events | Implemented (cloud side); the edge API part is outside this backend |
 | TS-32 | Door threshold policy and calibration configuration | `PUT /alert-policies` (`door_open_light_threshold_percent`, `door_open_alert_minutes`, `light_debounce_seconds`), `PUT /assets/equipments/{id}/calibration`; `GET /devices/me/config` carries the four values | Implemented |
-| TS-33 | Threshold change proposals | none; planned: `POST /assets/equipments/{id}/threshold-change-requests`, `GET /assets/threshold-change-requests`, `GET .../{requestId}`, `PUT .../{requestId}/approve`, `/reject`, `/cancel` | Not implemented (backend) |
+| TS-33 | Threshold change proposals | `ThresholdChangeRequestsController`; one pending request per unit is guaranteed by `uk_threshold_change_requests_pending_equipment_id` | Implemented |
+| TS-34 | Legal consent recording | `AuthenticationController.acceptLegalDocuments`, `accepted_legal_version` on every registration, `legal_consent_required` on session responses; consents in `legal_consents`, only inserted | Implemented |
 
 ## Non-functional requirements touching the API
 
@@ -119,4 +120,3 @@ Statuses come from source reading, last reviewed on 2026-12-04 for every row tha
 2. The backlog expects technician pushes for critical alerts; only owners are notified of alerts.
 3. The backlog generates the service report when a request is completed; the API generates it on request.
 4. The backlog shows door openings on the chart and in reports; the cloud stores door events but does not expose them.
-5. US-57 and TS-33 describe threshold proposals that do not exist yet; clients must not call those routes.

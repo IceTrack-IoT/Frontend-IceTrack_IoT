@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LegalConsentResource",
+  "type": "object",
+  "properties": {
+    "documents_version": {
+      "type": "string",
+      "description": "Version of the legal documents accepted"
+    },
+    "accepted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When that version was first accepted"
+    }
+  },
+  "x-source": "src/main/java/pe/edu/upc/ice/track/platform/iam/interfaces/rest/resources/LegalConsentResource.java"
+}

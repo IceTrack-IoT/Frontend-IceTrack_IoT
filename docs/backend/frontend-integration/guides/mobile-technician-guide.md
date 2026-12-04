@@ -5,13 +5,14 @@ Audience: the mobile frontend for field technicians. Contracts are in `api/<cont
 ## 1. Authentication and token storage
 
 - Sign in with `POST /api/v1/authentication/sign-in/local` (`channel: "MOBILE"`; username **or email** accepted) or the Google flow with `channel: "MOBILE"` ([../integrations/google-oauth.md](../integrations/google-oauth.md)). Owners are refused with `403 ROLE_CHANNEL_MISMATCH`.
+- Every registration sends `accepted_legal_version` (today `2026-12-04`); another value answers `409 LEGAL_DOCUMENTS_VERSION_CONFLICT`. When a sign-in, a refresh or `GET /authentication/me` answers `legal_consent_required: true`, show the legal documents and send `POST /api/v1/authentication/legal-consent` `{ accepted_legal_version }` before opening the app.
 - Store `refresh_token` in the OS secure store (Keychain / Keystore) and keep `token` in memory. The refresh token is bound to the `MOBILE` channel and lives 7 days (default); every refresh returns a **new** refresh token that must replace the stored one atomically.
 - Refresh on `401` with a serialized single-flight refresh, replay the failed request once ([../security/authentication.md](../security/authentication.md#4-refresh-flow)). On `REFRESH_TOKEN_REPLAY_DETECTED`, `REVOKED`, `EXPIRED`, `INVALID`: sign out locally and require sign-in.
 - Bootstrap: `GET /authentication/me` (user id) -> `GET /profiles/technicians/user/{id}` (technician profile id; needed to recognize "mine" in results).
 
 ## 2. Push notification token registration
 
-After sign-in and on every app start, call `PUT /api/v1/notifications/device-tokens` `{ token, platform: "ANDROID" | "IOS" }` with the current FCM token (idempotent; also whenever FCM rotates it). On sign-out call `DELETE /api/v1/notifications/device-tokens?token=...` before discarding tokens. Pushes carry `notification_id`, `type`, `severity` and optional `equipment_id`, `alert_id` ([../integrations/firebase-cloud-messaging.md](../integrations/firebase-cloud-messaging.md)). Technicians are pushed assignment changes and cancellations; thermal alert pushes go to owners only. Use `GET /notifications` as the source of truth.
+After sign-in and on every app start, call `PUT /api/v1/notifications/device-tokens` `{ token, platform: "ANDROID" | "IOS" }` with the current FCM token (idempotent; also whenever FCM rotates it). On sign-out call `DELETE /api/v1/notifications/device-tokens?token=...` before discarding tokens. Pushes carry `notification_id`, `type`, `severity` and optional `equipment_id`, `alert_id`, `threshold_change_request_id` ([../integrations/firebase-cloud-messaging.md](../integrations/firebase-cloud-messaging.md)). Technicians are pushed assignment changes and cancellations; thermal alert pushes go to owners only. Use `GET /notifications` as the source of truth.
 
 ## 3. Assignment retrieval
 
@@ -36,7 +37,8 @@ After sign-in and on every app start, call `PUT /api/v1/notifications/device-tok
 - Current thresholds and policy: `GET /alert-policies/equipment/{id}` (read allowed).
 - History: `GET /telemetry/equipment/{id}?from=2026-09-29T05:00:00Z&to=2026-09-30T04:59:59Z` for the local day of a user at UTC-5 (UTC instants with `Z`).
 - Open alerts: `GET /alerts/equipment/{id}/open`.
-- The technician cannot change equipment status, thresholds, alerts or devices, and has no stream endpoint.
+- Propose a threshold change while the service request is `ACCEPTED` or `IN_PROGRESS`: `POST /assets/equipments/{id}/threshold-change-requests` `{ min_celsius, max_celsius, reason }`. Follow it with `GET /assets/threshold-change-requests` and withdraw it with `PUT /assets/threshold-change-requests/{id}/cancel`. The reason counts 10 to 500 characters once trimmed. It needs a connection: do not queue it offline. A `THRESHOLD_CHANGE_REQUEST` notification or push opens the request by `threshold_change_request_id`, not the unit, which answers `404` once the order ended. Details: [../api/assets/endpoints.md](../api/assets/endpoints.md#threshold-change-requests).
+- The technician cannot change equipment status, thresholds, alerts or devices directly, and has no stream endpoint.
 - On-site gateway operations (maintenance mode, buzzer, local status) use the edge grant against the gateway's own local API, which is outside this backend.
 
 ## 6. Intervention submission

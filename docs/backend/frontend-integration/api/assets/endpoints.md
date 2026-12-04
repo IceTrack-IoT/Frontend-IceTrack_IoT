@@ -21,6 +21,12 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | 13 | `PUT` | `/api/v1/assets/sites/{siteId}/address` | OWNER_ROLE | Change the address of a site |
 | 14 | `GET` | `/api/v1/assets/equipments/directory` | OWNER_ROLE | Get my equipment directory |
 | 15 | `POST` | `/api/v1/assets/sites/{siteId}/geocoding/retry` | OWNER_ROLE | Retry locating a site |
+| 16 | `POST` | `/api/v1/assets/equipments/{equipmentId}/threshold-change-requests` | TECHNICIAN_ROLE | Propose a threshold change |
+| 17 | `GET` | `/api/v1/assets/threshold-change-requests` | OWNER_ROLE or TECHNICIAN_ROLE | List threshold change requests |
+| 18 | `GET` | `/api/v1/assets/threshold-change-requests/{requestId}` | OWNER_ROLE or TECHNICIAN_ROLE | Get a threshold change request by ID |
+| 19 | `PUT` | `/api/v1/assets/threshold-change-requests/{requestId}/approve` | OWNER_ROLE | Approve a threshold change request |
+| 20 | `PUT` | `/api/v1/assets/threshold-change-requests/{requestId}/reject` | OWNER_ROLE | Reject a threshold change request |
+| 21 | `PUT` | `/api/v1/assets/threshold-change-requests/{requestId}/cancel` | TECHNICIAN_ROLE | Cancel a threshold change request |
 
 Every `EquipmentResource` returned by these endpoints carries the read-only `site_name` of the unit's site.
 
@@ -266,3 +272,40 @@ Every `EquipmentResource` returned by these endpoints carries the read-only `sit
 | Request body | none |
 | Declared statuses / responses | `200` - `SiteResource` - Lookup finished: `RESOLVED`, or `NOT_FOUND` with `geocoding_failure_reason` `ADDRESS_NOT_FOUND` or `OUT_OF_COVERAGE`<br>`202` - `SiteResource` with `geocoding_status: PENDING` - Lookup continues in the background<br>`401` - error body - Unauthorized - JWT token required or invalid<br>`403` - error body - Forbidden - the authenticated account has no owner profile<br>`404` - error body - SITE_NOT_FOUND - no such site is reachable by the caller<br>`409` - error body - INVALID_STATUS_TRANSITION - the site is already RESOLVED<br>`429` - error body - TOO_MANY_REQUESTS - the shared quota is used up; `Retry-After: 60`<br>`503` - error body - GEOCODING_UNAVAILABLE - the maps service refused the request, the site is left `FAILED`; `Retry-After: 30` |
 | Application flow | controller -> `siteCommandService` -> `GeocodingPort`; background attempts by `SiteGeocodingPendingEventHandler` |
+
+## Threshold change requests
+
+A technician proposes a new temperature band for a unit and its owner decides. Proposing changes nothing on the unit: `min_celsius`, `max_celsius` and `config_version` only move on approval. Controller: `src/main/java/pe/edu/upc/ice/track/platform/assets/interfaces/rest/ThresholdChangeRequestsController.java`.
+
+| Endpoint (below `/api/v1/assets`) | Role | Body | Answers |
+|---|---|---|---|
+| `POST /equipments/{equipmentId}/threshold-change-requests` | Technician with an `ACCEPTED` or `IN_PROGRESS` service request on the unit | `min_celsius`, `max_celsius` (0 to 30, min < max, different from the band in force), `reason` (10 to 500 characters once trimmed; stored trimmed) | `201` request in `PENDING`; `400 VALIDATION_ERROR`; `404 EQUIPMENT_NOT_FOUND`, also without such a service request; `409 THRESHOLD_CHANGE_REQUEST_CONFLICT` or `DUPLICATE_RESOURCE_CONFLICT` when the unit already has a pending one |
+| `GET /threshold-change-requests?status&equipment_id&page&size` | Owner: requests on its units. Technician: its own, even after its service request ended | none | `200` page (`content`, `page`, `size`, `total_elements`, `total_pages`), newest first; `size` up to 100, 20 by default; `status` is comma-separated; `400` for an invalid filter |
+| `GET /threshold-change-requests/{requestId}` | Owner of the unit, or the technician who made it | none | `200`; `404 THRESHOLD_CHANGE_REQUEST_NOT_FOUND` |
+| `PUT /threshold-change-requests/{requestId}/approve` | Owner of the unit | none | `200` request in `APPROVED`, with the band applied and `config_version` incremented; `404`; `409` |
+| `PUT /threshold-change-requests/{requestId}/reject` | Owner of the unit | `reason` (required, not blank, up to 500 characters once trimmed; stored trimmed) | `200` request in `REJECTED`; `400`; `404`; `409` |
+| `PUT /threshold-change-requests/{requestId}/cancel` | The technician who made it | none | `200` request in `CANCELED`; `404`; `409` |
+
+Every status but `PENDING` is final. A decision on a resolved request answers `409 INVALID_STATUS_TRANSITION`, and one that loses against a simultaneous decision `409 CONCURRENT_MODIFICATION_CONFLICT`; in both cases read the request again. When the owner changes the band directly with `PUT /equipments/{equipmentId}/threshold`, the pending request becomes `SUPERSEDED`.
+
+```json
+{
+  "id": 15,
+  "equipment_id": 10,
+  "equipment_name": "Cold Room #01",
+  "technician_id": 7,
+  "technician_name": "Ana Torres",
+  "service_request_id": 42,
+  "previous_min_celsius": 2.0,
+  "previous_max_celsius": 8.0,
+  "min_celsius": 2.0,
+  "max_celsius": 6.0,
+  "reason": "The manufacturer recommends a maximum of 6 degrees",
+  "status": "PENDING",
+  "requested_at": "2026-12-04T15:00:00Z",
+  "resolved_at": null,
+  "rejection_reason": null
+}
+```
+
+Notifications of type `THRESHOLD_CHANGE_REQUEST` tell the owner of a new proposal (`threshold_change.requested`) and the technician of the outcome (`threshold_change.approved`, `.rejected`, `.superseded`). Nobody is notified of a cancellation. Their `message_params` and their push `data` carry `threshold_change_request_id`, so a client opens the request itself: once the technician's service request ended, `GET /equipments/{equipmentId}` answers `404` to the technician, but `GET /threshold-change-requests/{requestId}` still answers.

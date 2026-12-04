@@ -1,6 +1,6 @@
 # Consolidated REST endpoint inventory
 
-90 endpoints across 8 bounded contexts, discovered from 24 controllers. Detailed contracts are in `api/<context>/endpoints.md`.
+97 endpoints across 8 bounded contexts, discovered from 25 controllers. Detailed contracts are in `api/<context>/endpoints.md`.
 
 | Context | Method | Path | Auth | Request body | Controller.method |
 |---|---|---|---|---|---|
@@ -14,6 +14,7 @@
 | iam | `POST` | `/api/v1/authentication/refresh-token` | Anonymous (no token) | `RefreshTokenResource` | `AuthenticationController.refreshToken` |
 | iam | `POST` | `/api/v1/authentication/logout` | Anonymous (no token) | `RefreshTokenResource` | `AuthenticationController.signOut` |
 | iam | `GET` | `/api/v1/authentication/me` | Authenticated (any valid bearer token) | none | `AuthenticationController.getCurrentUser` |
+| iam | `POST` | `/api/v1/authentication/legal-consent` | Authenticated (any valid bearer token) | `AcceptLegalDocumentsResource` | `AuthenticationController.acceptLegalDocuments` |
 | iam | `GET` | `/api/v1/roles` | Authenticated (any valid bearer token) | none | `RolesController.getAllRoles` |
 | iam | `GET` | `/api/v1/users` | Authenticated (any valid bearer token) | none | `UsersController.getAllUsers` |
 | iam | `GET` | `/api/v1/users/{userId}` | Authenticated (any valid bearer token) | none | `UsersController.getUserById` |
@@ -42,6 +43,12 @@
 | assets | `GET` | `/api/v1/assets/equipments/{equipmentId}` | OWNER_ROLE or TECHNICIAN_ROLE | none | `EquipmentController.getEquipmentById` |
 | assets | `PUT` | `/api/v1/assets/equipments/{equipmentId}` | OWNER_ROLE | `UpdateEquipmentResource` | `EquipmentController.updateEquipment` |
 | assets | `PUT` | `/api/v1/assets/equipments/{equipmentId}/threshold` | OWNER_ROLE | `ChangeThresholdResource` | `EquipmentController.changeThreshold` |
+| assets | `POST` | `/api/v1/assets/equipments/{equipmentId}/threshold-change-requests` | TECHNICIAN_ROLE | `ProposeThresholdChangeResource` | `ThresholdChangeRequestsController.proposeThresholdChange` |
+| assets | `GET` | `/api/v1/assets/threshold-change-requests` | OWNER_ROLE or TECHNICIAN_ROLE | none | `ThresholdChangeRequestsController.listThresholdChangeRequests` |
+| assets | `GET` | `/api/v1/assets/threshold-change-requests/{requestId}` | OWNER_ROLE or TECHNICIAN_ROLE | none | `ThresholdChangeRequestsController.getThresholdChangeRequestById` |
+| assets | `PUT` | `/api/v1/assets/threshold-change-requests/{requestId}/approve` | OWNER_ROLE | none | `ThresholdChangeRequestsController.approveThresholdChange` |
+| assets | `PUT` | `/api/v1/assets/threshold-change-requests/{requestId}/reject` | OWNER_ROLE | `RejectThresholdChangeResource` | `ThresholdChangeRequestsController.rejectThresholdChange` |
+| assets | `PUT` | `/api/v1/assets/threshold-change-requests/{requestId}/cancel` | TECHNICIAN_ROLE | none | `ThresholdChangeRequestsController.cancelThresholdChange` |
 | assets | `PUT` | `/api/v1/assets/equipments/{equipmentId}/status` | OWNER_ROLE | `ChangeStatusResource` | `EquipmentController.changeStatus` |
 | assets | `POST` | `/api/v1/assets/sites/validate-address` | OWNER_ROLE | `ValidateAddressResource` | `SiteController.validateAddress` |
 | assets | `POST` | `/api/v1/assets/sites` | OWNER_ROLE | `RegisterSiteResource` | `SiteController.registerSite` |

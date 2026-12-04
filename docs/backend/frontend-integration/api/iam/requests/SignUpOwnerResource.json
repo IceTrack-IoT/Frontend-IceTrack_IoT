@@ -9,5 +9,6 @@
   "city": "Lima",
   "postal_code": "15023",
   "country": "Peru",
-  "ruc": 20123456789
+  "ruc": 20123456789,
+  "accepted_legal_version": "2026-12-04"
 }

@@ -24,7 +24,7 @@ Domain-Driven Design with Hexagonal Architecture. The code is split into **8 fun
 
 | Context | Package | Controllers | Endpoints | Document |
 |---|---|---|---|---|
-| Identity and Access Management | `iam` | `AuthenticationController`, `UsersController`, `RolesController` | 13 | [bounded-contexts/iam.md](bounded-contexts/iam.md), [api/iam/endpoints.md](api/iam/endpoints.md) |
+| Identity and Access Management | `iam` | `AuthenticationController`, `UsersController`, `RolesController` | 14 | [bounded-contexts/iam.md](bounded-contexts/iam.md), [api/iam/endpoints.md](api/iam/endpoints.md) |
 | Profiles | `profiles` | `OwnerProfilesController`, `TechnicianProfilesController`, `DashboardConfigsController` | 15 | [bounded-contexts/profiles.md](bounded-contexts/profiles.md), [api/profiles/endpoints.md](api/profiles/endpoints.md) |
 | Assets | `assets` | `EquipmentController`, `SiteController` | 13 | [bounded-contexts/assets.md](bounded-contexts/assets.md), [api/assets/endpoints.md](api/assets/endpoints.md) |
 | Device Management | `device` | `DeviceController`, `EdgeConfigurationController` | 7 | [bounded-contexts/device.md](bounded-contexts/device.md), [api/device/endpoints.md](api/device/endpoints.md) |
@@ -32,7 +32,7 @@ Domain-Driven Design with Hexagonal Architecture. The code is split into **8 fun
 | Notifications | `notifications` | `NotificationsController`, `DeviceTokensController` | 7 | [bounded-contexts/notifications.md](bounded-contexts/notifications.md), [api/notifications/endpoints.md](api/notifications/endpoints.md) |
 | Reporting | `reporting` | `ReportsController` | 3 | [bounded-contexts/reporting.md](bounded-contexts/reporting.md), [api/reporting/endpoints.md](api/reporting/endpoints.md) |
 | Service Request Management | `service.request` | `ServiceRequestsController`, `InterventionsController`, `ReviewsController`, `EquipmentInterventionsController` | 14 | [bounded-contexts/service-request.md](bounded-contexts/service-request.md), [api/service-request/endpoints.md](api/service-request/endpoints.md) |
-| **Total** | | **23 controllers** | **85** | [api/endpoint-inventory.md](api/endpoint-inventory.md) |
+| **Total** | | **23 controllers** | **86** | [api/endpoint-inventory.md](api/endpoint-inventory.md) |
 
 `shared` is a kernel (error contract, Jackson, i18n, outbox, async), not a context.
 

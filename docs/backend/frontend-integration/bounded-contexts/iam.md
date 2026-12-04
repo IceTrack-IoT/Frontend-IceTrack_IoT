@@ -6,6 +6,8 @@ Package `pe.edu.upc.ice.track.platform.iam`. API: [../api/iam/endpoints.md](../a
 
 Accounts, credentials, roles, sessions. Registers owners and technicians (together with their profile), signs users in with a password or a Google ID token, issues and rotates tokens, throttles credential endpoints, and exposes the current user.
 
+It also records the consent to the legal documents (privacy policy, terms of service, data processing agreement, compliance center), published on the landing site and versioned as a set by their publication date (`LegalDocuments.CURRENT_VERSION`). Every registration stores the accepted version in `legal_consents` in the same transaction as the account; an account without a consent for the version in force is told so by `legal_consent_required` and accepts it through `POST /authentication/legal-consent`. Consents are only inserted, so the table is the history of what each account accepted and when.
+
 ## Package organization (actual)
 
 ```text

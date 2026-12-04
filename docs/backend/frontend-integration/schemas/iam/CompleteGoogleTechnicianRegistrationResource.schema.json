@@ -51,6 +51,14 @@
       "type": "string",
       "minLength": 1,
       "description": "Technician certification number"
+    },
+    "accepted_legal_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the legal documents (privacy policy, terms of service, data processing agreement and compliance center) the user accepted; must be the one in force",
+      "examples": [
+        "2026-12-04"
+      ]
     }
   },
   "required": [
@@ -62,7 +70,8 @@
     "postal_code",
     "country",
     "speciality",
-    "certification_number"
+    "certification_number",
+    "accepted_legal_version"
   ],
   "x-source": "src/main/java/pe/edu/upc/ice/track/platform/iam/interfaces/rest/resources/CompleteGoogleTechnicianRegistrationResource.java"
 }

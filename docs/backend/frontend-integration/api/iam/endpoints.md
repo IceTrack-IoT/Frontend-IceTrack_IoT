@@ -16,9 +16,10 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | 8 | `POST` | `/api/v1/authentication/refresh-token` | Anonymous (no token) | Refresh the session tokens |
 | 9 | `POST` | `/api/v1/authentication/logout` | Anonymous (no token) | Sign out |
 | 10 | `GET` | `/api/v1/authentication/me` | Authenticated (any valid bearer token) | Get the current user |
-| 11 | `GET` | `/api/v1/roles` | Authenticated (any valid bearer token) | Get all roles |
-| 12 | `GET` | `/api/v1/users` | Authenticated (any valid bearer token) | Get my account |
-| 13 | `GET` | `/api/v1/users/{userId}` | Authenticated (any valid bearer token) | Get user by ID |
+| 11 | `POST` | `/api/v1/authentication/legal-consent` | Authenticated (any valid bearer token) | Accept the legal documents in force |
+| 12 | `GET` | `/api/v1/roles` | Authenticated (any valid bearer token) | Get all roles |
+| 13 | `GET` | `/api/v1/users` | Authenticated (any valid bearer token) | Get my account |
+| 14 | `GET` | `/api/v1/users/{userId}` | Authenticated (any valid bearer token) | Get user by ID |
 
 ## `POST /api/v1/authentication/sign-in/local`
 
@@ -49,7 +50,7 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | Path parameters | none |
 | Query parameters | none |
 | Request body | `SignUpOwnerResource` - [`requests/SignUpOwnerResource.json`](requests/SignUpOwnerResource.json), schema [`SignUpOwnerResource.schema.json`](../../schemas/iam/SignUpOwnerResource.schema.json) |
-| Declared statuses / responses | `201` - `UserResource` ([`responses/UserResource.json`](responses/UserResource.json)) - Owner registered successfully<br>`400` - error body - Invalid input data, such as a missing field or a RUC that is not 11 digits<br>`409` - error body - Conflict - username, email or profile already taken |
+| Declared statuses / responses | `201` - `UserResource` ([`responses/UserResource.json`](responses/UserResource.json)) - Owner registered successfully<br>`400` - error body - Invalid input data, such as a missing field or a RUC that is not 11 digits<br>`409` - error body - Conflict - username, email or profile already taken<br>`409` - `ErrorResource` - LEGAL_DOCUMENTS_VERSION_CONFLICT - `accepted_legal_version` is not the version of the legal documents in force |
 | Application flow | controller -> `userCommandService` |
 
 ## `POST /api/v1/authentication/sign-up/technician`
@@ -65,7 +66,7 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | Path parameters | none |
 | Query parameters | none |
 | Request body | `SignUpTechnicianResource` - [`requests/SignUpTechnicianResource.json`](requests/SignUpTechnicianResource.json), schema [`SignUpTechnicianResource.schema.json`](../../schemas/iam/SignUpTechnicianResource.schema.json) |
-| Declared statuses / responses | `201` - `UserResource` ([`responses/UserResource.json`](responses/UserResource.json)) - Technician registered successfully<br>`400` - error body - Invalid input data, such as a missing speciality or certification number<br>`409` - error body - Conflict - username, email or profile already taken |
+| Declared statuses / responses | `201` - `UserResource` ([`responses/UserResource.json`](responses/UserResource.json)) - Technician registered successfully<br>`400` - error body - Invalid input data, such as a missing speciality or certification number<br>`409` - error body - Conflict - username, email or profile already taken<br>`409` - `ErrorResource` - LEGAL_DOCUMENTS_VERSION_CONFLICT - `accepted_legal_version` is not the version of the legal documents in force |
 | Application flow | controller -> `userCommandService` |
 
 ## `POST /api/v1/authentication/google/verify`
@@ -113,7 +114,7 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | Path parameters | none |
 | Query parameters | none |
 | Request body | `CompleteGoogleOwnerRegistrationResource` - [`requests/CompleteGoogleOwnerRegistrationResource.json`](requests/CompleteGoogleOwnerRegistrationResource.json), schema [`CompleteGoogleOwnerRegistrationResource.schema.json`](../../schemas/iam/CompleteGoogleOwnerRegistrationResource.schema.json) |
-| Declared statuses / responses | `201` - `AuthenticatedUserResource` ([`responses/AuthenticatedUserResource.json`](responses/AuthenticatedUserResource.json)) - Owner account and profile created; user signed in<br>`400` - error body - Invalid onboarding form, such as a RUC that is not 11 digits<br>`401` - error body - INVALID_TOKEN - the Google id_token is rejected<br>`403` - error body - ROLE_CHANNEL_MISMATCH - the Google account is already registered as a technician<br>`409` - error body - Conflict - username, email or profile already taken; or ACCOUNT_LINK_REQUIRED - the verified email belongs to an account registered with a password |
+| Declared statuses / responses | `201` - `AuthenticatedUserResource` ([`responses/AuthenticatedUserResource.json`](responses/AuthenticatedUserResource.json)) - Owner account and profile created; user signed in<br>`400` - error body - Invalid onboarding form, such as a RUC that is not 11 digits<br>`401` - error body - INVALID_TOKEN - the Google id_token is rejected<br>`403` - error body - ROLE_CHANNEL_MISMATCH - the Google account is already registered as a technician<br>`409` - error body - Conflict - username, email or profile already taken; or ACCOUNT_LINK_REQUIRED - the verified email belongs to an account registered with a password<br>`409` - `ErrorResource` - LEGAL_DOCUMENTS_VERSION_CONFLICT - `accepted_legal_version` is not the version of the legal documents in force |
 | Application flow | controller -> `userCommandService` |
 
 ## `POST /api/v1/authentication/google/complete-registration/technician`
@@ -129,7 +130,7 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | Path parameters | none |
 | Query parameters | none |
 | Request body | `CompleteGoogleTechnicianRegistrationResource` - [`requests/CompleteGoogleTechnicianRegistrationResource.json`](requests/CompleteGoogleTechnicianRegistrationResource.json), schema [`CompleteGoogleTechnicianRegistrationResource.schema.json`](../../schemas/iam/CompleteGoogleTechnicianRegistrationResource.schema.json) |
-| Declared statuses / responses | `201` - `AuthenticatedUserResource` ([`responses/AuthenticatedUserResource.json`](responses/AuthenticatedUserResource.json)) - Technician account and profile created; user signed in<br>`400` - error body - Invalid onboarding form, such as a missing speciality or certification number<br>`401` - error body - INVALID_TOKEN - the Google id_token is rejected<br>`403` - error body - ROLE_CHANNEL_MISMATCH - the Google account is already registered as an owner<br>`409` - error body - Conflict - username, email or profile already taken; or ACCOUNT_LINK_REQUIRED - the verified email belongs to an account registered with a password |
+| Declared statuses / responses | `201` - `AuthenticatedUserResource` ([`responses/AuthenticatedUserResource.json`](responses/AuthenticatedUserResource.json)) - Technician account and profile created; user signed in<br>`400` - error body - Invalid onboarding form, such as a missing speciality or certification number<br>`401` - error body - INVALID_TOKEN - the Google id_token is rejected<br>`403` - error body - ROLE_CHANNEL_MISMATCH - the Google account is already registered as an owner<br>`409` - error body - Conflict - username, email or profile already taken; or ACCOUNT_LINK_REQUIRED - the verified email belongs to an account registered with a password<br>`409` - `ErrorResource` - LEGAL_DOCUMENTS_VERSION_CONFLICT - `accepted_legal_version` is not the version of the legal documents in force |
 | Application flow | controller -> `userCommandService` |
 
 ## `POST /api/v1/authentication/refresh-token`
@@ -179,6 +180,22 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | Request body | none (no JSON request body) |
 | Declared statuses / responses | `200` - `CurrentUserResource` ([`responses/CurrentUserResource.json`](responses/CurrentUserResource.json)) - Current user retrieved successfully<br>`401` - error body - Unauthorized - JWT token required or invalid |
 | Application flow | controller -> `userQueryService` |
+
+## `POST /api/v1/authentication/legal-consent`
+
+**Accept the legal documents in force** - Records that the account accepts the privacy policy, terms of service, data processing agreement and compliance center of the given version, which must be the one in force. Accepting the same version again keeps the first acceptance. Needed when a sign-in, a refresh or `GET /me` answered `legal_consent_required = true`.
+
+| Field | Value |
+|---|---|
+| Bounded context | IAM (Identity and Access Management) |
+| Controller | `src/main/java/pe/edu/upc/ice/track/platform/iam/interfaces/rest/AuthenticationController.java` - method `acceptLegalDocuments` |
+| Authentication / authorization | Authenticated (any valid bearer token) |
+| Headers | `Accept: application/json`, `Content-Type: application/json`, `Authorization: Bearer <access token>` |
+| Path parameters | none |
+| Query parameters | none |
+| Request body | `AcceptLegalDocumentsResource` - [`requests/AcceptLegalDocumentsResource.json`](requests/AcceptLegalDocumentsResource.json), schema [`AcceptLegalDocumentsResource.schema.json`](../../schemas/iam/AcceptLegalDocumentsResource.schema.json) |
+| Declared statuses / responses | `200` - `LegalConsentResource` ([`responses/LegalConsentResource.json`](responses/LegalConsentResource.json)) - Legal documents accepted<br>`400` - `ErrorResource` - VALIDATION_ERROR - accepted_legal_version is missing<br>`401` - error body - Unauthorized - JWT token required or invalid<br>`409` - `ErrorResource` - LEGAL_DOCUMENTS_VERSION_CONFLICT - the version is not the one in force; read the documents again and accept the current one |
+| Application flow | controller -> `userCommandService` -> `LegalConsentRepository` |
 
 ## `GET /api/v1/roles`
 

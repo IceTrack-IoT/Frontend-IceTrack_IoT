@@ -16,11 +16,12 @@ Every endpoint grouped by who may call it, derived from `@PreAuthorize` and the 
 | `POST` | `/api/v1/authentication/refresh-token` | Refresh the session tokens | iam |
 | `POST` | `/api/v1/authentication/logout` | Sign out | iam |
 
-## Any authenticated user (owner or technician) (15)
+## Any authenticated user (owner or technician) (16)
 
 | Method | Path | Summary | Context |
 |---|---|---|---|
 | `GET` | `/api/v1/authentication/me` | Get the current user | iam |
+| `POST` | `/api/v1/authentication/legal-consent` | Accept the legal documents in force | iam |
 | `GET` | `/api/v1/roles` | Get all roles | iam |
 | `GET` | `/api/v1/users` | Get my account | iam |
 | `GET` | `/api/v1/users/{userId}` | Get user by ID | iam |
@@ -36,7 +37,7 @@ Every endpoint grouped by who may call it, derived from `@PreAuthorize` and the 
 | `PUT` | `/api/v1/notifications/{notificationId}/read` | Mark notification as read | notifications |
 | `PUT` | `/api/v1/notifications/{notificationId}/dismiss` | Dismiss notification | notifications |
 
-## OWNER_ROLE only (web) (38)
+## OWNER_ROLE only (web) (40)
 
 | Method | Path | Summary | Context |
 |---|---|---|---|
@@ -49,6 +50,8 @@ Every endpoint grouped by who may call it, derived from `@PreAuthorize` and the 
 | `GET` | `/api/v1/assets/equipments/directory` | Get my equipment directory | assets |
 | `PUT` | `/api/v1/assets/equipments/{equipmentId}` | Update an equipment | assets |
 | `PUT` | `/api/v1/assets/equipments/{equipmentId}/threshold` | Change the temperature threshold | assets |
+| `PUT` | `/api/v1/assets/threshold-change-requests/{requestId}/approve` | Approve a threshold change request | assets |
+| `PUT` | `/api/v1/assets/threshold-change-requests/{requestId}/reject` | Reject a threshold change request | assets |
 | `PUT` | `/api/v1/assets/equipments/{equipmentId}/status` | Change the equipment status | assets |
 | `POST` | `/api/v1/assets/sites/validate-address` | Verify a site address | assets |
 | `POST` | `/api/v1/assets/sites` | Register a site | assets |
@@ -81,21 +84,25 @@ Every endpoint grouped by who may call it, derived from `@PreAuthorize` and the 
 | `PUT` | `/api/v1/service-requests/{serviceRequestId}/assign` | Assign a technician | service-request |
 | `PUT` | `/api/v1/service-requests/{serviceRequestId}/cancel` | Cancel a service request | service-request |
 
-## TECHNICIAN_ROLE only (mobile) (5)
+## TECHNICIAN_ROLE only (mobile) (7)
 
 | Method | Path | Summary | Context |
 |---|---|---|---|
 | `POST` | `/api/v1/interventions` | Register an intervention | service-request |
 | `PUT` | `/api/v1/service-requests/{serviceRequestId}/accept` | Accept a service request | service-request |
+| `POST` | `/api/v1/assets/equipments/{equipmentId}/threshold-change-requests` | Propose a threshold change | assets |
+| `PUT` | `/api/v1/assets/threshold-change-requests/{requestId}/cancel` | Cancel a threshold change request | assets |
 | `POST` | `/api/v1/service-requests/{serviceRequestId}/edge-grant` | Regenerate the edge grant of a service request | service-request |
 | `PUT` | `/api/v1/service-requests/{serviceRequestId}/reject` | Reject a service request | service-request |
 | `PUT` | `/api/v1/service-requests/{serviceRequestId}/start` | Start a service request | service-request |
 
-## OWNER_ROLE or TECHNICIAN_ROLE (11)
+## OWNER_ROLE or TECHNICIAN_ROLE (13)
 
 | Method | Path | Summary | Context |
 |---|---|---|---|
 | `GET` | `/api/v1/assets/equipments/{equipmentId}` | Get an equipment by ID | assets |
+| `GET` | `/api/v1/assets/threshold-change-requests` | List threshold change requests | assets |
+| `GET` | `/api/v1/assets/threshold-change-requests/{requestId}` | Get a threshold change request by ID | assets |
 | `GET` | `/api/v1/assets/sites/{siteId}` | Get a site by ID | assets |
 | `GET` | `/api/v1/assets/sites/{siteId}/equipments` | List the equipment of a site | assets |
 | `GET` | `/api/v1/alert-policies/equipment/{equipmentId}` | Get alert policy by equipment | monitoring |

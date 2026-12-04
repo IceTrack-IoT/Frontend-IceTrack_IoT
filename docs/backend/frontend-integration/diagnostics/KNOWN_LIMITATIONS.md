@@ -41,7 +41,6 @@ Changing any of these would break existing clients; they are left as documented.
 - `AlertResource` carries neither the reason of a `SENSOR_FAULT` alert nor the presence detected for a `DOOR_OPEN` alert; both are only stored with the edge event.
 - No endpoint lists door openings, and reports do not include them. The edge gateway does not send `door_open_seconds` yet, so its absence does not mean the door stayed closed.
 - The report of a completed service request is not generated automatically; request it with `POST /api/v1/reports` (`SERVICE_INTERVENTION`).
-- Technicians cannot propose threshold changes yet (US-57, TS-33); only the owner changes a threshold.
 
 ## Security and deployment settings (development team)
 
