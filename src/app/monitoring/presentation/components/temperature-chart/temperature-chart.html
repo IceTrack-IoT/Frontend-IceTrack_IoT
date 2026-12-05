@@ -204,7 +204,7 @@
       </span>
       @if (active.sample.humidity !== null) {
         <span>{{
-          'monitoring.chart.humidity' | translate: { value: active.sample.humidity }
+          'monitoring.chart.humidity' | translate: { value: (active.sample.humidity | localizedNumber) }
         }}</span>
       }
       @if (active.outside) {
