@@ -131,3 +131,67 @@ Behavior change: `equipment_id` used to be required, and a unit of another owner
 | Request body | none (no JSON request body) |
 | Declared statuses / responses | `200` - `EdgeConfigurationResource` ([`responses/EdgeConfigurationResource.json`](responses/EdgeConfigurationResource.json)) - Configuration changed since the version in If-None-Match<br>`304` - no JSON body (Configuration unchanged; empty body)<br>`401` - error body - Missing, unknown, revoked or malformed API key<br>`404` - `ErrorResource` - EQUIPMENT_NOT_FOUND - the paired unit no longer exists |
 | Application flow | controller -> `edgeConfigurationQueryService` |
+
+## `POST /api/v1/device-commands`
+
+**Give a command to the board of a unit** - Stores a MAINTENANCE, BUZZER_MUTE or SIGNAL_TEST command for the board paired with the unit. A technician may give any of them while working on the unit under an ACCEPTED or IN_PROGRESS request; the owner may only give BUZZER_MUTE. The site gateway collects it within about 5 s and the board applies it with its next reading (about 10 s). No access to the site network is needed. Body: `{"equipment_id": 21, "type": "MAINTENANCE", "active": true}`; `active` is required by MAINTENANCE and BUZZER_MUTE and refused for SIGNAL_TEST.
+
+| Field | Value |
+|---|---|
+| Bounded context | Device Management |
+| Controller | `src/main/java/pe/edu/upc/ice/track/platform/device/interfaces/rest/RemoteCommandsController.java` - method `issueCommand` |
+| Authentication / authorization | TECHNICIAN_ROLE or OWNER_ROLE |
+| Headers | `Accept: application/json`, `Content-Type: application/json`, `Authorization: Bearer <access token>` |
+| Path parameters | none |
+| Query parameters | none |
+| Request body | `IssueRemoteCommandResource` (`equipment_id`, `type`, `active`) |
+| Declared statuses / responses | `202` - `RemoteCommandResource` - stored, status PENDING<br>`400` - `ErrorResource` - VALIDATION_ERROR (`active` missing or not applicable)<br>`401` - Missing or invalid JWT<br>`403` - `ErrorResource` - ACCESS_DENIED (technician not working on the unit, or owner asking for something other than BUZZER_MUTE)<br>`404` - `ErrorResource` - EQUIPMENT_NOT_FOUND (owner of another unit)<br>`409` - `ErrorResource` - REMOTECOMMAND_CONFLICT (the unit has no paired device) |
+| Application flow | controller -> `remoteCommandCommandService` |
+
+## `GET /api/v1/device-commands/{commandId}`
+
+**Follow a command given to a board** - Returns the command while it travels: PENDING, DELIVERED, then APPLIED, REJECTED or EXPIRED (not answered within 2 minutes). Once applied, `resulting_state` tells what the board shows: `alarm_active`, `buzzer_muted`, `maintenance_active`, `maintenance_expires_at`. A REJECTED command carries `detail`, such as a buzzer silenced while no excursion is open. Poll every 2 or 3 seconds.
+
+| Field | Value |
+|---|---|
+| Bounded context | Device Management |
+| Controller | `src/main/java/pe/edu/upc/ice/track/platform/device/interfaces/rest/RemoteCommandsController.java` - method `getCommand` |
+| Authentication / authorization | TECHNICIAN_ROLE (the issuer) or OWNER_ROLE (owner of the unit) |
+| Headers | `Accept: application/json`, `Content-Type: application/json`, `Authorization: Bearer <access token>` |
+| Path parameters | `commandId` (Long) |
+| Query parameters | none |
+| Request body | none |
+| Declared statuses / responses | `200` - `RemoteCommandResource`<br>`401` - Missing or invalid JWT<br>`404` - `ErrorResource` - REMOTECOMMAND_NOT_FOUND |
+| Application flow | controller -> `remoteCommandQueryService` |
+
+## `GET /api/v1/devices/me/commands`
+
+**Collect the remote commands of the board** - Edge route. Returns the commands not answered yet, oldest first, and marks them DELIVERED. A command not answered is returned again on the next poll until it expires; the gateway applies each once by `command_uid`.
+
+| Field | Value |
+|---|---|
+| Bounded context | Device Management |
+| Controller | `src/main/java/pe/edu/upc/ice/track/platform/device/interfaces/rest/EdgeRemoteCommandsController.java` - method `collectCommands` |
+| Authentication / authorization | Device API key (`X-API-Key`), authority `DEVICE_ROLE`; no user JWT |
+| Headers | `Accept: application/json`, `Content-Type: application/json`, `X-API-Key: <device api key>` |
+| Path parameters | none |
+| Query parameters | none |
+| Request body | none |
+| Declared statuses / responses | `200` - array of `EdgeRemoteCommandResource` (`command_uid`, `type`, `active`, `issuer`, `requested_at`, `expires_at`)<br>`401` - Missing, unknown, revoked or malformed API key |
+| Application flow | controller -> `remoteCommandCommandService` |
+
+## `POST /api/v1/devices/me/commands/{commandUid}/result`
+
+**Answer a remote command** - Edge route. Records whether the gateway applied the command and what the board shows from its next reading on. The same answer sent again changes nothing.
+
+| Field | Value |
+|---|---|
+| Bounded context | Device Management |
+| Controller | `src/main/java/pe/edu/upc/ice/track/platform/device/interfaces/rest/EdgeRemoteCommandsController.java` - method `recordResult` |
+| Authentication / authorization | Device API key (`X-API-Key`), authority `DEVICE_ROLE`; no user JWT |
+| Headers | `Accept: application/json`, `Content-Type: application/json`, `X-API-Key: <device api key>` |
+| Path parameters | `commandUid` (UUID) |
+| Query parameters | none |
+| Request body | `RecordRemoteCommandResultResource` (`applied`, `detail`, `resulting_state`) |
+| Declared statuses / responses | `200` - `RemoteCommandResource`<br>`400` - VALIDATION_ERROR<br>`401` - invalid API key<br>`404` - REMOTECOMMAND_NOT_FOUND<br>`409` - REMOTECOMMAND_CONFLICT (expired or answered otherwise) |
+| Application flow | controller -> `remoteCommandCommandService` |

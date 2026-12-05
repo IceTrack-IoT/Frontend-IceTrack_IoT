@@ -68,3 +68,8 @@ The server keeps each owner's last 1000 events of the last 5 minutes (whichever 
 ## Operational limits to know
 
 Tickets and open streams live in the memory of one server instance. With several replicas the backend needs sticky sessions and cross-instance fan-out (noted in `application.properties`). The backend exposes only `ETag` and `Retry-After` through `Access-Control-Expose-Headers`; the SSE flow does not need any exposed header.
+
+## Light level in the stream
+
+The `READING_RECORDED` data now carries `light_level_max` (0-100 %, null when the device reported none), the
+same value the stored reading holds.

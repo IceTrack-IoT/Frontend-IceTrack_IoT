@@ -244,3 +244,35 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | Request body | none (no JSON request body) |
 | Declared statuses / responses | `200` - `UserResource` ([`responses/UserResource.json`](responses/UserResource.json)) - User retrieved successfully<br>`401` - error body - Unauthorized - JWT token required or invalid<br>`403` - error body - Forbidden - Insufficient permissions<br>`404` - error body - USER_NOT_FOUND - not the caller's own identifier |
 | Application flow | controller -> `userQueryService` |
+
+## `GET /api/v1/admin/accounts`
+
+**List the accounts of the platform** - Every owner, technician and the administrator, by username, with the name and email of their profile and whether they are suspended. Paged like every other listing.
+
+| Field | Value |
+|---|---|
+| Bounded context | IAM |
+| Controller | `src/main/java/pe/edu/upc/ice/track/platform/iam/interfaces/rest/AdminAccountsController.java` - method `listAccounts` |
+| Authentication / authorization | ADMIN_ROLE |
+| Headers | `Accept: application/json`, `Content-Type: application/json`, `Authorization: Bearer <access token>` |
+| Path parameters | none |
+| Query parameters | `role` (OWNER_ROLE, TECHNICIAN_ROLE or ADMIN_ROLE), `status` (ACTIVE or SUSPENDED), `search` (username, name or email), `page` (default 0), `size` (1-100, default 20) |
+| Request body | none |
+| Declared statuses / responses | `200` - `PagedAdministeredAccountResource` (`content` of `AdministeredAccountResource`: `id`, `username`, `role`, `provider`, `full_name`, `email`, `disabled`)<br>`400` - VALIDATION_ERROR<br>`401` - Missing or invalid JWT<br>`403` - Caller is not the administrator |
+| Application flow | controller -> `accountAdministrationQueryService` |
+
+## `PUT /api/v1/admin/accounts/{userId}/status`
+
+**Suspend an account or lift its suspension** - Body `{"disabled": true}`. A suspended account can no longer sign in (`403 ACCOUNT_DISABLED`), refresh a session or use the access token it holds; its refresh tokens are revoked at once and its data is kept. The administrator account cannot be suspended.
+
+| Field | Value |
+|---|---|
+| Bounded context | IAM |
+| Controller | `src/main/java/pe/edu/upc/ice/track/platform/iam/interfaces/rest/AdminAccountsController.java` - method `changeStatus` |
+| Authentication / authorization | ADMIN_ROLE |
+| Headers | `Accept: application/json`, `Content-Type: application/json`, `Authorization: Bearer <access token>` |
+| Path parameters | `userId` (Long) |
+| Query parameters | none |
+| Request body | `ChangeAccountStatusResource` (`disabled`) |
+| Declared statuses / responses | `200` - `AdministeredAccountResource`<br>`400` - VALIDATION_ERROR<br>`401` - Missing or invalid JWT<br>`403` - Caller is not the administrator<br>`404` - USER_NOT_FOUND<br>`409` - ACCOUNT_CONFLICT (the administrator account) |
+| Application flow | controller -> `accountAdministrationCommandService` |

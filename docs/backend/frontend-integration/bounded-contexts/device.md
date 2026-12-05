@@ -54,3 +54,10 @@ Authenticated by `X-API-Key` only. `EdgeConfigurationQueryService` assembles: eq
 ## Dependencies
 
 Outbound: iam, profiles, assets, monitoring, service.request (all through ExternalService + Facade). Inbound: `DeviceContextFacade` (`recordActivity` and `countLinkedDevices`, both called by monitoring). Security: owns the edge chain used by monitoring's `POST /telemetry`, `POST /telemetry/events`.
+
+## Remote commands
+
+`RemoteCommand` (table `remote_device_commands`) is a command the apps give to the board of a unit: MAINTENANCE,
+BUZZER_MUTE or SIGNAL_TEST. Lifecycle: PENDING, DELIVERED once the gateway collected it, then APPLIED or REJECTED
+with the state the board shows; EXPIRED when it is not answered within 2 minutes. The gateway applies each one
+once by `command_uid`.

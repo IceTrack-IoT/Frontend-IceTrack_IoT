@@ -177,3 +177,18 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | Declared statuses / responses | `202` - `TechnicianBroadcastResultResource` `{ "topic": "role_technician_role", "accepted": true }`; `accepted` is false when FCM refused the notice or could not be reached<br>`400` - error body - VALIDATION_ERROR - blank or too long title or body<br>`403` - error body - ACCESS_DENIED - missing or wrong operator key, or no key configured |
 | Application flow | controller -> `TechnicianBroadcastCommandService` -> `PushGateway.sendToTopic` |
 
+## `POST /api/v1/admin/technician-broadcasts`
+
+**Send a general notice to every technician (administrator)** - Same notice as `POST /api/v1/notifications/technician-broadcasts`, sent with the administrator session instead of the operator key. Body `{"title": "...", "body": "..."}` (65 and 240 characters at most). It goes to the technicians' role topic, so it must never carry personal data.
+
+| Field | Value |
+|---|---|
+| Bounded context | Notifications |
+| Controller | `src/main/java/pe/edu/upc/ice/track/platform/notifications/interfaces/rest/AdminTechnicianBroadcastsController.java` - method `broadcast` |
+| Authentication / authorization | ADMIN_ROLE |
+| Headers | `Accept: application/json`, `Content-Type: application/json`, `Authorization: Bearer <access token>` |
+| Path parameters | none |
+| Query parameters | none |
+| Request body | `TechnicianBroadcastResource` |
+| Declared statuses / responses | `202` - `TechnicianBroadcastResultResource`<br>`400` - VALIDATION_ERROR<br>`401`<br>`403` - Caller is not the administrator |
+| Application flow | controller -> `technicianBroadcastCommandService` |

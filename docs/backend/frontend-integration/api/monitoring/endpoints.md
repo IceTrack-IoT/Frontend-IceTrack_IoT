@@ -282,3 +282,15 @@ Reconnect with the `id` of the last event received in `last_event_id`. The insta
 | Request body | none (no JSON request body) |
 | Declared statuses / responses | `200` - SSE stream (`text/event-stream`) of `ReadingRecordedStreamResource`, `AlertStatusChangedStreamResource` ([`responses/ReadingRecordedStreamResource.json`](responses/ReadingRecordedStreamResource.json)), `NotificationCreatedStreamResource`, `UnreadCountChangedStreamResource`, `ReportStatusChangedStreamResource`, `DeviceStatusChangedStreamResource`, `ConnectivityChangedStreamResource` (see [contracts.md](contracts.md#owner-stream-events)) - Stream opened<br>`401` - `ErrorResource` - UNAUTHORIZED - the ticket is missing, malformed, unknown, already used or expired |
 | Application flow | controller -> `telemetryStreamCommandService` |
+
+## Changes to the edge events, the offline detection and the light level
+
+- `POST /api/v1/telemetry/events` accepts `DEVICE_LINK_LOST`: the gateway sends it when its board delivered no
+  reading for `missed_sync_windows_for_offline` readings (about 30 s), dated at the last reading. The unit is
+  marked offline and a WARNING `DEVICE_OFFLINE` alert opens at once (`ALERT_OPENED`, or `ALERT_ALREADY_ACTIVE`),
+  unless a maintenance window covers it (`SUPPRESSED_BY_MAINTENANCE`). The board's next reading resolves it.
+- The synchronization window is now 10 seconds (it was 60): the default offline window is 3 x 10 s = 30 s and the
+  scheduled offline detection runs every 10 s. `EquipmentConnectivity.silent_after_seconds` and the dashboard
+  counts follow the same window.
+- `GET /api/v1/telemetry/equipment/{equipmentId}` with buckets returns `max_light_level` (highest light level of
+  the bucket, 0-100 %, null when no batch reported it). Raw batches already carried `light_level_max`.

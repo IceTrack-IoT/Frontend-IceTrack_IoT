@@ -58,3 +58,10 @@ Controllers: `AuthenticationController` (10 endpoints), `UsersController` (2: ow
 ## Dependencies on other contexts
 
 Outbound: `ExternalProfileService` -> `ProfilesContextFacade` (create owner/technician profile, email lookups). Inbound (callers of `IamContextFacade`): assets, device, monitoring, notifications, profiles, reporting, service.request, to map a token username to a user id.
+
+## Administrator and suspended accounts
+
+`ADMIN_ROLE` is never registered: the account comes from `ADMIN_USERNAME` / `ADMIN_PASSWORD` at startup (its
+password is applied on every start), has no profile and may use both channels. `User.disabled` marks an account the
+administrator suspended: sign-in and refresh answer `403 ACCOUNT_DISABLED`, its refresh tokens are revoked and the
+bearer filter stops accepting its access tokens.

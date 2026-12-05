@@ -121,13 +121,36 @@ Every endpoint grouped by who may call it, derived from `@PreAuthorize` and the 
 |---|---|---|---|
 | `GET` | `/api/v1/telemetry/stream` | Open the telemetry stream | monitoring |
 
+## ADMIN_ROLE only (web and mobile) (7)
+
+The administrator account is created at startup from `ADMIN_USERNAME` and `ADMIN_PASSWORD` (at least 12
+characters); it is never registered through the API and has no profile. It signs in on both the WEB and the
+MOBILE channel. Every other route answers it 403.
+
+| Method | Path |
+|---|---|
+| `GET` | `/api/v1/admin/summary` |
+| `GET` | `/api/v1/admin/accounts` |
+| `PUT` | `/api/v1/admin/accounts/{userId}/status` |
+| `GET` | `/api/v1/admin/equipment` |
+| `GET` | `/api/v1/admin/alerts` |
+| `GET` | `/api/v1/admin/service-requests` |
+| `POST` | `/api/v1/admin/technician-broadcasts` |
+
 ## Operator key (platform operator, not a frontend) (1)
 
 | Method | Path | Summary | Context |
 |---|---|---|---|
 | `POST` | `/api/v1/notifications/technician-broadcasts` | Push a general notice to every technician (header `X-Operator-Key`) | notifications |
 
-## Device API key (edge, not a frontend) (3)
+## OWNER_ROLE or TECHNICIAN_ROLE - device commands (2)
+
+| Method | Path | Rule |
+|---|---|---|
+| `POST` | `/api/v1/device-commands` | Technician working on the unit (ACCEPTED or IN_PROGRESS request): any command. Owner of the unit: BUZZER_MUTE only. |
+| `GET` | `/api/v1/device-commands/{commandId}` | The technician who gave it, or the owner of the unit. |
+
+## Device API key (edge, not a frontend) (5)
 
 | Method | Path | Summary | Context |
 |---|---|---|---|
@@ -160,3 +183,7 @@ Every endpoint grouped by who may call it, derived from `@PreAuthorize` and the 
 | Method | Path | Summary | Context |
 |---|---|---|---|
 | `PUT` | `/api/v1/profiles/technicians/{technicianId}` | Update a technician | profiles |
+
+The device API key also reaches `GET /api/v1/devices/me/commands` and `POST /api/v1/devices/me/commands/{commandUid}/result`.
+
+A suspended account (`PUT /api/v1/admin/accounts/{userId}/status`) is answered `403 ACCOUNT_DISABLED` on sign-in and refresh, and its bearer token is no longer accepted (401).

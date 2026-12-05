@@ -80,3 +80,15 @@ The request status flow and which role performs each step is in [../bounded-cont
 | Backend | Frontend |
 |---|---|
 | Role/channel checks, ownership scoping, state machines, validation, token issuing | Role-aware navigation, hiding actions the role cannot do, mapping error codes to UI, token storage and refresh, SSE reconnection and resynchronization, time-zone display of no-zone timestamps, language of the UI |
+
+## Silencing the device buzzer
+
+While a unit is in excursion the owner can silence its buzzer from the telemetry view with
+`POST /api/v1/device-commands` (`{"equipment_id": ..., "type": "BUZZER_MUTE", "active": true}`), then follow
+`GET /api/v1/device-commands/{id}`. The device keeps showing the excursion; only the sound stops. The owner can
+give no other command.
+
+## Administrator on the web application
+
+An `ADMIN_ROLE` account signs in on the WEB channel and lands on `/admin` (summary, accounts, equipment, alerts,
+requests and general notices), never on the owner area. It accepts the legal documents like an owner.

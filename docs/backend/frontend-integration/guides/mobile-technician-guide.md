@@ -78,3 +78,17 @@ After sign-in and on every app start, call `PUT /api/v1/notifications/device-tok
 | Backend | Frontend (mobile) |
 |---|---|
 | Channel checks, assignment scoping, state machine, idempotent intervention registration, edge grant issue/revoke, push delivery | Secure storage, token refresh queue, FCM registration lifecycle, offline queue and replay, image upload to its own storage, opening maps/navigation, language of the UI (notification text is English only) |
+
+## Device tools through the cloud
+
+The on-site tools no longer reach the gateway on the site network. The app sends
+`POST /api/v1/device-commands` (`MAINTENANCE` with `active`, `BUZZER_MUTE` with `active`, or `SIGNAL_TEST`) and
+follows `GET /api/v1/device-commands/{id}` every 2 s until it is APPLIED, REJECTED or EXPIRED; after 30 s it tells
+the technician the command is still on its way. The current maintenance state is read from the unit status
+(`MAINTENANCE`) and the excursion from its open alerts.
+
+## Administrator on the mobile application
+
+An `ADMIN_ROLE` account signs in on the MOBILE channel too. It has no technician profile: the app skips the profile
+and opens the administration home (summary, accounts it may suspend, general notice to technicians) instead of the
+technician tabs, and does not subscribe to the technician push topic.

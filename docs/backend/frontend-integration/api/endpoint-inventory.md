@@ -1,6 +1,6 @@
 # Consolidated REST endpoint inventory
 
-99 endpoints across 8 bounded contexts, discovered from 25 controllers. Detailed contracts are in `api/<context>/endpoints.md`.
+110 endpoints across 9 bounded contexts, discovered from 30 controllers. Detailed contracts are in `api/<context>/endpoints.md`.
 
 | Context | Method | Path | Auth | Request body | Controller.method |
 |---|---|---|---|---|---|
@@ -108,3 +108,14 @@
 | service-request | `PUT` | `/api/v1/service-requests/{serviceRequestId}/start` | TECHNICIAN_ROLE | `StartServiceRequestResource` | `ServiceRequestsController.startServiceRequest` |
 | service-request | `PUT` | `/api/v1/service-requests/{serviceRequestId}/cancel` | OWNER_ROLE | `CancelServiceRequestResource` | `ServiceRequestsController.cancelServiceRequest` |
 | service-request | `GET` | `/api/v1/service-requests/{serviceRequestId}/review` | OWNER_ROLE or TECHNICIAN_ROLE | none | `ServiceRequestsController.getServiceRequestReview` |
+| device | `POST` | `/api/v1/device-commands` | TECHNICIAN_ROLE or OWNER_ROLE | `IssueRemoteCommandResource` | `RemoteCommandsController.issueCommand` |
+| device | `GET` | `/api/v1/device-commands/{commandId}` | TECHNICIAN_ROLE or OWNER_ROLE | none | `RemoteCommandsController.getCommand` |
+| device | `GET` | `/api/v1/devices/me/commands` | Device API key | none | `EdgeRemoteCommandsController.collectCommands` |
+| device | `POST` | `/api/v1/devices/me/commands/{commandUid}/result` | Device API key | `RecordRemoteCommandResultResource` | `EdgeRemoteCommandsController.recordResult` |
+| iam | `GET` | `/api/v1/admin/accounts` | ADMIN_ROLE | none | `AdminAccountsController.listAccounts` |
+| iam | `PUT` | `/api/v1/admin/accounts/{userId}/status` | ADMIN_ROLE | `ChangeAccountStatusResource` | `AdminAccountsController.changeStatus` |
+| administration | `GET` | `/api/v1/admin/summary` | ADMIN_ROLE | none | `SupervisionController.getSummary` |
+| administration | `GET` | `/api/v1/admin/equipment` | ADMIN_ROLE | none | `SupervisionController.getEquipment` |
+| administration | `GET` | `/api/v1/admin/alerts` | ADMIN_ROLE | none | `SupervisionController.getAlerts` |
+| administration | `GET` | `/api/v1/admin/service-requests` | ADMIN_ROLE | none | `SupervisionController.getServiceRequests` |
+| notifications | `POST` | `/api/v1/admin/technician-broadcasts` | ADMIN_ROLE | `TechnicianBroadcastResource` | `AdminTechnicianBroadcastsController.broadcast` |
