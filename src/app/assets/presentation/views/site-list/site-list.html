@@ -68,119 +68,127 @@
         <ul class="site-list">
           @for (site of store.sites(); track site.id) {
             <li class="ui-panel site-list__card">
-              <h2 class="ui-panel__title">{{ site.name }}</h2>
-              <dl class="site-list__facts">
-                <div class="site-list__fact">
-                  <dt><app-icon [label]="'assets.fields.address' | translate" name="map-pin" /></dt>
-                  <dd>
-                    {{ site.address }}
-                    @if (site.navigation_url; as navigationUrl) {
-                      <a
-                        class="ui-link site-list__map-link"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        [href]="navigationUrl"
-                        [attr.aria-label]="
-                          'assets.siteList.openMapOf' | translate: { site: site.name }
-                        "
-                      >
-                        {{ 'assets.siteList.openMap' | translate }}
-                      </a>
-                    }
-                  </dd>
-                </div>
-                <div class="site-list__fact">
-                  <dt>
-                    <app-icon [label]="'assets.fields.contactName' | translate" name="user" />
-                  </dt>
-                  <dd>{{ site.contact_name }}</dd>
-                </div>
-                <div class="site-list__fact">
-                  <dt><app-icon [label]="'assets.fields.phone' | translate" name="phone" /></dt>
-                  <dd class="telemetry">{{ site.phone.value }}</dd>
-                </div>
-              </dl>
-              @if (geocodingHintKey(site); as hintKey) {
-                <div class="site-list__geocoding">
-                  <p
-                    class="ui-alert"
-                    [class.ui-alert--info]="geocodingPending(site)"
-                    [class.ui-alert--warning]="!geocodingPending(site)"
-                  >
-                    <app-icon class="ui-alert__icon" name="info-circle" />
-                    {{ hintKey | translate }}
-                  </p>
-                  <button
-                    class="ui-button ui-button--secondary ui-button--small"
-                    type="button"
-                    [disabled]="retryingGeocoding(site)"
-                    [attr.aria-label]="
-                      'assets.siteList.geocoding.retryOf' | translate: { site: site.name }
-                    "
-                    (click)="retryGeocoding(site)"
-                  >
-                    <app-icon class="ui-button__icon" name="refresh" />
-                    {{
-                      (retryingGeocoding(site)
-                        ? 'assets.siteList.geocoding.retrying'
-                        : 'assets.siteList.geocoding.retry'
-                      ) | translate
-                    }}
-                  </button>
-                </div>
-              }
-              <div class="site-list__geocoding-feedback" aria-live="polite">
-                @if (geocodingFeedback(); as feedback) {
-                  @if (feedback.siteId === site.id) {
+              <div class="site-list__main">
+                <h2 class="ui-panel__title">{{ site.name }}</h2>
+                <dl class="site-list__facts">
+                  <div class="site-list__fact">
+                    <dt>
+                      <app-icon [label]="'assets.fields.address' | translate" name="map-pin" />
+                    </dt>
+                    <dd>
+                      {{ site.address }}
+                      @if (site.navigation_url; as navigationUrl) {
+                        <a
+                          class="ui-link site-list__map-link"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          [href]="navigationUrl"
+                          [attr.aria-label]="
+                            'assets.siteList.openMapOf' | translate: { site: site.name }
+                          "
+                        >
+                          {{ 'assets.siteList.openMap' | translate }}
+                        </a>
+                      }
+                    </dd>
+                  </div>
+                  <div class="site-list__fact">
+                    <dt>
+                      <app-icon [label]="'assets.fields.contactName' | translate" name="user" />
+                    </dt>
+                    <dd>{{ site.contact_name }}</dd>
+                  </div>
+                  <div class="site-list__fact">
+                    <dt><app-icon [label]="'assets.fields.phone' | translate" name="phone" /></dt>
+                    <dd class="telemetry">{{ site.phone.value }}</dd>
+                  </div>
+                </dl>
+                @if (geocodingHintKey(site); as hintKey) {
+                  <div class="site-list__geocoding">
                     <p
                       class="ui-alert"
-                      [class.ui-alert--success]="feedback.tone === 'success'"
-                      [class.ui-alert--critical]="feedback.tone === 'critical'"
+                      [class.ui-alert--info]="geocodingPending(site)"
+                      [class.ui-alert--warning]="!geocodingPending(site)"
                     >
-                      <app-icon
-                        class="ui-alert__icon"
-                        [name]="feedback.tone === 'success' ? 'circle-check' : 'alert-triangle'"
-                      />
-                      {{ feedback.key | translate }}
+                      <app-icon class="ui-alert__icon" name="info-circle" />
+                      {{ hintKey | translate }}
                     </p>
-                  }
+                    <button
+                      class="ui-button ui-button--secondary ui-button--small"
+                      type="button"
+                      [disabled]="retryingGeocoding(site)"
+                      [attr.aria-label]="
+                        'assets.siteList.geocoding.retryOf' | translate: { site: site.name }
+                      "
+                      (click)="retryGeocoding(site)"
+                    >
+                      <app-icon class="ui-button__icon" name="refresh" />
+                      {{
+                        (retryingGeocoding(site)
+                          ? 'assets.siteList.geocoding.retrying'
+                          : 'assets.siteList.geocoding.retry'
+                        ) | translate
+                      }}
+                    </button>
+                  </div>
                 }
+                <div class="site-list__geocoding-feedback" aria-live="polite">
+                  @if (geocodingFeedback(); as feedback) {
+                    @if (feedback.siteId === site.id) {
+                      <p
+                        class="ui-alert"
+                        [class.ui-alert--success]="feedback.tone === 'success'"
+                        [class.ui-alert--critical]="feedback.tone === 'critical'"
+                      >
+                        <app-icon
+                          class="ui-alert__icon"
+                          [name]="feedback.tone === 'success' ? 'circle-check' : 'alert-triangle'"
+                        />
+                        {{ feedback.key | translate }}
+                      </p>
+                    }
+                  }
+                </div>
               </div>
-              <p class="site-list__count">
-                <app-icon name="fridge" />
-                {{ 'assets.siteList.equipmentCount' | translate: { count: site.equipment_count } }}
-              </p>
-              <div class="site-list__actions">
-                <a
-                  class="ui-button ui-button--secondary ui-button--small"
-                  routerLink="/assets/equipment"
-                  [queryParams]="{ siteId: site.id }"
-                  [attr.aria-label]="
-                    'assets.siteList.viewEquipmentOf' | translate: { site: site.name }
-                  "
-                >
-                  {{ 'assets.siteList.viewEquipment' | translate }}
-                </a>
-                <button
-                  class="ui-button ui-button--ghost ui-button--small"
-                  type="button"
-                  [attr.aria-label]="'assets.siteList.editOf' | translate: { site: site.name }"
-                  (click)="openForm(site)"
-                >
-                  <app-icon class="ui-button__icon" name="pencil" />
-                  {{ 'assets.siteList.edit' | translate }}
-                </button>
-                <button
-                  class="ui-button ui-button--ghost ui-button--small"
-                  type="button"
-                  [attr.aria-label]="
-                    'assets.siteList.changeAddressOf' | translate: { site: site.name }
-                  "
-                  (click)="openAddress(site)"
-                >
-                  <app-icon class="ui-button__icon" name="map-pin" />
-                  {{ 'assets.siteList.changeAddress' | translate }}
-                </button>
+              <div class="site-list__aside">
+                <p class="site-list__count">
+                  <app-icon name="fridge" />
+                  {{
+                    'assets.siteList.equipmentCount' | translate: { count: site.equipment_count }
+                  }}
+                </p>
+                <div class="site-list__actions">
+                  <a
+                    class="ui-button ui-button--secondary ui-button--small"
+                    routerLink="/assets/equipment"
+                    [queryParams]="{ siteId: site.id }"
+                    [attr.aria-label]="
+                      'assets.siteList.viewEquipmentOf' | translate: { site: site.name }
+                    "
+                  >
+                    {{ 'assets.siteList.viewEquipment' | translate }}
+                  </a>
+                  <button
+                    class="ui-button ui-button--ghost ui-button--small"
+                    type="button"
+                    [attr.aria-label]="'assets.siteList.editOf' | translate: { site: site.name }"
+                    (click)="openForm(site)"
+                  >
+                    <app-icon class="ui-button__icon" name="pencil" />
+                    {{ 'assets.siteList.edit' | translate }}
+                  </button>
+                  <button
+                    class="ui-button ui-button--ghost ui-button--small"
+                    type="button"
+                    [attr.aria-label]="
+                      'assets.siteList.changeAddressOf' | translate: { site: site.name }
+                    "
+                    (click)="openAddress(site)"
+                  >
+                    <app-icon class="ui-button__icon" name="map-pin" />
+                    {{ 'assets.siteList.changeAddress' | translate }}
+                  </button>
+                </div>
               </div>
             </li>
           }
