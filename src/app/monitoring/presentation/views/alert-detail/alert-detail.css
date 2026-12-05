@@ -58,6 +58,12 @@
   margin-block-end: var(--space-2);
 }
 
+.alert-detail__links {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+
 @media (max-width: 480px) {
   .alert-detail__icon {
     display: none;

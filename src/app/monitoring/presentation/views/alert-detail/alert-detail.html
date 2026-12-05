@@ -197,15 +197,17 @@
                 {{ 'monitoring.alertDetail.closedNote' | translate }}
               </p>
             }
-            <a
-              class="ui-link"
-              [routerLink]="['/monitoring/equipment', item.equipment_id, 'telemetry']"
-            >
-              {{ 'monitoring.alertDetail.viewTelemetry' | translate }}
-            </a>
-            <a class="ui-link" routerLink="/service-requests" [queryParams]="{ alertId: item.id }">
-              {{ 'monitoring.alertDetail.viewServiceRequests' | translate }}
-            </a>
+            <div class="alert-detail__links">
+              <a
+                class="ui-link"
+                [routerLink]="['/monitoring/equipment', item.equipment_id, 'telemetry']"
+              >
+                {{ 'monitoring.alertDetail.viewTelemetry' | translate }}
+              </a>
+              <a class="ui-link" routerLink="/service-requests" [queryParams]="{ alertId: item.id }">
+                {{ 'monitoring.alertDetail.viewServiceRequests' | translate }}
+              </a>
+            </div>
           </section>
         </div>
 
