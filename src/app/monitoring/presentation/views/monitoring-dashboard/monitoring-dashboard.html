@@ -153,15 +153,17 @@
                   class="dashboard__temperature"
                   [class.dashboard__temperature--outside]="item.state === 'outside'"
                 >
-                  <h3 class="dashboard__temperature-name">
-                    <a
-                      class="ui-link"
-                      [routerLink]="['/monitoring/equipment', item.equipment.id, 'telemetry']"
-                    >
-                      {{ item.equipment.name }}
-                    </a>
-                  </h3>
-                  <p class="dashboard__temperature-site">{{ item.equipment.siteName }}</p>
+                  <div class="dashboard__temperature-identity">
+                    <h3 class="dashboard__temperature-name">
+                      <a
+                        class="ui-link"
+                        [routerLink]="['/monitoring/equipment', item.equipment.id, 'telemetry']"
+                      >
+                        {{ item.equipment.name }}
+                      </a>
+                    </h3>
+                    <p class="dashboard__temperature-site">{{ item.equipment.siteName }}</p>
+                  </div>
                   @if (item.equipment.lastKnownTemperature !== null) {
                     <p
                       class="telemetry dashboard__temperature-value"
@@ -177,48 +179,50 @@
                       —
                     </p>
                   }
-                  <p class="dashboard__temperature-state">
-                    @switch (item.state) {
-                      @case ('outside') {
-                        <app-icon name="alert-triangle" />
-                      }
-                      @case ('silent') {
-                        <app-icon name="wifi-off" />
-                      }
-                      @case ('within') {
-                        <app-icon name="circle-check" />
-                      }
-                      @default {
-                        <app-icon name="info-circle" />
-                      }
-                    }
-                    {{ 'monitoring.state.' + item.state | translate }}
-                  </p>
-                  @if (item.equipment.connectivity.underMaintenance) {
+                  <div class="dashboard__temperature-status">
                     <p class="dashboard__temperature-state">
-                      <app-icon name="tools" />
-                      {{ 'monitoring.maintenanceWindowOpen' | translate }}
+                      @switch (item.state) {
+                        @case ('outside') {
+                          <app-icon name="alert-triangle" />
+                        }
+                        @case ('silent') {
+                          <app-icon name="wifi-off" />
+                        }
+                        @case ('within') {
+                          <app-icon name="circle-check" />
+                        }
+                        @default {
+                          <app-icon name="info-circle" />
+                        }
+                      }
+                      {{ 'monitoring.state.' + item.state | translate }}
                     </p>
-                  }
-                  <p class="dashboard__temperature-meta">
-                    {{
-                      'monitoring.dashboard.thresholdShort'
-                        | translate
-                          : {
-                              min: (item.equipment.minCelsius | temperature),
-                              max: (item.equipment.maxCelsius | temperature),
-                            }
-                    }}
-                    @if (item.equipment.lastReadingAt; as recordedAt) {
-                      <br />
-                      <time [attr.datetime]="recordedAt.toISOString()">
-                        {{
-                          'monitoring.dashboard.readingAge'
-                            | translate: { age: (recordedAt | relativeTime) }
-                        }}
-                      </time>
+                    @if (item.equipment.connectivity.underMaintenance) {
+                      <p class="dashboard__temperature-state">
+                        <app-icon name="tools" />
+                        {{ 'monitoring.maintenanceWindowOpen' | translate }}
+                      </p>
                     }
-                  </p>
+                    <p class="dashboard__temperature-meta">
+                      {{
+                        'monitoring.dashboard.thresholdShort'
+                          | translate
+                            : {
+                                min: (item.equipment.minCelsius | temperature),
+                                max: (item.equipment.maxCelsius | temperature),
+                              }
+                      }}
+                      @if (item.equipment.lastReadingAt; as recordedAt) {
+                        <br />
+                        <time [attr.datetime]="recordedAt.toISOString()">
+                          {{
+                            'monitoring.dashboard.readingAge'
+                              | translate: { age: (recordedAt | relativeTime) }
+                          }}
+                        </time>
+                      }
+                    </p>
+                  </div>
                 </li>
               }
             </ul>
