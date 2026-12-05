@@ -178,6 +178,22 @@ export class EquipmentTelemetry {
     return state?.status === 'failed' ? policyActionErrorKey(state.failure) : null;
   });
 
+  /** The excursion time change of the open equipment, if any. */
+  private readonly excursionTimeAction = computed(() => {
+    const state = this.store.excursionTimeActionState();
+    return state?.equipmentId === this.equipmentId() ? state : null;
+  });
+  protected readonly excursionTimePending = computed(
+    () => this.excursionTimeAction()?.status === 'pending',
+  );
+  protected readonly excursionTimeSaved = computed(
+    () => this.excursionTimeAction()?.status === 'succeeded',
+  );
+  protected readonly excursionTimeErrorKey = computed(() => {
+    const state = this.excursionTimeAction();
+    return state?.status === 'failed' ? policyActionErrorKey(state.failure) : null;
+  });
+
   constructor() {
     this.store.connectLiveUpdates(inject(DestroyRef), inject(SHELL_LIFETIME));
     inject(ActivatedRoute)
@@ -228,6 +244,11 @@ export class EquipmentTelemetry {
 
   protected saveDoorPolicy(door: DoorPolicy): void {
     this.store.updateDoorPolicy(door);
+  }
+
+  /** Sets the excursion time before alerting to one minute, for testing the excursion alerts. */
+  protected setExcursionTimeToOneMinute(): void {
+    this.store.updateExcursionTime(1);
   }
 
   protected load(): void {

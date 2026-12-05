@@ -14,6 +14,7 @@ import {
 } from 'rxjs';
 import type { Alert } from '@monitoring/domain/model/alert.entity';
 import type { AlertPolicy } from '@monitoring/domain/model/alert-policy.entity';
+import { UpdateExcursionTimeUseCase } from '@monitoring/application/use-cases/update-excursion-time.use-case';
 import type { SensorReading } from '@monitoring/domain/model/sensor-reading.entity';
 import type { AlertDismissal } from '@monitoring/application/contracts/alert-dismissal';
 import type { AlertPage, AlertQuery } from '@monitoring/application/contracts/alert-page';
@@ -176,6 +177,7 @@ export class MonitoringStore {
   private readonly loadReadingHistoryUseCase = inject(LoadReadingHistoryUseCase);
   private readonly watchMonitoringUpdatesUseCase = inject(WatchMonitoringUpdatesUseCase);
   private readonly updateDoorPolicyUseCase = inject(UpdateDoorPolicyUseCase);
+  private readonly updateExcursionTimeUseCase = inject(UpdateExcursionTimeUseCase);
 
   // Overview.
   private readonly overviewRequested = signal(false);
@@ -289,6 +291,10 @@ export class MonitoringStore {
   private readonly policyActionSignal = signal<PolicyActionState | null>(null);
   /** The outcome of the last door policy change. */
   readonly policyActionState = this.policyActionSignal.asReadonly();
+  private excursionTimeSubscription: Subscription | null = null;
+  private readonly excursionTimeActionSignal = signal<PolicyActionState | null>(null);
+  /** The outcome of the last excursion time change. */
+  readonly excursionTimeActionState = this.excursionTimeActionSignal.asReadonly();
   private alertPageSubscription: Subscription | null = null;
   private alertRefreshSubscription: Subscription | null = null;
   private readonly refreshSubscriptions = new Set<Subscription>();
@@ -492,6 +498,38 @@ export class MonitoringStore {
    */
   dismissAlert(alert: Alert, dismissal: AlertDismissal): void {
     this.runAlertAction(alert, 'dismiss', this.dismissAlertUseCase.execute(alert, dismissal));
+  }
+
+  /**
+   * Replaces the excursion time before alerting of the equipment whose telemetry is open, keeping the rest
+   * of its policy.
+   * @param minutes - The new minutes an excursion must last before it alerts.
+   */
+  updateExcursionTime(minutes: number): void {
+    const equipmentId = this.telemetryEquipmentIdSignal();
+    const policy = this.telemetryPolicy();
+    if (
+      equipmentId === null ||
+      policy === null ||
+      this.excursionTimeActionSignal()?.status === 'pending'
+    ) {
+      return;
+    }
+    this.excursionTimeActionSignal.set({ equipmentId, status: 'pending', failure: null });
+    this.excursionTimeSubscription = this.updateExcursionTimeUseCase
+      .execute(equipmentId, policy, minutes)
+      .subscribe({
+        next: (updated) => {
+          this.policiesSignal.update((policies) => new Map(policies).set(equipmentId, updated));
+          this.excursionTimeActionSignal.set({ equipmentId, status: 'succeeded', failure: null });
+        },
+        error: (error: unknown) =>
+          this.excursionTimeActionSignal.set({
+            equipmentId,
+            status: 'failed',
+            failure: toMonitoringFailure(error),
+          }),
+      });
   }
 
   /**
@@ -725,6 +763,7 @@ export class MonitoringStore {
       this.telemetrySubscription,
       this.actionSubscription,
       this.policySubscription,
+      this.excursionTimeSubscription,
       this.alertPageSubscription,
       this.alertRefreshSubscription,
       ...this.refreshSubscriptions,
@@ -753,6 +792,7 @@ export class MonitoringStore {
     this.telemetryFailureSignal.set(null);
     this.alertActionSignal.set(null);
     this.policyActionSignal.set(null);
+    this.excursionTimeActionSignal.set(null);
     this.liveStatusSignal.set('idle');
   }
 }

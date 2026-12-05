@@ -841,6 +841,8 @@
       "noHumidity": "No humidity recorded"
     },
     "policy": {
+      "setOneMinute": "Set excursion time to 1 min (test)",
+      "oneMinuteSaved": "Excursion time set to 1 minute. The edge gateway applies it on its next synchronization.",
       "state": "State",
       "active": "Active",
       "inactive": "Inactive",

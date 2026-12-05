@@ -841,6 +841,8 @@
       "noHumidity": "Sin humedad registrada"
     },
     "policy": {
+      "setOneMinute": "Poner tiempo de excursión en 1 min (prueba)",
+      "oneMinuteSaved": "Tiempo de excursión puesto en 1 minuto. La pasarela lo aplica en su próxima sincronización.",
       "state": "Estado",
       "active": "Activa",
       "inactive": "Inactiva",

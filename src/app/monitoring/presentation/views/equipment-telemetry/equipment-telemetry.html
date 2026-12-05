@@ -444,6 +444,29 @@
               </div>
             </dl>
 
+            <div class="ui-form__actions">
+              <button
+                class="ui-button ui-button--secondary"
+                type="button"
+                [disabled]="excursionTimePending()"
+                (click)="setExcursionTimeToOneMinute()"
+              >
+                {{ 'monitoring.policy.setOneMinute' | translate }}
+              </button>
+            </div>
+            @if (excursionTimeSaved()) {
+              <p class="ui-alert ui-alert--success" role="status">
+                <app-icon class="ui-alert__icon" name="circle-check" />
+                {{ 'monitoring.policy.oneMinuteSaved' | translate }}
+              </p>
+            }
+            @if (excursionTimeErrorKey(); as key) {
+              <p class="ui-alert ui-alert--critical" role="alert">
+                <app-icon class="ui-alert__icon" name="alert-triangle" />
+                {{ key | translate }}
+              </p>
+            }
+
             <h3 class="telemetry-view__section-title" id="telemetry-door-policy-title">
               {{ 'monitoring.doorPolicyForm.title' | translate }}
             </h3>
