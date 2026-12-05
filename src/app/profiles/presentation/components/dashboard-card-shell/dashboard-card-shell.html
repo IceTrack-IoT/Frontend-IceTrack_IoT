@@ -9,7 +9,35 @@
   <p class="dashboard-card__description">
     {{ 'profiles.cardTypeDescription.' + cardType() | translate }}
   </p>
-  <p class="dashboard-card__empty">{{ 'profiles.dashboard.cardUnavailable' | translate }}</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="dashboard-card__status" role="status">
+        {{ 'profiles.dashboard.cardLoading' | translate }}
+      </p>
+    }
+    @case ('error') {
+      <div class="ui-alert ui-alert--critical" role="alert">
+        <app-icon class="ui-alert__icon" name="alert-triangle" />
+        <span>
+          {{ 'profiles.dashboard.cardError' | translate }}
+          <button
+            class="ui-button ui-button--secondary ui-button--small dashboard-card__retry"
+            type="button"
+            (click)="retry.emit()"
+          >
+            {{ 'shared.actions.retry' | translate }}
+          </button>
+        </span>
+      </div>
+    }
+    @case ('unavailable') {
+      <p class="dashboard-card__empty">{{ 'profiles.dashboard.cardUnavailable' | translate }}</p>
+    }
+    @default {
+      <ng-content />
+    }
+  }
 
   <a class="ui-link dashboard-card__footer" [routerLink]="route()">
     {{ 'profiles.dashboard.cardLink.' + cardType() | translate }}

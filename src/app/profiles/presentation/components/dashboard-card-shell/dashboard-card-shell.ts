@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { CardType } from '@profiles/domain/value-objects/card-type';
@@ -6,9 +6,14 @@ import { CARD_TYPE_ICONS, CARD_TYPE_ROUTES } from '@profiles/presentation/dashbo
 import { Icon } from '@shared/presentation/components/icon/icon';
 
 /**
- * Frame of a configured dashboard card: its icon, title, description and a link to the feature that owns
- * its data. Profiles owns only the card layout; the data of each card belongs to another bounded context
- * and is not available on the dashboard yet, which the card states.
+ * The state of a card's data: still loading, failed to load, loaded (the projected figures are shown), or
+ * not available on the dashboard yet.
+ */
+export type DashboardCardState = 'loading' | 'error' | 'ready' | 'unavailable';
+
+/**
+ * Frame of a configured dashboard card: its icon, title, description, the state of its data, its figures
+ * (projected content, shown when ready) and a link to the feature that owns its data.
  */
 @Component({
   imports: [RouterLink, TranslatePipe, Icon],
@@ -18,6 +23,8 @@ import { Icon } from '@shared/presentation/components/icon/icon';
 })
 export class DashboardCardShell {
   readonly cardType = input.required<CardType>();
+  readonly state = input<DashboardCardState>('unavailable');
+  readonly retry = output<void>();
 
   protected readonly icon = computed(() => CARD_TYPE_ICONS[this.cardType()]);
   protected readonly route = computed(() => CARD_TYPE_ROUTES[this.cardType()]);

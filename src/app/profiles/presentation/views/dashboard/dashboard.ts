@@ -1,11 +1,16 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { DashboardCardDataStore } from '@profiles/application/dashboard-card-data-store';
 import { DashboardConfigStore } from '@profiles/application/dashboard-config-store';
 import type { DashboardConfigChange } from '@profiles/application/contracts/dashboard-config-change';
-import { DashboardCardShell } from '@profiles/presentation/components/dashboard-card-shell/dashboard-card-shell';
+import { CardType } from '@profiles/domain/value-objects/card-type';
+import {
+  DashboardCardShell,
+  type DashboardCardState,
+} from '@profiles/presentation/components/dashboard-card-shell/dashboard-card-shell';
 import { DashboardCustomizeDialog } from '@profiles/presentation/components/dashboard-customize-dialog/dashboard-customize-dialog';
 import { dashboardSaveErrorKey } from '@profiles/presentation/profiles-feedback';
 import { Icon } from '@shared/presentation/components/icon/icon';
@@ -50,8 +55,10 @@ type DashboardStatus = 'loading' | 'error' | 'unavailable' | 'setup' | 'no-sites
 })
 export class Dashboard {
   protected readonly store = inject(DashboardConfigStore);
+  protected readonly cardData = inject(DashboardCardDataStore);
   private readonly account = inject(SIGNED_IN_ACCOUNT);
 
+  protected readonly cardTypes = CardType;
   protected readonly today = new Date();
 
   /** The site the dashboard is scoped to, or null for every site. */
@@ -98,14 +105,31 @@ export class Dashboard {
     }
   });
 
+  /** The state of the figures every card shows, shared by the cards that have figures. */
+  protected readonly figuresState = computed<DashboardCardState>(() => {
+    if (this.cardData.failure()) {
+      return 'error';
+    }
+    return this.cardData.loading() || this.cardData.figures() === null ? 'loading' : 'ready';
+  });
+
   constructor() {
-    this.store.retain(inject(SHELL_LIFETIME));
+    const lifetime = inject(SHELL_LIFETIME);
+    this.store.retain(lifetime);
+    lifetime.onDestroy(() => this.cardData.reset());
     this.load();
     // The dashboard opens on its default site, again after the defaults change.
     effect(() => {
       const siteId = this.store.config()?.default_site_id;
       if (siteId !== undefined) {
         this.scope.setValue(siteId);
+      }
+    });
+    // The figures follow the site the owner picks, once the dashboard is loaded.
+    effect(() => {
+      const siteId = this.scopeValue();
+      if (this.store.config() !== null) {
+        untracked(() => this.loadFigures(siteId));
       }
     });
     // A successful save closes the dialog.
@@ -121,6 +145,16 @@ export class Dashboard {
     if (account !== null) {
       this.store.load(account.id);
     }
+  }
+
+  /** Reads the figures of the scope the owner picked, or of every site. */
+  protected loadFigures(siteId: number | null = this.scopeValue()): void {
+    this.cardData.load(siteId);
+  }
+
+  /** The state of a card's data. The equipment status card has no figures on the dashboard yet. */
+  protected stateOf(cardType: CardType): DashboardCardState {
+    return cardType === CardType.EQUIPMENT_STATUS ? 'unavailable' : this.figuresState();
   }
 
   protected open(dialog: 'setup' | 'customize'): void {

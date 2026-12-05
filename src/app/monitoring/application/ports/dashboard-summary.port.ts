@@ -9,7 +9,8 @@ import type { DashboardSummary } from '@monitoring/application/contracts/dashboa
  */
 export abstract class DashboardSummaryPort {
   /**
-   * @returns An Observable of the summary of every site of the owner.
+   * @param siteId - The site to restrict the figures to, or null for every site of the owner.
+   * @returns An Observable of the summary.
    */
-  abstract getSummary(): Observable<DashboardSummary>;
+  abstract getSummary(siteId?: number | null): Observable<DashboardSummary>;
 }

@@ -1519,6 +1519,18 @@
       "noCardsMessage": "Personaliza el panel para elegir qué tarjetas muestra.",
       "saved": "La configuración de tu panel fue guardada.",
       "cardUnavailable": "Los datos de esta tarjeta aún no están disponibles.",
+      "cardLoading": "Cargando los datos…",
+      "cardError": "No pudimos cargar los datos de esta tarjeta.",
+      "figures": {
+        "reporting": "{{reporting}} de {{total}} equipos reportando",
+        "silent": "Sin señal",
+        "neverReported": "Sin lecturas",
+        "unresolvedAlerts": "{{count}} alertas sin resolver",
+        "open": "Abiertas",
+        "acknowledged": "Reconocidas",
+        "critical": "Críticas",
+        "activeOrders": "{{count}} solicitudes de servicio activas"
+      },
       "cardLink": {
         "MONITORED_EQUIPMENT": "Ver equipos",
         "OPEN_ALERTS": "Ver todas las alertas",

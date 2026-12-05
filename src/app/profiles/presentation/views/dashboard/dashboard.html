@@ -154,7 +154,80 @@
         } @else {
           <div class="dashboard__grid">
             @for (card of visibleCards(); track card.card_id) {
-              <app-dashboard-card-shell [cardType]="card.card_type" />
+              <app-dashboard-card-shell
+                [cardType]="card.card_type"
+                [state]="stateOf(card.card_type)"
+                (retry)="loadFigures()"
+              >
+                @if (cardData.figures(); as figures) {
+                  @switch (card.card_type) {
+                    @case (cardTypes.MONITORED_EQUIPMENT) {
+                      <p class="dashboard__headline">
+                        {{
+                          'profiles.dashboard.figures.reporting'
+                            | translate
+                              : {
+                                  reporting: (figures.equipment.reporting | localizedNumber),
+                                  total: (figures.equipment.total | localizedNumber),
+                                }
+                        }}
+                      </p>
+                      <dl class="dashboard__figures">
+                        <div>
+                          <dt>{{ 'profiles.dashboard.figures.silent' | translate }}</dt>
+                          <dd class="telemetry">
+                            {{ figures.equipment.silent | localizedNumber }}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'profiles.dashboard.figures.neverReported' | translate }}</dt>
+                          <dd class="telemetry">
+                            {{ figures.equipment.neverReported | localizedNumber }}
+                          </dd>
+                        </div>
+                      </dl>
+                    }
+                    @case (cardTypes.OPEN_ALERTS) {
+                      <p class="dashboard__headline">
+                        {{
+                          'profiles.dashboard.figures.unresolvedAlerts'
+                            | translate
+                              : {
+                                  count:
+                                    (figures.alerts.open + figures.alerts.acknowledged
+                                    | localizedNumber),
+                                }
+                        }}
+                      </p>
+                      <dl class="dashboard__figures">
+                        <div>
+                          <dt>{{ 'profiles.dashboard.figures.open' | translate }}</dt>
+                          <dd class="telemetry">{{ figures.alerts.open | localizedNumber }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'profiles.dashboard.figures.acknowledged' | translate }}</dt>
+                          <dd class="telemetry">
+                            {{ figures.alerts.acknowledged | localizedNumber }}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'profiles.dashboard.figures.critical' | translate }}</dt>
+                          <dd class="telemetry">{{ figures.alerts.critical | localizedNumber }}</dd>
+                        </div>
+                      </dl>
+                    }
+                    @case (cardTypes.ACTIVE_ORDERS) {
+                      <p class="dashboard__headline">
+                        {{
+                          'profiles.dashboard.figures.activeOrders'
+                            | translate
+                              : { count: (figures.activeServiceRequests | localizedNumber) }
+                        }}
+                      </p>
+                    }
+                  }
+                }
+              </app-dashboard-card-shell>
             }
           </div>
         }

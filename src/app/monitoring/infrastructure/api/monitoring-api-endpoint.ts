@@ -72,9 +72,11 @@ export class MonitoringApiEndpoint {
     return this.http.get<PagedAlertResource>(this.alertsUrl, { params: query });
   }
 
-  /** `GET /dashboard/summary` for every site of the owner. */
-  getDashboardSummary(): Observable<DashboardSummaryResource> {
-    return this.http.get<DashboardSummaryResource>(this.dashboardSummaryUrl);
+  /** `GET /dashboard/summary`, for every site of the owner or for the given site. */
+  getDashboardSummary(siteId: number | null = null): Observable<DashboardSummaryResource> {
+    const params =
+      siteId === null ? new HttpParams() : new HttpParams().set('site_id', String(siteId));
+    return this.http.get<DashboardSummaryResource>(this.dashboardSummaryUrl, { params });
   }
 
   /** `GET /alerts/equipment/{equipmentId}/open`: the OPEN and ACKNOWLEDGED alerts of the unit. */

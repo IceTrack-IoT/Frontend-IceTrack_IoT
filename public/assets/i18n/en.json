@@ -1519,6 +1519,18 @@
       "noCardsMessage": "Customize the layout to choose which cards your dashboard shows.",
       "saved": "Your dashboard layout was saved.",
       "cardUnavailable": "The data for this card isn't available yet.",
+      "cardLoading": "Loading the data…",
+      "cardError": "We couldn't load the data of this card.",
+      "figures": {
+        "reporting": "{{reporting}} of {{total}} equipment items reporting",
+        "silent": "Silent",
+        "neverReported": "Never reported",
+        "unresolvedAlerts": "{{count}} unresolved alerts",
+        "open": "Open",
+        "acknowledged": "Acknowledged",
+        "critical": "Critical",
+        "activeOrders": "{{count}} active service requests"
+      },
       "cardLink": {
         "MONITORED_EQUIPMENT": "View equipment",
         "OPEN_ALERTS": "View all alerts",

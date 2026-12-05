@@ -3,6 +3,8 @@ import { AlertPolicyPort } from '@monitoring/application/ports/alert-policy.port
 import { AlertsPort } from '@monitoring/application/ports/alerts.port';
 import { DashboardSummaryPort } from '@monitoring/application/ports/dashboard-summary.port';
 import { DashboardSummaryApi } from '@monitoring/infrastructure/api/dashboard-summary-api';
+import { DashboardCardDataPort } from '@profiles/application/ports/dashboard-card-data.port';
+import { DashboardCardDataFacade } from '@monitoring/application/facades/dashboard-card-data.facade';
 import { MonitoringStreamPort } from '@monitoring/application/ports/monitoring-stream.port';
 import { TelemetryPort } from '@monitoring/application/ports/telemetry.port';
 import { AlertPolicyApi } from '@monitoring/infrastructure/api/alert-policy-api';
@@ -16,7 +18,8 @@ import { OwnerStreamSourcePort as ReportingOwnerStreamSourcePort } from '@report
 
 /**
  * Binds the Monitoring and Alerting application ports to their infrastructure adapters. The equipment
- * directory port is bound by Assets Management, which owns that data. The single owner event stream is
+ * directory port is bound by Assets Management, which owns that data. The dashboard card data port of
+ * Profiles is bound to the facade that reads the owner dashboard summary. The single owner event stream is
  * held here, so the owner stream source ports of Device Management, Notifications and Reporting are bound
  * to the facade that forwards their events; each of those contexts parses its own events.
  */
@@ -26,6 +29,7 @@ export function provideMonitoring(): EnvironmentProviders {
     { provide: TelemetryPort, useExisting: TelemetryApi },
     { provide: AlertPolicyPort, useExisting: AlertPolicyApi },
     { provide: DashboardSummaryPort, useExisting: DashboardSummaryApi },
+    { provide: DashboardCardDataPort, useExisting: DashboardCardDataFacade },
     { provide: MonitoringStreamPort, useExisting: MonitoringStreamApi },
     { provide: DeviceOwnerStreamSourcePort, useExisting: OwnerStreamFacade },
     { provide: NotificationsOwnerStreamSourcePort, useExisting: OwnerStreamFacade },

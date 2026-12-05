@@ -37,13 +37,19 @@
 }
 
 .dashboard-card__description,
-.dashboard-card__empty {
+.dashboard-card__empty,
+.dashboard-card__status {
   max-width: 72ch;
   margin: 0;
 }
 
-.dashboard-card__empty {
+.dashboard-card__empty,
+.dashboard-card__status {
   color: var(--text-secondary);
+}
+
+.dashboard-card__retry {
+  margin-inline-start: var(--space-1);
 }
 
 .dashboard-card__footer {

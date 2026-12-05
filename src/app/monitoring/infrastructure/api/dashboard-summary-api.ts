@@ -18,8 +18,8 @@ export class DashboardSummaryApi extends BaseApi implements DashboardSummaryPort
   private readonly endpoint = new MonitoringApiEndpoint(inject(HttpClient));
   private readonly assembler = new MonitoringAssembler();
 
-  getSummary(): Observable<DashboardSummary> {
-    return this.endpoint.getDashboardSummary().pipe(
+  getSummary(siteId: number | null = null): Observable<DashboardSummary> {
+    return this.endpoint.getDashboardSummary(siteId).pipe(
       mapMonitoringErrors(),
       map((resource) => this.assembler.toDashboardSummaryFromResource(resource)),
     );

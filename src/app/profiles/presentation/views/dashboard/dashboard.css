@@ -36,3 +36,34 @@
   grid-auto-rows: 1fr;
   gap: var(--space-3);
 }
+
+.dashboard__headline {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dashboard__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.dashboard__figures div {
+  display: grid;
+  gap: 2px;
+}
+
+.dashboard__figures dt {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.dashboard__figures dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
