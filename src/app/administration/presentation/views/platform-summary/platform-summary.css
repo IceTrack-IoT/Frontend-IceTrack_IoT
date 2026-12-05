@@ -1,0 +1,24 @@
+.platform-summary__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.platform-summary__card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.platform-summary__value {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.platform-summary__detail {
+  margin: 0;
+}

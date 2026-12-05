@@ -1,0 +1,80 @@
+<div class="ui-stack">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-page-header__eyebrow">{{ 'administration.eyebrow' | translate }}</p>
+      <h1 class="ui-page-header__title">{{ 'administration.broadcast.title' | translate }}</h1>
+      <p class="ui-page-header__subtitle">{{ 'administration.broadcast.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  <p class="ui-alert ui-alert--warning">
+    <app-icon class="ui-alert__icon" name="info-circle" />
+    {{ 'administration.broadcast.privacy' | translate }}
+  </p>
+
+  @if (sent()) {
+    <p class="ui-alert ui-alert--success" role="status">
+      <app-icon class="ui-alert__icon" name="circle-check" />
+      {{ 'administration.broadcast.sent' | translate }}
+    </p>
+  }
+  @if (errorKey(); as key) {
+    <p class="ui-alert ui-alert--critical" role="alert">
+      <app-icon class="ui-alert__icon" name="alert-triangle" />
+      {{ key | translate }}
+    </p>
+  }
+
+  <form class="ui-panel ui-stack" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="ui-field">
+      <label class="ui-field__label" for="broadcast-title">{{
+        'administration.broadcast.noticeTitle' | translate
+      }}</label>
+      <input
+        class="ui-field__control"
+        id="broadcast-title"
+        type="text"
+        formControlName="title"
+        [attr.maxlength]="titleMax"
+        [attr.aria-invalid]="form.controls.title.invalid && form.controls.title.touched"
+        aria-describedby="broadcast-title-hint broadcast-title-error"
+      />
+      <p class="ui-field__hint" id="broadcast-title-hint">
+        {{ 'administration.broadcast.maxCharacters' | translate: { max: titleMax } }}
+      </p>
+      @if (form.controls.title.invalid && form.controls.title.touched) {
+        <p class="ui-field__error" id="broadcast-title-error">
+          {{ 'administration.broadcast.titleRequired' | translate }}
+        </p>
+      }
+    </div>
+    <div class="ui-field">
+      <label class="ui-field__label" for="broadcast-body">{{
+        'administration.broadcast.noticeBody' | translate
+      }}</label>
+      <textarea
+        class="ui-field__control"
+        id="broadcast-body"
+        rows="4"
+        formControlName="body"
+        [attr.maxlength]="bodyMax"
+        [attr.aria-invalid]="form.controls.body.invalid && form.controls.body.touched"
+        aria-describedby="broadcast-body-hint broadcast-body-error"
+      ></textarea>
+      <p class="ui-field__hint" id="broadcast-body-hint">
+        {{ 'administration.broadcast.maxCharacters' | translate: { max: bodyMax } }}
+      </p>
+      @if (form.controls.body.invalid && form.controls.body.touched) {
+        <p class="ui-field__error" id="broadcast-body-error">
+          {{ 'administration.broadcast.bodyRequired' | translate }}
+        </p>
+      }
+    </div>
+    <div>
+      <button class="ui-button ui-button--primary" type="submit" [disabled]="pending()">
+        <app-icon class="ui-button__icon" name="bell" />
+        {{ 'administration.broadcast.send' | translate }}
+      </button>
+    </div>
+  </form>
+</div>

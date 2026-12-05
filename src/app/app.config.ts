@@ -20,6 +20,7 @@ import { provideMonitoring } from '@monitoring/infrastructure/monitoring.provide
 import { provideDevices } from '@device/infrastructure/device.providers';
 import { provideNotifications } from '@notifications/infrastructure/notifications.providers';
 import { provideReporting } from '@reporting/infrastructure/reporting.providers';
+import { provideAdministration } from '@administration/infrastructure/administration.providers';
 import { provideIconSprite } from '@shared/presentation/components/icon/icon-sprite';
 
 export const appConfig: ApplicationConfig = {
@@ -33,6 +34,7 @@ export const appConfig: ApplicationConfig = {
     provideDevices(),
     provideNotifications(),
     provideReporting(),
+    provideAdministration(),
     provideTranslateService({
       loader: provideTranslateHttpLoader({ prefix: './assets/i18n/', suffix: '.json' }),
       fallbackLang: 'en',

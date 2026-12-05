@@ -1,0 +1,107 @@
+<div class="ui-stack">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-page-header__eyebrow">{{ 'administration.eyebrow' | translate }}</p>
+      <h1 class="ui-page-header__title">{{ 'administration.equipment.title' | translate }}</h1>
+      <p class="ui-page-header__subtitle">{{ 'administration.equipment.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  <section class="ui-panel" aria-labelledby="supervised-equipment-title">
+    <div class="ui-panel__header">
+      <h2 class="ui-panel__title" id="supervised-equipment-title">
+        {{ 'administration.equipment.tableTitle' | translate }}
+      </h2>
+    </div>
+    <div class="ui-field">
+      <label class="ui-field__label" for="equipment-search">{{
+        'administration.equipment.search' | translate
+      }}</label>
+      <input
+        class="ui-field__control"
+        id="equipment-search"
+        type="search"
+        autocomplete="off"
+        [formControl]="search"
+      />
+    </div>
+
+    @if (units(); as list) {
+      @if (list.length === 0) {
+        <app-state-panel
+          kind="empty"
+          [heading]="'administration.equipment.emptyTitle' | translate"
+        />
+      } @else {
+        <div
+          class="ui-table-scroll"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="'administration.equipment.tableTitle' | translate"
+          [attr.aria-busy]="store.equipment().loading"
+        >
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'administration.equipment.unit' | translate }}</th>
+                <th scope="col">{{ 'administration.equipment.owner' | translate }}</th>
+                <th scope="col">{{ 'administration.equipment.connectivity' | translate }}</th>
+                <th scope="col">{{ 'administration.equipment.lastReading' | translate }}</th>
+                <th scope="col">{{ 'administration.equipment.alerts' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (unit of list; track unit.id) {
+                <tr>
+                  <th scope="row">
+                    {{ unit.name }}
+                    <span class="ui-table__secondary">
+                      {{ unit.siteName ?? '—' }} ·
+                      {{ 'administration.equipmentStatus.' + unit.status | translate }}
+                    </span>
+                  </th>
+                  <td>{{ unit.ownerName ?? '—' }}</td>
+                  <td>
+                    @if (unit.online) {
+                      <app-status-tag
+                        [label]="'administration.equipment.online' | translate"
+                        [appearance]="online"
+                      />
+                    } @else {
+                      <app-status-tag
+                        [label]="'administration.equipment.offline' | translate"
+                        [appearance]="offline"
+                      />
+                    }
+                  </td>
+                  <td>
+                    @if (unit.lastReadingAt; as at) {
+                      <span class="telemetry">{{ unit.lastKnownTemperature | temperature }}</span>
+                      <span class="ui-table__secondary">{{ at | localizedDate }}</span>
+                    } @else {
+                      {{ 'administration.equipment.neverReported' | translate }}
+                    }
+                  </td>
+                  <td>{{ unit.activeAlerts }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (store.equipment().failure) {
+      <app-state-panel
+        kind="error"
+        [heading]="'administration.equipment.errorTitle' | translate"
+        [message]="'shared.states.errorMessage' | translate"
+      >
+        <button class="ui-button ui-button--primary" type="button" (click)="reload()">
+          <app-icon class="ui-button__icon" name="refresh" />
+          {{ 'shared.actions.retry' | translate }}
+        </button>
+      </app-state-panel>
+    } @else {
+      <app-state-panel kind="loading" [heading]="'administration.equipment.loading' | translate" />
+    }
+  </section>
+</div>

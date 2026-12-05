@@ -53,6 +53,9 @@ export const environment = {
   iceTrackProviderDeviceStatusEndpointPath: '/devices/{deviceId}/status',
   iceTrackProviderDeviceCommandsEndpointPath: '/device-commands',
 
+  /** Administration endpoints */
+  iceTrackProviderAdminEndpointPath: '/admin',
+
   /** Service request endpoints */
   iceTrackProviderServiceRequestsEndpointPath: '/service-requests',
   iceTrackProviderServiceRequestByIdEndpointPath: '/service-requests/{serviceRequestId}',

@@ -19,6 +19,7 @@
       "@iam/*": ["./src/app/iam/*"],
       "@profiles/*": ["./src/app/profiles/*"],
       "@assets/*": ["./src/app/assets/*"],
+      "@administration/*": ["./src/app/administration/*"],
       "@device/*": ["./src/app/device/*"],
       "@monitoring/*": ["./src/app/monitoring/*"],
       "@notifications/*": ["./src/app/notifications/*"],

@@ -1,0 +1,98 @@
+<div class="ui-stack">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-page-header__eyebrow">{{ 'administration.eyebrow' | translate }}</p>
+      <h1 class="ui-page-header__title">{{ 'administration.summary.title' | translate }}</h1>
+      <p class="ui-page-header__subtitle">{{ 'administration.summary.subtitle' | translate }}</p>
+    </div>
+    <div class="ui-page-header__actions">
+      <button
+        class="ui-button ui-button--secondary"
+        type="button"
+        [disabled]="store.summary().loading"
+        (click)="store.loadSummary()"
+      >
+        <app-icon class="ui-button__icon" name="refresh" />
+        {{ 'administration.refresh' | translate }}
+      </button>
+    </div>
+  </header>
+
+  @if (summary(); as counts) {
+    <ul class="platform-summary__grid" role="list">
+      <li class="ui-panel platform-summary__card">
+        <a class="ui-link" routerLink="/admin/accounts">{{
+          'administration.summary.owners' | translate
+        }}</a>
+        <p class="platform-summary__value">{{ counts.owners | localizedNumber }}</p>
+      </li>
+      <li class="ui-panel platform-summary__card">
+        <a class="ui-link" routerLink="/admin/accounts">{{
+          'administration.summary.technicians' | translate
+        }}</a>
+        <p class="platform-summary__value">{{ counts.technicians | localizedNumber }}</p>
+      </li>
+      <li class="ui-panel platform-summary__card">
+        <a class="ui-link" routerLink="/admin/accounts">{{
+          'administration.summary.suspended' | translate
+        }}</a>
+        <p class="platform-summary__value">{{ counts.suspendedAccounts | localizedNumber }}</p>
+      </li>
+      <li class="ui-panel platform-summary__card">
+        <span>{{ 'administration.summary.sites' | translate }}</span>
+        <p class="platform-summary__value">{{ counts.sites | localizedNumber }}</p>
+      </li>
+      <li class="ui-panel platform-summary__card">
+        <a class="ui-link" routerLink="/admin/equipment">{{
+          'administration.summary.equipment' | translate
+        }}</a>
+        <p class="platform-summary__value">{{ counts.equipment | localizedNumber }}</p>
+        <p class="platform-summary__detail">
+          {{
+            'administration.summary.equipmentOnline' | translate: { count: counts.equipmentOnline }
+          }}
+        </p>
+      </li>
+      <li class="ui-panel platform-summary__card">
+        <span>{{ 'administration.summary.devices' | translate }}</span>
+        <p class="platform-summary__value">{{ counts.pairedDevices | localizedNumber }}</p>
+      </li>
+      <li class="ui-panel platform-summary__card">
+        <a class="ui-link" routerLink="/admin/alerts">{{
+          'administration.summary.alerts' | translate
+        }}</a>
+        <p class="platform-summary__value">{{ counts.activeAlerts | localizedNumber }}</p>
+        <p class="platform-summary__detail">
+          {{
+            'administration.summary.criticalAlerts' | translate: { count: counts.criticalAlerts }
+          }}
+        </p>
+      </li>
+      <li class="ui-panel platform-summary__card">
+        <a class="ui-link" routerLink="/admin/service-requests">{{
+          'administration.summary.serviceRequests' | translate
+        }}</a>
+        <p class="platform-summary__value">{{ counts.serviceRequests | localizedNumber }}</p>
+        <p class="platform-summary__detail">
+          {{
+            'administration.summary.openServiceRequests'
+              | translate: { count: counts.openServiceRequests }
+          }}
+        </p>
+      </li>
+    </ul>
+  } @else if (store.summary().failure) {
+    <app-state-panel
+      kind="error"
+      [heading]="'administration.summary.errorTitle' | translate"
+      [message]="'shared.states.errorMessage' | translate"
+    >
+      <button class="ui-button ui-button--primary" type="button" (click)="store.loadSummary()">
+        <app-icon class="ui-button__icon" name="refresh" />
+        {{ 'shared.actions.retry' | translate }}
+      </button>
+    </app-state-panel>
+  } @else {
+    <app-state-panel kind="loading" [heading]="'administration.summary.loading' | translate" />
+  }
+</div>

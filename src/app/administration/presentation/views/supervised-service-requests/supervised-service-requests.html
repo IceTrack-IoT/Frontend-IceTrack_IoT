@@ -1,0 +1,105 @@
+<div class="ui-stack">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-page-header__eyebrow">{{ 'administration.eyebrow' | translate }}</p>
+      <h1 class="ui-page-header__title">
+        {{ 'administration.serviceRequests.title' | translate }}
+      </h1>
+      <p class="ui-page-header__subtitle">
+        {{ 'administration.serviceRequests.subtitle' | translate }}
+      </p>
+    </div>
+  </header>
+
+  <section class="ui-panel" aria-labelledby="supervised-requests-title">
+    <div class="ui-panel__header">
+      <h2 class="ui-panel__title" id="supervised-requests-title">
+        {{ 'administration.serviceRequests.tableTitle' | translate }}
+      </h2>
+    </div>
+    <div class="ui-field">
+      <label class="ui-field__label" for="request-filter">{{
+        'administration.serviceRequests.filter' | translate
+      }}</label>
+      <select class="ui-field__control" id="request-filter" [formControl]="filter">
+        @for (option of filters; track option) {
+          <option [value]="option">
+            {{ 'administration.serviceRequests.filters.' + option | translate }}
+          </option>
+        }
+      </select>
+    </div>
+
+    @if (page(); as current) {
+      @if (current.items.length === 0) {
+        <app-state-panel
+          kind="empty"
+          [heading]="'administration.serviceRequests.emptyTitle' | translate"
+        />
+      } @else {
+        <div
+          class="ui-table-scroll"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="'administration.serviceRequests.tableTitle' | translate"
+          [attr.aria-busy]="store.requests().loading"
+        >
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'administration.serviceRequests.request' | translate }}</th>
+                <th scope="col">{{ 'administration.serviceRequests.status' | translate }}</th>
+                <th scope="col">{{ 'administration.serviceRequests.owner' | translate }}</th>
+                <th scope="col">{{ 'administration.serviceRequests.technician' | translate }}</th>
+                <th scope="col">{{ 'administration.serviceRequests.createdAt' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (request of current.items; track request.id) {
+                <tr>
+                  <th scope="row">
+                    #{{ request.id }} · {{ request.equipmentName ?? '—' }}
+                    <span class="ui-table__secondary">
+                      {{ 'administration.serviceType.' + request.type | translate }} ·
+                      {{ 'administration.servicePriority.' + request.priority | translate }}
+                    </span>
+                  </th>
+                  <td>{{ 'administration.serviceStatus.' + request.status | translate }}</td>
+                  <td>{{ request.ownerName ?? '—' }}</td>
+                  <td>
+                    {{
+                      request.technicianName ??
+                        ('administration.serviceRequests.unassigned' | translate)
+                    }}
+                  </td>
+                  <td>{{ request.createdAt | localizedDate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          [page]="current.page + 1"
+          [pageCount]="current.totalPages"
+          (pageChange)="setPage($event)"
+        />
+      }
+    } @else if (store.requests().failure) {
+      <app-state-panel
+        kind="error"
+        [heading]="'administration.serviceRequests.errorTitle' | translate"
+        [message]="'shared.states.errorMessage' | translate"
+      >
+        <button class="ui-button ui-button--primary" type="button" (click)="reload()">
+          <app-icon class="ui-button__icon" name="refresh" />
+          {{ 'shared.actions.retry' | translate }}
+        </button>
+      </app-state-panel>
+    } @else {
+      <app-state-panel
+        kind="loading"
+        [heading]="'administration.serviceRequests.loading' | translate"
+      />
+    }
+  </section>
+</div>

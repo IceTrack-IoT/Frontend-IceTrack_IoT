@@ -202,7 +202,8 @@
       "message": "No tienes permiso para acceder a esta parte de la plataforma IceTrack.",
       "checkingSession": "Verificando tu sesión…",
       "goToDashboard": "Ir al panel",
-      "goToTechnicianArea": "Ir al área de técnicos"
+      "goToTechnicianArea": "Ir al área de técnicos",
+      "goToAdministration": "Ir a la administración"
     }
   },
   "assets": {
@@ -1682,6 +1683,167 @@
       "servedMe": "Este técnico ya completó una de tus solicitudes de servicio.",
       "assign": "Asignar a una solicitud",
       "assignHint": "Para asignar a este técnico, abre una de tus solicitudes de servicio pendientes y elígelo en la asignación."
+    }
+  },
+  "administration": {
+    "eyebrow": "Administración",
+    "refresh": "Actualizar",
+    "navigation": {
+      "summary": "Resumen",
+      "accounts": "Cuentas",
+      "equipment": "Equipos",
+      "alerts": "Alertas",
+      "serviceRequests": "Órdenes",
+      "broadcasts": "Avisos a técnicos"
+    },
+    "roles": {
+      "OWNER_ROLE": "Dueño",
+      "TECHNICIAN_ROLE": "Técnico",
+      "ADMIN_ROLE": "Administrador"
+    },
+    "summary": {
+      "title": "Resumen de la plataforma",
+      "subtitle": "Cifras de todos los dueños, técnicos, equipos y órdenes.",
+      "loading": "Cargando el resumen...",
+      "errorTitle": "No se pudo cargar el resumen",
+      "owners": "Dueños",
+      "technicians": "Técnicos",
+      "suspended": "Cuentas suspendidas",
+      "sites": "Sedes",
+      "equipment": "Equipos",
+      "equipmentOnline": "{{count}} reportando",
+      "devices": "Dispositivos vinculados",
+      "alerts": "Alertas activas",
+      "criticalAlerts": "{{count}} críticas",
+      "serviceRequests": "Órdenes",
+      "openServiceRequests": "{{count}} en curso"
+    },
+    "accounts": {
+      "title": "Cuentas",
+      "subtitle": "Dueños y técnicos registrados. Una cuenta suspendida no puede iniciar sesión y pierde sus sesiones abiertas.",
+      "tableTitle": "Cuentas de la plataforma",
+      "search": "Buscar",
+      "searchPlaceholder": "Usuario, nombre o correo",
+      "role": "Rol",
+      "allRoles": "Todos los roles",
+      "status": "Estado",
+      "allStatuses": "Todos los estados",
+      "active": "Activa",
+      "suspended": "Suspendida",
+      "account": "Cuenta",
+      "suspend": "Suspender",
+      "reactivate": "Reactivar",
+      "loading": "Cargando cuentas...",
+      "errorTitle": "No se pudieron cargar las cuentas",
+      "emptyTitle": "No hay cuentas",
+      "emptyMessage": "Ninguna cuenta coincide con los filtros."
+    },
+    "equipment": {
+      "title": "Equipos",
+      "subtitle": "Todos los equipos de la plataforma, de cualquier dueño. Solo lectura.",
+      "tableTitle": "Equipos de la plataforma",
+      "search": "Buscar por equipo, sede o dueño",
+      "unit": "Equipo",
+      "owner": "Dueño",
+      "connectivity": "Conectividad",
+      "lastReading": "Última lectura",
+      "alerts": "Alertas activas",
+      "online": "Reportando",
+      "offline": "Sin señal",
+      "neverReported": "Nunca reportó",
+      "loading": "Cargando equipos...",
+      "errorTitle": "No se pudieron cargar los equipos",
+      "emptyTitle": "No hay equipos"
+    },
+    "equipmentStatus": {
+      "ACTIVE": "Activo",
+      "MAINTENANCE": "En mantenimiento",
+      "REPAIR": "En reparación",
+      "DEACTIVATED": "Desactivado"
+    },
+    "alerts": {
+      "title": "Alertas activas",
+      "subtitle": "Alertas abiertas o reconocidas de toda la plataforma. Las atiende el dueño de cada equipo.",
+      "tableTitle": "Alertas activas de la plataforma",
+      "alert": "Alerta",
+      "unit": "Equipo",
+      "owner": "Dueño",
+      "openedAt": "Abierta",
+      "loading": "Cargando alertas...",
+      "errorTitle": "No se pudieron cargar las alertas",
+      "emptyTitle": "No hay alertas activas",
+      "emptyMessage": "Todos los equipos están dentro de lo esperado."
+    },
+    "alertType": {
+      "TEMPERATURE_EXCURSION": "Excursión de temperatura",
+      "DEVICE_OFFLINE": "Dispositivo desconectado",
+      "DOOR_OPEN": "Puerta abierta",
+      "SENSOR_FAULT": "Falla del sensor"
+    },
+    "alertSeverity": {
+      "INFO": "Informativa",
+      "WARNING": "Advertencia",
+      "CRITICAL": "Crítica"
+    },
+    "alertStatus": {
+      "OPEN": "Abierta",
+      "ACKNOWLEDGED": "Reconocida"
+    },
+    "serviceRequests": {
+      "title": "Órdenes de servicio",
+      "subtitle": "Todas las órdenes de la plataforma, de la más reciente a la más antigua. Solo lectura.",
+      "tableTitle": "Órdenes de la plataforma",
+      "filter": "Estado",
+      "filters": {
+        "ALL": "Todas",
+        "OPEN": "En curso",
+        "COMPLETED": "Completadas",
+        "CANCELED": "Canceladas"
+      },
+      "request": "Orden",
+      "status": "Estado",
+      "owner": "Dueño",
+      "technician": "Técnico",
+      "createdAt": "Creada",
+      "unassigned": "Sin asignar",
+      "loading": "Cargando órdenes...",
+      "errorTitle": "No se pudieron cargar las órdenes",
+      "emptyTitle": "No hay órdenes"
+    },
+    "serviceStatus": {
+      "PENDING": "Pendiente",
+      "ACCEPTED": "Aceptada",
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Completada",
+      "CANCELED": "Cancelada"
+    },
+    "serviceType": {
+      "PREVENTIVE_MAINTENANCE": "Mantenimiento preventivo",
+      "REPAIR": "Reparación"
+    },
+    "servicePriority": {
+      "LOW": "Baja",
+      "MEDIUM": "Media",
+      "HIGH": "Alta"
+    },
+    "broadcast": {
+      "title": "Avisos a técnicos",
+      "subtitle": "Envía un aviso general a todos los técnicos con sesión en la aplicación móvil.",
+      "privacy": "Cualquier técnico recibe este aviso: no incluyas datos personales, de clientes ni de equipos concretos.",
+      "noticeTitle": "Título",
+      "noticeBody": "Mensaje",
+      "maxCharacters": "Hasta {{max}} caracteres.",
+      "titleRequired": "Escribe un título de hasta 65 caracteres.",
+      "bodyRequired": "Escribe un mensaje de hasta 240 caracteres.",
+      "send": "Enviar aviso",
+      "sent": "Aviso enviado a los técnicos."
+    },
+    "errors": {
+      "adminCannotBeSuspended": "La cuenta del administrador no se puede suspender.",
+      "notFound": "La cuenta ya no existe.",
+      "accessDenied": "Tu sesión no tiene permisos de administrador.",
+      "invalid": "Revisa los datos enviados.",
+      "unexpected": "No se pudo completar la acción. Inténtalo de nuevo."
     }
   }
 }

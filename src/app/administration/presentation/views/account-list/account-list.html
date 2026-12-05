@@ -1,0 +1,156 @@
+<div class="ui-stack">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-page-header__eyebrow">{{ 'administration.eyebrow' | translate }}</p>
+      <h1 class="ui-page-header__title">{{ 'administration.accounts.title' | translate }}</h1>
+      <p class="ui-page-header__subtitle">{{ 'administration.accounts.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  @if (actionErrorKey(); as key) {
+    <p class="ui-alert ui-alert--critical" role="alert">
+      <app-icon class="ui-alert__icon" name="alert-triangle" />
+      {{ key | translate }}
+    </p>
+  }
+
+  <section class="ui-panel" aria-labelledby="account-table-title">
+    <div class="ui-panel__header">
+      <h2 class="ui-panel__title" id="account-table-title">
+        {{ 'administration.accounts.tableTitle' | translate }}
+      </h2>
+    </div>
+
+    <div class="account-list__filters">
+      <div class="ui-field">
+        <label class="ui-field__label" for="account-search">{{
+          'administration.accounts.search' | translate
+        }}</label>
+        <input
+          class="ui-field__control"
+          id="account-search"
+          type="search"
+          autocomplete="off"
+          [formControl]="search"
+          [placeholder]="'administration.accounts.searchPlaceholder' | translate"
+        />
+      </div>
+      <div class="ui-field">
+        <label class="ui-field__label" for="account-role">{{
+          'administration.accounts.role' | translate
+        }}</label>
+        <select class="ui-field__control" id="account-role" [formControl]="role">
+          <option value="">{{ 'administration.accounts.allRoles' | translate }}</option>
+          @for (option of roles; track option) {
+            <option [value]="option">{{ 'administration.roles.' + option | translate }}</option>
+          }
+        </select>
+      </div>
+      <div class="ui-field">
+        <label class="ui-field__label" for="account-status">{{
+          'administration.accounts.status' | translate
+        }}</label>
+        <select class="ui-field__control" id="account-status" [formControl]="status">
+          <option value="">{{ 'administration.accounts.allStatuses' | translate }}</option>
+          <option value="ACTIVE">{{ 'administration.accounts.active' | translate }}</option>
+          <option value="SUSPENDED">{{ 'administration.accounts.suspended' | translate }}</option>
+        </select>
+      </div>
+    </div>
+
+    @if (page(); as current) {
+      @if (current.items.length === 0) {
+        <app-state-panel
+          kind="empty"
+          [heading]="'administration.accounts.emptyTitle' | translate"
+          [message]="'administration.accounts.emptyMessage' | translate"
+        />
+      } @else {
+        <div
+          class="ui-table-scroll"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="'administration.accounts.tableTitle' | translate"
+          [attr.aria-busy]="store.accounts().loading"
+        >
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'administration.accounts.account' | translate }}</th>
+                <th scope="col">{{ 'administration.accounts.role' | translate }}</th>
+                <th scope="col">{{ 'administration.accounts.status' | translate }}</th>
+                <th scope="col" class="ui-table__actions">
+                  {{ 'shared.actions.label' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (account of current.items; track account.id) {
+                <tr>
+                  <th scope="row">
+                    {{ account.fullName ?? account.username }}
+                    <span class="ui-table__secondary">
+                      {{ account.username }}
+                      @if (account.email; as email) {
+                        · {{ email }}
+                      }
+                    </span>
+                  </th>
+                  <td>{{ 'administration.roles.' + account.role | translate }}</td>
+                  <td>
+                    @if (account.disabled) {
+                      <app-status-tag
+                        [label]="'administration.accounts.suspended' | translate"
+                        [appearance]="suspendedAppearance"
+                      />
+                    } @else {
+                      <app-status-tag
+                        [label]="'administration.accounts.active' | translate"
+                        [appearance]="activeAppearance"
+                      />
+                    }
+                  </td>
+                  <td class="ui-table__actions">
+                    @if (canBeSuspended(account.role)) {
+                      <button
+                        class="ui-button ui-button--secondary"
+                        type="button"
+                        [disabled]="isPending(account)"
+                        (click)="toggle(account)"
+                      >
+                        {{
+                          (account.disabled
+                            ? 'administration.accounts.reactivate'
+                            : 'administration.accounts.suspend'
+                          ) | translate
+                        }}
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          [page]="current.page + 1"
+          [pageCount]="current.totalPages"
+          (pageChange)="setPage($event)"
+        />
+      }
+    } @else if (store.accounts().failure) {
+      <app-state-panel
+        kind="error"
+        [heading]="'administration.accounts.errorTitle' | translate"
+        [message]="'shared.states.errorMessage' | translate"
+      >
+        <button class="ui-button ui-button--primary" type="button" (click)="store.loadAccounts()">
+          <app-icon class="ui-button__icon" name="refresh" />
+          {{ 'shared.actions.retry' | translate }}
+        </button>
+      </app-state-panel>
+    } @else {
+      <app-state-panel kind="loading" [heading]="'administration.accounts.loading' | translate" />
+    }
+  </section>
+</div>

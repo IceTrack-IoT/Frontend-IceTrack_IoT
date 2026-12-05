@@ -1,0 +1,94 @@
+<div class="ui-stack">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-page-header__eyebrow">{{ 'administration.eyebrow' | translate }}</p>
+      <h1 class="ui-page-header__title">{{ 'administration.alerts.title' | translate }}</h1>
+      <p class="ui-page-header__subtitle">{{ 'administration.alerts.subtitle' | translate }}</p>
+    </div>
+    <div class="ui-page-header__actions">
+      <button
+        class="ui-button ui-button--secondary"
+        type="button"
+        [disabled]="store.alerts().loading"
+        (click)="store.loadAlerts()"
+      >
+        <app-icon class="ui-button__icon" name="refresh" />
+        {{ 'administration.refresh' | translate }}
+      </button>
+    </div>
+  </header>
+
+  <section class="ui-panel" aria-labelledby="supervised-alerts-title">
+    <div class="ui-panel__header">
+      <h2 class="ui-panel__title" id="supervised-alerts-title">
+        {{ 'administration.alerts.tableTitle' | translate }}
+      </h2>
+    </div>
+    @if (alerts(); as list) {
+      @if (list.length === 0) {
+        <app-state-panel
+          kind="empty"
+          [heading]="'administration.alerts.emptyTitle' | translate"
+          [message]="'administration.alerts.emptyMessage' | translate"
+        />
+      } @else {
+        <div
+          class="ui-table-scroll"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="'administration.alerts.tableTitle' | translate"
+          [attr.aria-busy]="store.alerts().loading"
+        >
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'administration.alerts.alert' | translate }}</th>
+                <th scope="col">{{ 'administration.alerts.unit' | translate }}</th>
+                <th scope="col">{{ 'administration.alerts.owner' | translate }}</th>
+                <th scope="col">{{ 'administration.alerts.openedAt' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (alert of list; track alert.id) {
+                <tr>
+                  <th scope="row">
+                    <app-status-tag
+                      [label]="'administration.alertSeverity.' + alert.severity | translate"
+                      [appearance]="alert.severity === 'CRITICAL' ? critical : warning"
+                    />
+                    <span class="ui-table__secondary">
+                      {{ 'administration.alertType.' + alert.type | translate }}
+                      @if (alert.temperature !== null) {
+                        · {{ alert.temperature | temperature }}
+                      }
+                      · {{ 'administration.alertStatus.' + alert.status | translate }}
+                    </span>
+                  </th>
+                  <td>
+                    {{ alert.equipmentName ?? '—' }}
+                    <span class="ui-table__secondary">{{ alert.siteName ?? '—' }}</span>
+                  </td>
+                  <td>{{ alert.ownerName ?? '—' }}</td>
+                  <td>{{ alert.openedAt | localizedDate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (store.alerts().failure) {
+      <app-state-panel
+        kind="error"
+        [heading]="'administration.alerts.errorTitle' | translate"
+        [message]="'shared.states.errorMessage' | translate"
+      >
+        <button class="ui-button ui-button--primary" type="button" (click)="store.loadAlerts()">
+          <app-icon class="ui-button__icon" name="refresh" />
+          {{ 'shared.actions.retry' | translate }}
+        </button>
+      </app-state-panel>
+    } @else {
+      <app-state-panel kind="loading" [heading]="'administration.alerts.loading' | translate" />
+    }
+  </section>
+</div>

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authenticatedLandingRedirect } from '@iam/presentation/guards/authenticated-landing.redirect';
+import { adminOnlyGuard } from '@iam/presentation/guards/admin-only.guard';
 import { ownerOnlyGuard } from '@iam/presentation/guards/owner-only.guard';
 import { createLegalDocumentLinks } from '@iam/presentation/legal-document-links';
 import { createSignOutAction } from '@iam/presentation/sign-out-action';
@@ -8,6 +9,11 @@ import { HEADER_ACTIONS_OUTLET } from '@shared/presentation/components/private-l
 import { LEGAL_DOCUMENT_LINKS } from '@shared/presentation/components/private-layout/legal-document-links';
 import { SIGN_OUT_ACTION } from '@shared/presentation/components/private-layout/sign-out-action';
 import { SIGNED_IN_ACCOUNT } from '@shared/presentation/components/private-layout/signed-in-account';
+import {
+  SHELL_NAVIGATION,
+  SHELL_SETTINGS_PATH,
+} from '@shared/presentation/components/private-layout/shell-navigation';
+import { ADMINISTRATION_NAVIGATION } from '@administration/presentation/administration-navigation';
 
 const iamRoutes = () => import('@iam/presentation/iam.routes').then((m) => m.IamRoutes);
 const privateLayout = () =>
@@ -38,6 +44,8 @@ const serviceRequestsRoutes = () =>
   import('@service/presentation/service-requests.routes').then((m) => m.ServiceRequestsRoutes);
 const notificationsRoutes = () =>
   import('@notifications/presentation/notifications.routes').then((m) => m.NotificationsRoutes);
+const administrationRoutes = () =>
+  import('@administration/presentation/administration.routes').then((m) => m.AdministrationRoutes);
 const reportingRoutes = () =>
   import('@reporting/presentation/reporting.routes').then((m) => m.ReportingRoutes);
 
@@ -46,6 +54,20 @@ export const routes: Routes = [
   {
     path: 'iam',
     loadChildren: iamRoutes,
+  },
+  {
+    // Administrator-only area, rendered in the shell with the administration navigation.
+    path: 'admin',
+    canMatch: [adminOnlyGuard],
+    loadComponent: privateLayout,
+    providers: [
+      { provide: SIGN_OUT_ACTION, useFactory: createSignOutAction },
+      { provide: SIGNED_IN_ACCOUNT, useFactory: createSignedInAccount },
+      { provide: LEGAL_DOCUMENT_LINKS, useFactory: createLegalDocumentLinks },
+      { provide: SHELL_NAVIGATION, useValue: ADMINISTRATION_NAVIGATION },
+      { provide: SHELL_SETTINGS_PATH, useValue: '/admin' },
+    ],
+    loadChildren: administrationRoutes,
   },
   {
     // Owner-only area: every owner feature route belongs inside this group, rendered in the owner shell.

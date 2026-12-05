@@ -202,7 +202,8 @@
       "message": "You don't have permission to access this part of the IceTrack platform.",
       "checkingSession": "Checking your session…",
       "goToDashboard": "Go to dashboard",
-      "goToTechnicianArea": "Go to technician area"
+      "goToTechnicianArea": "Go to technician area",
+      "goToAdministration": "Go to administration"
     }
   },
   "assets": {
@@ -1682,6 +1683,167 @@
       "servedMe": "This technician has already completed one of your service requests.",
       "assign": "Assign to a request",
       "assignHint": "To assign this technician, open one of your pending service requests and choose them in the assignment."
+    }
+  },
+  "administration": {
+    "eyebrow": "Administration",
+    "refresh": "Refresh",
+    "navigation": {
+      "summary": "Summary",
+      "accounts": "Accounts",
+      "equipment": "Equipment",
+      "alerts": "Alerts",
+      "serviceRequests": "Service requests",
+      "broadcasts": "Technician notices"
+    },
+    "roles": {
+      "OWNER_ROLE": "Owner",
+      "TECHNICIAN_ROLE": "Technician",
+      "ADMIN_ROLE": "Administrator"
+    },
+    "summary": {
+      "title": "Platform summary",
+      "subtitle": "Figures of every owner, technician, unit and request.",
+      "loading": "Loading the summary...",
+      "errorTitle": "The summary could not be loaded",
+      "owners": "Owners",
+      "technicians": "Technicians",
+      "suspended": "Suspended accounts",
+      "sites": "Sites",
+      "equipment": "Equipment",
+      "equipmentOnline": "{{count}} reporting",
+      "devices": "Paired devices",
+      "alerts": "Active alerts",
+      "criticalAlerts": "{{count}} critical",
+      "serviceRequests": "Service requests",
+      "openServiceRequests": "{{count}} in course"
+    },
+    "accounts": {
+      "title": "Accounts",
+      "subtitle": "Registered owners and technicians. A suspended account cannot sign in and loses its open sessions.",
+      "tableTitle": "Accounts of the platform",
+      "search": "Search",
+      "searchPlaceholder": "Username, name or email",
+      "role": "Role",
+      "allRoles": "Every role",
+      "status": "Status",
+      "allStatuses": "Every status",
+      "active": "Active",
+      "suspended": "Suspended",
+      "account": "Account",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "loading": "Loading accounts...",
+      "errorTitle": "The accounts could not be loaded",
+      "emptyTitle": "No accounts",
+      "emptyMessage": "No account matches the filters."
+    },
+    "equipment": {
+      "title": "Equipment",
+      "subtitle": "Every unit of the platform, whatever its owner. Read only.",
+      "tableTitle": "Equipment of the platform",
+      "search": "Search by unit, site or owner",
+      "unit": "Unit",
+      "owner": "Owner",
+      "connectivity": "Connectivity",
+      "lastReading": "Last reading",
+      "alerts": "Active alerts",
+      "online": "Reporting",
+      "offline": "No signal",
+      "neverReported": "Never reported",
+      "loading": "Loading equipment...",
+      "errorTitle": "The equipment could not be loaded",
+      "emptyTitle": "No equipment"
+    },
+    "equipmentStatus": {
+      "ACTIVE": "Active",
+      "MAINTENANCE": "Under maintenance",
+      "REPAIR": "Under repair",
+      "DEACTIVATED": "Deactivated"
+    },
+    "alerts": {
+      "title": "Active alerts",
+      "subtitle": "Open or acknowledged alerts of the whole platform. The owner of each unit handles them.",
+      "tableTitle": "Active alerts of the platform",
+      "alert": "Alert",
+      "unit": "Unit",
+      "owner": "Owner",
+      "openedAt": "Opened",
+      "loading": "Loading alerts...",
+      "errorTitle": "The alerts could not be loaded",
+      "emptyTitle": "No active alerts",
+      "emptyMessage": "Every unit is as expected."
+    },
+    "alertType": {
+      "TEMPERATURE_EXCURSION": "Temperature excursion",
+      "DEVICE_OFFLINE": "Device offline",
+      "DOOR_OPEN": "Door open",
+      "SENSOR_FAULT": "Sensor fault"
+    },
+    "alertSeverity": {
+      "INFO": "Info",
+      "WARNING": "Warning",
+      "CRITICAL": "Critical"
+    },
+    "alertStatus": {
+      "OPEN": "Open",
+      "ACKNOWLEDGED": "Acknowledged"
+    },
+    "serviceRequests": {
+      "title": "Service requests",
+      "subtitle": "Every request of the platform, newest first. Read only.",
+      "tableTitle": "Requests of the platform",
+      "filter": "Status",
+      "filters": {
+        "ALL": "All",
+        "OPEN": "In course",
+        "COMPLETED": "Completed",
+        "CANCELED": "Canceled"
+      },
+      "request": "Request",
+      "status": "Status",
+      "owner": "Owner",
+      "technician": "Technician",
+      "createdAt": "Created",
+      "unassigned": "Unassigned",
+      "loading": "Loading requests...",
+      "errorTitle": "The requests could not be loaded",
+      "emptyTitle": "No requests"
+    },
+    "serviceStatus": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELED": "Canceled"
+    },
+    "serviceType": {
+      "PREVENTIVE_MAINTENANCE": "Preventive maintenance",
+      "REPAIR": "Repair"
+    },
+    "servicePriority": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High"
+    },
+    "broadcast": {
+      "title": "Technician notices",
+      "subtitle": "Send a general notice to every technician signed in on the mobile application.",
+      "privacy": "Every technician receives this notice: do not include personal, customer or unit data.",
+      "noticeTitle": "Title",
+      "noticeBody": "Message",
+      "maxCharacters": "Up to {{max}} characters.",
+      "titleRequired": "Write a title of up to 65 characters.",
+      "bodyRequired": "Write a message of up to 240 characters.",
+      "send": "Send notice",
+      "sent": "Notice sent to the technicians."
+    },
+    "errors": {
+      "adminCannotBeSuspended": "The administrator account cannot be suspended.",
+      "notFound": "The account no longer exists.",
+      "accessDenied": "Your session has no administrator permissions.",
+      "invalid": "Check the data sent.",
+      "unexpected": "The action could not be completed. Try again."
     }
   }
 }
