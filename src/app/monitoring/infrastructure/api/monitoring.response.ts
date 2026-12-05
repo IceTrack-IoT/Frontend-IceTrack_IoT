@@ -107,6 +107,7 @@ export interface DashboardSummaryResource {
   };
   service_requests: {
     active: number;
+    by_status: Record<string, number>;
   };
 }
 

@@ -185,6 +185,11 @@ export class MonitoringAssembler {
         activeCritical: resource.alerts.active_by_severity['CRITICAL'] ?? 0,
       },
       activeServiceRequests: resource.service_requests.active,
+      activeServiceRequestsByStatus: {
+        pending: resource.service_requests.by_status['PENDING'] ?? 0,
+        accepted: resource.service_requests.by_status['ACCEPTED'] ?? 0,
+        inProgress: resource.service_requests.by_status['IN_PROGRESS'] ?? 0,
+      },
     };
   }
 

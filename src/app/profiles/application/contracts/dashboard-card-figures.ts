@@ -18,4 +18,10 @@ export interface DashboardCardFigures {
   };
   /** Service requests PENDING, ACCEPTED or IN_PROGRESS. */
   readonly activeServiceRequests: number;
+  /** The active service requests of each status. */
+  readonly activeServiceRequestsByStatus: {
+    readonly pending: number;
+    readonly accepted: number;
+    readonly inProgress: number;
+  };
 }

@@ -30,6 +30,11 @@ export class DashboardCardDataFacade implements DashboardCardDataPort {
           critical: summary.alerts.activeCritical,
         },
         activeServiceRequests: summary.activeServiceRequests,
+        activeServiceRequestsByStatus: {
+          pending: summary.activeServiceRequestsByStatus.pending,
+          accepted: summary.activeServiceRequestsByStatus.accepted,
+          inProgress: summary.activeServiceRequestsByStatus.inProgress,
+        },
       })),
     );
   }
