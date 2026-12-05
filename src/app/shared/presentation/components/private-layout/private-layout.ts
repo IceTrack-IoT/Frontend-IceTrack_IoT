@@ -9,6 +9,10 @@ import { SHELL_LIFETIME } from '@shared/presentation/components/private-layout/s
 import { SIGN_OUT_ACTION } from '@shared/presentation/components/private-layout/sign-out-action';
 import { SIGNED_IN_ACCOUNT } from '@shared/presentation/components/private-layout/signed-in-account';
 import {
+  SHELL_NAVIGATION,
+  SHELL_SETTINGS_PATH,
+} from '@shared/presentation/components/private-layout/shell-navigation';
+import {
   type NavigationItem,
   SideBar,
   type SideBarAccount,
@@ -31,7 +35,9 @@ const OWNER_NAVIGATION: readonly NavigationItem[] = [
  * Shell of the owner platform: primary navigation, header and main content. The routes of the owner area
  * render inside its primary outlet; a context can render header actions, such as the notification bell,
  * through the `header-actions` outlet without the shell depending on it. The views routed inside it get the
- * shell's `SHELL_LIFETIME`, so a context can keep the state it loaded until the owner leaves the shell. The authentication context
+ * shell's `SHELL_LIFETIME`, so a context can keep the state it loaded until the owner leaves the shell. A route
+ * group may replace the owner navigation and the settings link through `SHELL_NAVIGATION` and
+ * `SHELL_SETTINGS_PATH`, as the administration area does. The authentication context
  * provides the `SIGNED_IN_ACCOUNT` the sidebar shows and the `SIGN_OUT_ACTION` signing out runs. Below
  * 960px the navigation collapses behind a menu button.
  */
@@ -43,7 +49,8 @@ const OWNER_NAVIGATION: readonly NavigationItem[] = [
   templateUrl: './private-layout.html',
 })
 export class PrivateLayout {
-  protected readonly navigation = OWNER_NAVIGATION;
+  protected readonly navigation = inject(SHELL_NAVIGATION, { optional: true }) ?? OWNER_NAVIGATION;
+  private readonly settingsPath = inject(SHELL_SETTINGS_PATH, { optional: true }) ?? '/settings';
   protected readonly headerActionsOutlet = HEADER_ACTIONS_OUTLET;
   protected readonly menuOpen = signal(false);
 
@@ -52,7 +59,7 @@ export class PrivateLayout {
   private readonly signedInAccount = inject(SIGNED_IN_ACCOUNT);
   protected readonly account = computed<SideBarAccount | null>(() => {
     const account = this.signedInAccount();
-    return account === null ? null : { username: account.username, settingsPath: '/settings' };
+    return account === null ? null : { username: account.username, settingsPath: this.settingsPath };
   });
 
   constructor() {
