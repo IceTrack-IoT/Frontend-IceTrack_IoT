@@ -162,68 +162,49 @@
                 @if (cardData.figures(); as figures) {
                   @switch (card.card_type) {
                     @case (cardTypes.MONITORED_EQUIPMENT) {
-                      <p class="dashboard__headline">
-                        {{
-                          'profiles.dashboard.figures.reporting'
-                            | translate
-                              : {
-                                  reporting: (figures.equipment.reporting | localizedNumber),
-                                  total: (figures.equipment.total | localizedNumber),
-                                }
-                        }}
-                      </p>
-                      <dl class="dashboard__figures">
-                        <div>
-                          <dt>{{ 'profiles.dashboard.figures.silent' | translate }}</dt>
-                          <dd class="telemetry">
-                            {{ figures.equipment.silent | localizedNumber }}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{{ 'profiles.dashboard.figures.neverReported' | translate }}</dt>
-                          <dd class="telemetry">
-                            {{ figures.equipment.neverReported | localizedNumber }}
-                          </dd>
-                        </div>
-                      </dl>
+                      <div class="dashboard__hero">
+                        <span class="dashboard__hero-value telemetry">
+                          {{ figures.equipment.reporting | localizedNumber }}
+                        </span>
+                        <span class="dashboard__hero-caption">
+                          {{
+                            'profiles.dashboard.figures.reportingCaption'
+                              | translate: { total: (figures.equipment.total | localizedNumber) }
+                          }}
+                        </span>
+                      </div>
+                      <app-dashboard-stacked-bar
+                        [chartLabel]="'profiles.dashboard.figures.connectivityChart' | translate"
+                        [segments]="connectivitySegments()"
+                      />
                     }
                     @case (cardTypes.OPEN_ALERTS) {
-                      <p class="dashboard__headline">
-                        {{
-                          'profiles.dashboard.figures.unresolvedAlerts'
-                            | translate
-                              : {
-                                  count:
-                                    (figures.alerts.open + figures.alerts.acknowledged
-                                    | localizedNumber),
-                                }
-                        }}
-                      </p>
-                      <dl class="dashboard__figures">
-                        <div>
-                          <dt>{{ 'profiles.dashboard.figures.open' | translate }}</dt>
-                          <dd class="telemetry">{{ figures.alerts.open | localizedNumber }}</dd>
-                        </div>
-                        <div>
-                          <dt>{{ 'profiles.dashboard.figures.acknowledged' | translate }}</dt>
-                          <dd class="telemetry">
-                            {{ figures.alerts.acknowledged | localizedNumber }}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{{ 'profiles.dashboard.figures.critical' | translate }}</dt>
-                          <dd class="telemetry">{{ figures.alerts.critical | localizedNumber }}</dd>
-                        </div>
-                      </dl>
+                      <div class="dashboard__hero">
+                        <span class="dashboard__hero-value telemetry">
+                          {{ figures.alerts.open + figures.alerts.acknowledged | localizedNumber }}
+                        </span>
+                        <span class="dashboard__hero-caption">
+                          {{ 'profiles.dashboard.figures.unresolvedCaption' | translate }}
+                        </span>
+                      </div>
+                      <app-dashboard-bar-list
+                        [chartLabel]="'profiles.dashboard.figures.alertsChart' | translate"
+                        [bars]="alertBars()"
+                      />
                     }
                     @case (cardTypes.ACTIVE_ORDERS) {
-                      <p class="dashboard__headline">
-                        {{
-                          'profiles.dashboard.figures.activeOrders'
-                            | translate
-                              : { count: (figures.activeServiceRequests | localizedNumber) }
-                        }}
-                      </p>
+                      <div class="dashboard__hero">
+                        <span class="dashboard__hero-value telemetry">
+                          {{ figures.activeServiceRequests | localizedNumber }}
+                        </span>
+                        <span class="dashboard__hero-caption">
+                          {{ 'profiles.dashboard.figures.activeCaption' | translate }}
+                        </span>
+                      </div>
+                      <app-dashboard-bar-list
+                        [chartLabel]="'profiles.dashboard.figures.ordersChart' | translate"
+                        [bars]="orderBars()"
+                      />
                     }
                   }
                 }

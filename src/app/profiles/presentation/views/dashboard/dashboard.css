@@ -37,33 +37,22 @@
   gap: var(--space-3);
 }
 
-.dashboard__headline {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--text-primary);
+/* The headline figure of a card: a large number with its caption, above the chart. */
+.dashboard__hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
 }
 
-.dashboard__figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
-  gap: var(--space-2);
-  margin: 0;
+.dashboard__hero-value {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--brand-900);
 }
 
-.dashboard__figures div {
-  display: grid;
-  gap: 2px;
-}
-
-.dashboard__figures dt {
-  font-size: 0.8125rem;
+.dashboard__hero-caption {
+  font-size: 0.9375rem;
   color: var(--text-secondary);
-}
-
-.dashboard__figures dd {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--text-primary);
 }

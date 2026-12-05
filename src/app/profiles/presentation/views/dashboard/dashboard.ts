@@ -11,6 +11,14 @@ import {
   DashboardCardShell,
   type DashboardCardState,
 } from '@profiles/presentation/components/dashboard-card-shell/dashboard-card-shell';
+import {
+  DashboardBarList,
+  type DashboardBar,
+} from '@profiles/presentation/components/dashboard-bar-list/dashboard-bar-list';
+import {
+  DashboardStackedBar,
+  type DashboardSegment,
+} from '@profiles/presentation/components/dashboard-stacked-bar/dashboard-stacked-bar';
 import { DashboardCustomizeDialog } from '@profiles/presentation/components/dashboard-customize-dialog/dashboard-customize-dialog';
 import { dashboardSaveErrorKey } from '@profiles/presentation/profiles-feedback';
 import { Icon } from '@shared/presentation/components/icon/icon';
@@ -41,8 +49,10 @@ type DashboardStatus = 'loading' | 'error' | 'unavailable' | 'setup' | 'no-sites
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
+    DashboardBarList,
     DashboardCardShell,
     DashboardCustomizeDialog,
+    DashboardStackedBar,
     Icon,
     StatePanel,
     LocalizedDatePipe,
@@ -103,6 +113,70 @@ export class Dashboard {
       default:
         return null;
     }
+  });
+
+  /** How the equipment reports: reporting, silent or never reported, as one bar. */
+  protected readonly connectivitySegments = computed<DashboardSegment[]>(() => {
+    const figures = this.cardData.figures();
+    if (figures === null) {
+      return [];
+    }
+    return [
+      {
+        labelKey: 'profiles.dashboard.figures.reporting',
+        value: figures.equipment.reporting,
+        tone: 'success',
+      },
+      {
+        labelKey: 'profiles.dashboard.figures.silent',
+        value: figures.equipment.silent,
+        tone: 'warning',
+      },
+      {
+        labelKey: 'profiles.dashboard.figures.neverReported',
+        value: figures.equipment.neverReported,
+        tone: 'neutral',
+      },
+    ];
+  });
+
+  /** The unresolved alerts by status and the critical ones. */
+  protected readonly alertBars = computed<DashboardBar[]>(() => {
+    const figures = this.cardData.figures();
+    if (figures === null) {
+      return [];
+    }
+    return [
+      { labelKey: 'profiles.dashboard.figures.open', value: figures.alerts.open, tone: 'warning' },
+      {
+        labelKey: 'profiles.dashboard.figures.acknowledged',
+        value: figures.alerts.acknowledged,
+        tone: 'info',
+      },
+      {
+        labelKey: 'profiles.dashboard.figures.critical',
+        value: figures.alerts.critical,
+        tone: 'critical',
+      },
+    ];
+  });
+
+  /** The active service requests by status. */
+  protected readonly orderBars = computed<DashboardBar[]>(() => {
+    const figures = this.cardData.figures();
+    if (figures === null) {
+      return [];
+    }
+    const byStatus = figures.activeServiceRequestsByStatus;
+    return [
+      { labelKey: 'profiles.dashboard.figures.pending', value: byStatus.pending, tone: 'warning' },
+      { labelKey: 'profiles.dashboard.figures.accepted', value: byStatus.accepted, tone: 'info' },
+      {
+        labelKey: 'profiles.dashboard.figures.inProgress',
+        value: byStatus.inProgress,
+        tone: 'success',
+      },
+    ];
   });
 
   /** The state of the figures every card shows, shared by the cards that have figures. */

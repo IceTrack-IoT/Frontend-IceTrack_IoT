@@ -1,0 +1,15 @@
+<ul class="bar-list" [attr.aria-label]="chartLabel()">
+  @for (bar of bars(); track bar.labelKey) {
+    <li class="bar-list__row">
+      <span class="bar-list__label">{{ bar.labelKey | translate }}</span>
+      <span class="bar-list__track" aria-hidden="true">
+        <span
+          class="bar-list__fill"
+          [class]="'bar-list__fill--' + bar.tone"
+          [style.width.%]="width(bar)"
+        ></span>
+      </span>
+      <span class="bar-list__value telemetry">{{ bar.value | localizedNumber }}</span>
+    </li>
+  }
+</ul>

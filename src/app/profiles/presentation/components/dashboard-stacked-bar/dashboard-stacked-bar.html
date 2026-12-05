@@ -1,0 +1,24 @@
+<div class="stacked-bar">
+  <div class="stacked-bar__track" aria-hidden="true">
+    @for (segment of segments(); track segment.labelKey) {
+      <span
+        class="stacked-bar__segment"
+        [class]="'stacked-bar__segment--' + segment.tone"
+        [style.width.%]="share(segment)"
+      ></span>
+    }
+  </div>
+  <ul class="stacked-bar__legend" [attr.aria-label]="chartLabel()">
+    @for (segment of segments(); track segment.labelKey) {
+      <li class="stacked-bar__item">
+        <span
+          class="stacked-bar__swatch"
+          [class]="'stacked-bar__swatch--' + segment.tone"
+          aria-hidden="true"
+        ></span>
+        <span class="stacked-bar__name">{{ segment.labelKey | translate }}</span>
+        <span class="stacked-bar__value telemetry">{{ segment.value | localizedNumber }}</span>
+      </li>
+    }
+  </ul>
+</div>

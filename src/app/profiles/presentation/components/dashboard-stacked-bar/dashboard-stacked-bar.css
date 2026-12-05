@@ -1,0 +1,74 @@
+.stacked-bar {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.stacked-bar__track {
+  display: flex;
+  height: 16px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--tone-neutral-bg);
+}
+
+.stacked-bar__segment {
+  display: block;
+  height: 100%;
+  background-color: var(--tone-neutral-fg);
+}
+
+.stacked-bar__segment--success,
+.stacked-bar__swatch--success {
+  background-color: var(--tone-success-fg);
+}
+
+.stacked-bar__segment--info,
+.stacked-bar__swatch--info {
+  background-color: var(--brand-600);
+}
+
+.stacked-bar__segment--warning,
+.stacked-bar__swatch--warning {
+  background-color: var(--tone-warning-fg);
+}
+
+.stacked-bar__segment--critical,
+.stacked-bar__swatch--critical {
+  background-color: var(--tone-critical-fg);
+}
+
+.stacked-bar__segment--neutral,
+.stacked-bar__swatch--neutral {
+  background-color: var(--tone-neutral-fg);
+}
+
+.stacked-bar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stacked-bar__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+
+.stacked-bar__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.stacked-bar__name {
+  color: var(--text-secondary);
+}
+
+.stacked-bar__value {
+  font-weight: 600;
+}

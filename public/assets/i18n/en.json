@@ -1522,14 +1522,21 @@
       "cardLoading": "Loading the data…",
       "cardError": "We couldn't load the data of this card.",
       "figures": {
-        "reporting": "{{reporting}} of {{total}} equipment items reporting",
+        "reportingCaption": "of {{total}} equipment items reporting",
+        "unresolvedCaption": "unresolved alerts",
+        "activeCaption": "active service requests",
+        "connectivityChart": "Equipment reporting status",
+        "alertsChart": "Unresolved alerts by status",
+        "ordersChart": "Active service requests by status",
+        "reporting": "Reporting",
         "silent": "Silent",
         "neverReported": "Never reported",
-        "unresolvedAlerts": "{{count}} unresolved alerts",
         "open": "Open",
         "acknowledged": "Acknowledged",
         "critical": "Critical",
-        "activeOrders": "{{count}} active service requests"
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "inProgress": "In progress"
       },
       "cardLink": {
         "MONITORED_EQUIPMENT": "View equipment",
