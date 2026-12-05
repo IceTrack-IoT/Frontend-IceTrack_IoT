@@ -206,6 +206,11 @@
                     [label]="'notifications.severity.' + notification.severity | translate"
                     [appearance]="severityAppearance[notification.severity]"
                   />
+                  @if (notification.source_alert_status; as alertStatus) {
+                    <span class="notification-center__alert-state">
+                      {{ 'notifications.center.alertStatus.' + alertStatus | translate }}
+                    </span>
+                  }
                   <span class="notification-center__read-state">
                     @if (!notification.is_read) {
                       <span class="notification-center__unread-dot" aria-hidden="true"></span>
@@ -276,6 +281,18 @@
                     </a>
                   }
                   <span class="notification-center__buttons">
+                    @if (notification.hasOpenAlert()) {
+                      <button
+                        class="ui-button ui-button--secondary ui-button--small"
+                        type="button"
+                        [disabled]="store.actionPending()"
+                        [attr.aria-describedby]="'notification-' + notification.id"
+                        (click)="acknowledgeAlert(notification)"
+                      >
+                        <app-icon class="ui-button__icon" name="check" />
+                        {{ 'notifications.center.acknowledgeAlert' | translate }}
+                      </button>
+                    }
                     @if (notification.canBeMarkedAsRead()) {
                       <button
                         class="ui-button ui-button--ghost ui-button--small"
@@ -288,16 +305,18 @@
                         {{ 'notifications.center.markAsRead' | translate }}
                       </button>
                     }
-                    <button
-                      class="ui-button ui-button--ghost ui-button--small"
-                      type="button"
-                      [disabled]="store.actionPending()"
-                      [attr.aria-describedby]="'notification-' + notification.id"
-                      (click)="dismiss(notification)"
-                    >
-                      <app-icon class="ui-button__icon" name="x" />
-                      {{ 'notifications.center.dismiss' | translate }}
-                    </button>
+                    @if (notification.canBeDismissed()) {
+                      <button
+                        class="ui-button ui-button--ghost ui-button--small"
+                        type="button"
+                        [disabled]="store.actionPending()"
+                        [attr.aria-describedby]="'notification-' + notification.id"
+                        (click)="dismiss(notification)"
+                      >
+                        <app-icon class="ui-button__icon" name="x" />
+                        {{ 'notifications.center.dismiss' | translate }}
+                      </button>
+                    }
                   </span>
                 </div>
               </div>

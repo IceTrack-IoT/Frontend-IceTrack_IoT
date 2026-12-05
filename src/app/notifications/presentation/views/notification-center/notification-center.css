@@ -101,6 +101,7 @@
   font-weight: 600;
 }
 
+.notification-center__alert-state,
 .notification-center__read-state {
   display: inline-flex;
   align-items: center;

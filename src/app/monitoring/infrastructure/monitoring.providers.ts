@@ -12,6 +12,8 @@ import { AlertsApi } from '@monitoring/infrastructure/api/alerts-api';
 import { TelemetryApi } from '@monitoring/infrastructure/api/telemetry-api';
 import { MonitoringStreamApi } from '@monitoring/infrastructure/streaming/monitoring-stream-api';
 import { OwnerStreamFacade } from '@monitoring/application/facades/owner-stream.facade';
+import { NotifiedAlertFacade } from '@monitoring/application/facades/notified-alert.facade';
+import { AlertAcknowledgementPort } from '@notifications/application/ports/alert-acknowledgement.port';
 import { OwnerStreamSourcePort as DeviceOwnerStreamSourcePort } from '@device/application/ports/owner-stream-source.port';
 import { OwnerStreamSourcePort as NotificationsOwnerStreamSourcePort } from '@notifications/application/ports/owner-stream-source.port';
 import { OwnerStreamSourcePort as ReportingOwnerStreamSourcePort } from '@reporting/application/ports/owner-stream-source.port';
@@ -21,7 +23,9 @@ import { OwnerStreamSourcePort as ReportingOwnerStreamSourcePort } from '@report
  * directory port is bound by Assets Management, which owns that data. The dashboard card data port of
  * Profiles is bound to the facade that reads the owner dashboard summary. The single owner event stream is
  * held here, so the owner stream source ports of Device Management, Notifications and Reporting are bound
- * to the facade that forwards their events; each of those contexts parses its own events.
+ * to the facade that forwards their events; each of those contexts parses its own events. The alert
+ * acknowledgement port of Notifications is bound to the facade that acknowledges an alert from its
+ * notification.
  */
 export function provideMonitoring(): EnvironmentProviders {
   return makeEnvironmentProviders([
@@ -34,5 +38,6 @@ export function provideMonitoring(): EnvironmentProviders {
     { provide: DeviceOwnerStreamSourcePort, useExisting: OwnerStreamFacade },
     { provide: NotificationsOwnerStreamSourcePort, useExisting: OwnerStreamFacade },
     { provide: ReportingOwnerStreamSourcePort, useExisting: OwnerStreamFacade },
+    { provide: AlertAcknowledgementPort, useExisting: NotifiedAlertFacade },
   ]);
 }

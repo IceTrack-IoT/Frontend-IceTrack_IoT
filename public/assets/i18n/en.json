@@ -1281,9 +1281,17 @@
       "viewEquipment": "View equipment",
       "viewServiceRequests": "View service requests",
       "markAsRead": "Mark as read",
-      "dismiss": "Dismiss",
+      "dismiss": "Archive",
       "markedAsRead": "The notification was marked as read.",
-      "dismissed": "The notification was dismissed.",
+      "dismissed": "The notification was archived.",
+      "acknowledgeAlert": "Acknowledge alert",
+      "alertAcknowledged": "The alert was acknowledged and the notification marked as read.",
+      "alertStatus": {
+        "OPEN": "Alert open",
+        "ACKNOWLEDGED": "Alert acknowledged",
+        "RESOLVED": "Alert resolved",
+        "DISMISSED": "Alert dismissed"
+      },
       "refreshFailed": "We couldn't refresh your notifications. The list may be out of date.",
       "noUnreadTitle": "No unread notifications",
       "noUnreadMessage": "You've read every active notification.",
@@ -1309,6 +1317,8 @@
     "errors": {
       "notificationChanged": "This notification is no longer available or already changed. The list was refreshed.",
       "accessDenied": "You aren't allowed to do this.",
+      "alertStillOpen": "Acknowledge the alert before archiving its notification. The list was refreshed.",
+      "alertNotOpen": "Someone already took charge of this alert. The list was refreshed.",
       "unexpected": "We couldn't complete the action. Check your connection and try again."
     },
     "messages": {

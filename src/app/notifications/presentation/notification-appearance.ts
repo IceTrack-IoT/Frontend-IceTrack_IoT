@@ -33,6 +33,7 @@ export const NOTIFICATION_TYPE_ICONS: Readonly<Record<NotificationType, IconName
 export const NOTIFICATION_ACTION_SUCCESS_KEYS: Readonly<Record<NotificationAction, string>> = {
   read: 'notifications.center.markedAsRead',
   dismiss: 'notifications.center.dismissed',
+  acknowledge: 'notifications.center.alertAcknowledged',
 };
 
 /**
@@ -47,6 +48,10 @@ export function notificationActionErrorKey(failure: NotificationsFailure | null)
       return 'notifications.errors.notificationChanged';
     case 'ACCESS_DENIED':
       return 'notifications.errors.accessDenied';
+    case 'NOTIFICATION_CONFLICT':
+      return 'notifications.errors.alertStillOpen';
+    case 'ALERT_NOT_OPEN':
+      return 'notifications.errors.alertNotOpen';
     default:
       return 'notifications.errors.unexpected';
   }

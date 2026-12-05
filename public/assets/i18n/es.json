@@ -1281,9 +1281,17 @@
       "viewEquipment": "Ver equipo",
       "viewServiceRequests": "Ver solicitudes de servicio",
       "markAsRead": "Marcar como leída",
-      "dismiss": "Descartar",
+      "dismiss": "Archivar",
       "markedAsRead": "La notificación fue marcada como leída.",
-      "dismissed": "La notificación fue descartada.",
+      "dismissed": "La notificación fue archivada.",
+      "acknowledgeAlert": "Reconocer alerta",
+      "alertAcknowledged": "La alerta fue reconocida y la notificación quedó leída.",
+      "alertStatus": {
+        "OPEN": "Alerta abierta",
+        "ACKNOWLEDGED": "Alerta reconocida",
+        "RESOLVED": "Alerta resuelta",
+        "DISMISSED": "Alerta descartada"
+      },
       "refreshFailed": "No pudimos actualizar tus notificaciones. La lista podría estar desactualizada.",
       "noUnreadTitle": "No hay notificaciones sin leer",
       "noUnreadMessage": "Leíste todas las notificaciones activas.",
@@ -1309,6 +1317,8 @@
     "errors": {
       "notificationChanged": "Esta notificación ya no está disponible o ya cambió. La lista se actualizó.",
       "accessDenied": "No tienes permiso para hacer esto.",
+      "alertStillOpen": "Reconoce la alerta antes de archivar su notificación. La lista se actualizó.",
+      "alertNotOpen": "Alguien ya se hizo cargo de esta alerta. La lista se actualizó.",
       "unexpected": "No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo."
     },
     "messages": {

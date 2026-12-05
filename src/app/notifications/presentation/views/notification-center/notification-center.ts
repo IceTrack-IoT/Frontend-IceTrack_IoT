@@ -27,8 +27,9 @@ import { LocalizedDatePipe } from '@shared/presentation/pipes/localized-date.pip
 
 /**
  * Notification center of the owner: lists the active notifications page by page, most recent first, with
- * their type, severity and read state, and lets the owner mark them as read or dismiss them. Dismissing
- * removes a notification from the active inbox without deleting it. The inbox can be narrowed to unread
+ * their type, severity and read state, and lets the owner mark them as read or archive them. Archiving
+ * removes a notification from the active inbox, read, without deleting it. A notification of an alert that
+ * is still open offers to acknowledge that alert instead, and can only be archived afterwards. The inbox can be narrowed to unread
  * notifications and to a severity and a type, and every unread notification matching the severity and
  * type can be marked as read at once. New notifications arrive live.
  */
@@ -190,6 +191,10 @@ export class NotificationCenter {
 
   protected markAsRead(notification: Notification): void {
     this.store.markAsRead(notification);
+  }
+
+  protected acknowledgeAlert(notification: Notification): void {
+    this.store.acknowledgeAlert(notification);
   }
 
   protected dismiss(notification: Notification): void {

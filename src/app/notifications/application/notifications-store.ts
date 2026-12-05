@@ -9,6 +9,7 @@ import {
   type NotificationsFailure,
   toNotificationsFailure,
 } from '@notifications/application/contracts/notifications-error';
+import { AcknowledgeNotifiedAlertUseCase } from '@notifications/application/use-cases/acknowledge-notified-alert.use-case';
 import { CountUnreadNotificationsUseCase } from '@notifications/application/use-cases/count-unread-notifications.use-case';
 import { DismissNotificationUseCase } from '@notifications/application/use-cases/dismiss-notification.use-case';
 import { MarkAllNotificationsAsReadUseCase } from '@notifications/application/use-cases/mark-all-notifications-as-read.use-case';
@@ -22,7 +23,7 @@ import { MarkNotificationsAsReadUseCase } from '@notifications/application/use-c
 export const NOTIFICATION_PAGE_SIZE = 10;
 
 /** The actions the user runs on a notification. */
-export type NotificationAction = 'read' | 'dismiss';
+export type NotificationAction = 'read' | 'dismiss' | 'acknowledge';
 
 /** The outcome of marking several notifications as read at once (all matching, or the selected ones). */
 export interface MarkAllState {
@@ -46,7 +47,8 @@ export interface NotificationActionState {
  * Notifications Store manages the signed-in user's notifications: the unread count shown by the badge,
  * kept current by the live notification feed, the current page of the active inbox with its read,
  * severity and type filters, the notifications selected on that page, the names of the equipment the
- * notifications concern, and the outcome of marking as read (one, the selected ones or all) and dismissing.
+ * notifications concern, and the outcome of marking as read (one, the selected ones or all), archiving, and
+ * acknowledging the alert a notification was raised for.
  *
  * It holds signal-based state only and delegates every operation to Notifications use cases. Actions are
  * not applied optimistically: the notification is replaced by the one the backend answers, and the page
@@ -63,6 +65,7 @@ export class NotificationsStore {
   private readonly countUnreadNotificationsUseCase = inject(CountUnreadNotificationsUseCase);
   private readonly markNotificationAsReadUseCase = inject(MarkNotificationAsReadUseCase);
   private readonly dismissNotificationUseCase = inject(DismissNotificationUseCase);
+  private readonly acknowledgeNotifiedAlertUseCase = inject(AcknowledgeNotifiedAlertUseCase);
   private readonly loadNotifiedEquipmentUseCase = inject(LoadNotifiedEquipmentUseCase);
   private readonly markAllNotificationsAsReadUseCase = inject(MarkAllNotificationsAsReadUseCase);
   private readonly markNotificationsAsReadUseCase = inject(MarkNotificationsAsReadUseCase);
@@ -136,7 +139,8 @@ export class NotificationsStore {
   /**
    * Keeps the unread count while the caller lives, current with the live notification feed; it is
    * discarded once the caller is destroyed. A new notification also reloads the first page of an open
-   * inbox, and a feed that may have missed events reads the count and the inbox again.
+   * inbox, and so does a changed count, since notifications may have been read elsewhere (another device,
+   * or an alert taken charge of); a feed that may have missed events reads the count and the inbox again.
    * @param destroyRef - The lifetime of the badge.
    */
   attachBadge(destroyRef: DestroyRef): void {
@@ -151,6 +155,13 @@ export class NotificationsStore {
             }
             break;
           case 'unread-count':
+            if (
+              this.inboxViews > 0 &&
+              !this.actionPending() &&
+              event.unreadCount !== this.unreadCountSignal()
+            ) {
+              this.loadPage();
+            }
             this.unreadCountSignal.set(event.unreadCount);
             break;
           case 'resync':
@@ -408,7 +419,8 @@ export class NotificationsStore {
   }
 
   /**
-   * Dismisses a notification from the active inbox; the page is read again so it stays full.
+   * Archives a notification: it leaves the active inbox and is read; the page is read again so it stays
+   * full. A notification whose alert is still open is refused until the alert is taken charge of.
    * @param notification - The notification.
    */
   dismiss(notification: Notification): void {
@@ -417,6 +429,26 @@ export class NotificationsStore {
       'dismiss',
       this.dismissNotificationUseCase.execute(notification),
       () => this.loadPage(),
+    );
+  }
+
+  /**
+   * Acknowledges the OPEN alert a notification was raised for. The notification is shown read at once;
+   * the backend reads the other notifications of the alert, which the live count then brings in.
+   * @param notification - The notification.
+   */
+  acknowledgeAlert(notification: Notification): void {
+    this.runAction(
+      notification,
+      'acknowledge',
+      this.acknowledgeNotifiedAlertUseCase.execute(notification),
+      (acknowledged) => {
+        if (this.unreadOnlySignal()) {
+          this.loadPage();
+        } else {
+          this.replaceNotification(acknowledged);
+        }
+      },
     );
   }
 
@@ -454,7 +486,12 @@ export class NotificationsStore {
         const failure = toNotificationsFailure(error);
         this.actionSignal.set({ notificationId, action, status: 'failed', failure });
         // A notification that is gone or already changed leaves the shown page stale.
-        if (failure === 'NOT_FOUND' || failure === 'VALIDATION_ERROR') {
+        if (
+          failure === 'NOT_FOUND' ||
+          failure === 'VALIDATION_ERROR' ||
+          failure === 'NOTIFICATION_CONFLICT' ||
+          failure === 'ALERT_NOT_OPEN'
+        ) {
           this.loadPage();
           this.refreshUnreadCount();
         }
