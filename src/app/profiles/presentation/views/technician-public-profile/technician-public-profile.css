@@ -1,3 +1,15 @@
+.technician-profile__panel > .ui-panel__title {
+  margin-block-end: var(--space-2);
+}
+
+.technician-profile__details {
+  align-items: start;
+}
+
+.technician-profile__panel > .ui-field__hint {
+  margin-block-start: var(--space-2);
+}
+
 .technician-profile__rating {
   display: inline-flex;
   align-items: center;
