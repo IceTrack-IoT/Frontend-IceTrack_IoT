@@ -190,6 +190,8 @@
                   [attr.aria-describedby]="'notification-' + notification.id"
                   (change)="toggleSelected(notification, $event)"
                 />
+              } @else {
+                <span class="notification-center__select-slot" aria-hidden="true"></span>
               }
               <span class="notification-center__type-icon">
                 <app-icon [name]="typeIcons[notification.type]" />

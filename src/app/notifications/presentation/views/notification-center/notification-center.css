@@ -43,6 +43,13 @@
   align-self: center;
 }
 
+.notification-center__select-slot {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  align-self: center;
+}
+
 .notification-center__list {
   display: grid;
   gap: var(--space-1);
