@@ -2,7 +2,7 @@
 
 Additional integration discovered in the source. It is **separate from file storage**: Firebase is used only for push messages (`firebase-admin` 9.5), never for files.
 
-Sources: `notifications/interfaces/rest/DeviceTokensController`, `NotificationsController`, `notifications/application/internal/eventhandlers/NotificationCreatedEventHandler`, `notifications/application/internal/outboundservices/push/PushGateway`, `notifications/infrastructure/push/fcm/FcmPushGateway`, `FcmConfiguration`, `push/NoOpPushGateway`, `application.properties` (`notifications.push.*`).
+Sources: `notifications/interfaces/rest/DeviceTokensController`, `NotificationsController`, `TechnicianBroadcastsController`, `notifications/application/internal/eventhandlers/NotificationCreatedEventHandler`, `notifications/application/internal/outboundservices/push/PushGateway`, `notifications/infrastructure/push/fcm/FcmPushGateway`, `FcmConfiguration`, `push/NoOpPushGateway`, `application.properties` (`notifications.push.*`).
 
 ## Responsibilities
 
@@ -41,7 +41,7 @@ Created by `NotificationCreatedEventHandler` (async, after the notification exis
 
 | Event | Notified |
 |---|---|
-| Thermal alert raised (`AlertRaisedIntegrationEvent`) | the **owner** of the unit |
+| Thermal alert raised (`AlertRaisedIntegrationEvent`) | the **owner** of the unit; when the alert is `CRITICAL`, also every technician with a request on the unit still assigned to them (`PENDING`, `ACCEPTED` or `IN_PROGRESS`), with the same message, naming the unit and its site (US-32, US-44) |
 | Technician assigned | the assigned technician (and a "reassigned" notice to the previous one) |
 | Service request rejected by the technician | the owner |
 | Service request canceled by the owner | the assigned technician, if any |
@@ -49,7 +49,13 @@ Created by `NotificationCreatedEventHandler` (async, after the notification exis
 | Threshold change proposed (`ThresholdChangeRequestedIntegrationEvent`) | the owner of the unit |
 | Threshold change approved, rejected or superseded (`ThresholdChangeRequestResolvedIntegrationEvent`) | the technician who proposed it; a cancellation notifies nobody |
 
-Technicians do **not** receive thermal-alert pushes in the current code (backlog US-32 expects them).
+A technician's alert notification carries `equipment_id` and `alert_id` and no `service_request_id`: tapping it opens the unit, with its telemetry and the technician's active order. The template adds `site_name` to every alert (`message_params`).
+
+## Topics: general notices only
+
+The mobile app subscribes each signed-in technician to the topic `role_technician_role` (topic names are lower case; the app sanitizes them) and nothing else. Any device holding the app's Firebase configuration can subscribe to any topic, so a topic message must never carry personal data: **every notification of a person goes to that person's registered tokens**, never to a topic. Earlier app versions also subscribed to `user_<id>`; the backend never sent anything there and the app now unsubscribes from it at sign-in.
+
+The platform operator pushes a general notice with `POST /api/v1/notifications/technician-broadcasts` `{ "title": "<1 to 65>", "body": "<1 to 240>" }`, header `X-Operator-Key: <key>` and no bearer token. The key is `notifications.broadcast.operator-key` (`NOTIFICATIONS_BROADCAST_OPERATOR_KEY`); while it is blank every call answers `403 ACCESS_DENIED`. The push has `data` `{ "type": "BROADCAST" }` only, no `notification_id`, and nothing is stored in any inbox: the app shows it and opens nothing. Answer `202` `{ "topic": "role_technician_role", "accepted": true|false }` (`false` when FCM refused it or could not be reached).
 
 ## In-app inbox endpoints
 

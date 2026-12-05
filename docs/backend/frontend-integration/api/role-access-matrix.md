@@ -121,6 +121,12 @@ Every endpoint grouped by who may call it, derived from `@PreAuthorize` and the 
 |---|---|---|---|
 | `GET` | `/api/v1/telemetry/stream` | Open the telemetry stream | monitoring |
 
+## Operator key (platform operator, not a frontend) (1)
+
+| Method | Path | Summary | Context |
+|---|---|---|---|
+| `POST` | `/api/v1/notifications/technician-broadcasts` | Push a general notice to every technician (header `X-Operator-Key`) | notifications |
+
 ## Device API key (edge, not a frontend) (3)
 
 | Method | Path | Summary | Context |

@@ -15,6 +15,7 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | 7 | `GET` | `/api/v1/notifications/{notificationId}` | Authenticated (any valid bearer token) | Get notification by ID |
 | 8 | `PUT` | `/api/v1/notifications/{notificationId}/read` | Authenticated (any valid bearer token) | Mark notification as read |
 | 9 | `PUT` | `/api/v1/notifications/{notificationId}/dismiss` | Authenticated (any valid bearer token) | Dismiss notification |
+| 10 | `POST` | `/api/v1/notifications/technician-broadcasts` | Operator key in `X-Operator-Key` (no bearer token) | Push a general notice to every technician |
 
 ## `PUT /api/v1/notifications/device-tokens`
 
@@ -159,3 +160,20 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | Request body | none (no JSON request body) |
 | Declared statuses / responses | `200` - `NotificationResource` ([`responses/NotificationResource.json`](responses/NotificationResource.json)) - Notification dismissed successfully<br>`404` - error body - NOTIFICATION_NOT_FOUND - no such notification is addressed to the caller<br>`401` - error body - Unauthorized - JWT token required or invalid |
 | Application flow | controller -> `externalProfilesService`, `notificationCommandService` |
+
+## `POST /api/v1/notifications/technician-broadcasts`
+
+**Push a general notice to every technician** - Pushes a notice without personal data to the `role_technician_role` topic, which every signed-in technician's device subscribes to. Authenticated with the operator key, not with a bearer token; refused while no key is configured. Nothing is stored in any inbox. See [../../integrations/firebase-cloud-messaging.md](../../integrations/firebase-cloud-messaging.md#topics-general-notices-only).
+
+| Field | Value |
+|---|---|
+| Bounded context | Notifications |
+| Controller | `src/main/java/pe/edu/upc/ice/track/platform/notifications/interfaces/rest/TechnicianBroadcastsController.java` - method `broadcast` |
+| Authentication / authorization | `X-Operator-Key` equal to `notifications.broadcast.operator-key` (`NOTIFICATIONS_BROADCAST_OPERATOR_KEY`); no bearer token |
+| Headers | `Accept: application/json`, `Content-Type: application/json`, `X-Operator-Key: <operator key>` |
+| Path parameters | none |
+| Query parameters | none |
+| Request body | `TechnicianBroadcastResource` `{ "title": "<1 to 65 characters>", "body": "<1 to 240 characters>" }` |
+| Declared statuses / responses | `202` - `TechnicianBroadcastResultResource` `{ "topic": "role_technician_role", "accepted": true }`; `accepted` is false when FCM refused the notice or could not be reached<br>`400` - error body - VALIDATION_ERROR - blank or too long title or body<br>`403` - error body - ACCESS_DENIED - missing or wrong operator key, or no key configured |
+| Application flow | controller -> `TechnicianBroadcastCommandService` -> `PushGateway.sendToTopic` |
+

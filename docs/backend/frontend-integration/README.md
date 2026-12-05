@@ -29,10 +29,10 @@ Domain-Driven Design with Hexagonal Architecture. The code is split into **8 fun
 | Assets | `assets` | `EquipmentController`, `SiteController` | 13 | [bounded-contexts/assets.md](bounded-contexts/assets.md), [api/assets/endpoints.md](api/assets/endpoints.md) |
 | Device Management | `device` | `DeviceController`, `EdgeConfigurationController` | 7 | [bounded-contexts/device.md](bounded-contexts/device.md), [api/device/endpoints.md](api/device/endpoints.md) |
 | Monitoring and Alerting | `monitoring` | `AlertsController`, `AlertPoliciesController`, `TelemetryController`, `TelemetryStreamController`, `EdgeEventsController`, `MaintenanceWindowsController` | 13 | [bounded-contexts/monitoring.md](bounded-contexts/monitoring.md), [api/monitoring/endpoints.md](api/monitoring/endpoints.md) |
-| Notifications | `notifications` | `NotificationsController`, `DeviceTokensController` | 7 | [bounded-contexts/notifications.md](bounded-contexts/notifications.md), [api/notifications/endpoints.md](api/notifications/endpoints.md) |
+| Notifications | `notifications` | `NotificationsController`, `DeviceTokensController`, `TechnicianBroadcastsController` | 8 | [bounded-contexts/notifications.md](bounded-contexts/notifications.md), [api/notifications/endpoints.md](api/notifications/endpoints.md) |
 | Reporting | `reporting` | `ReportsController` | 3 | [bounded-contexts/reporting.md](bounded-contexts/reporting.md), [api/reporting/endpoints.md](api/reporting/endpoints.md) |
 | Service Request Management | `service.request` | `ServiceRequestsController`, `InterventionsController`, `ReviewsController`, `EquipmentInterventionsController` | 14 | [bounded-contexts/service-request.md](bounded-contexts/service-request.md), [api/service-request/endpoints.md](api/service-request/endpoints.md) |
-| **Total** | | **23 controllers** | **87** | [api/endpoint-inventory.md](api/endpoint-inventory.md) |
+| **Total** | | **24 controllers** | **88** | [api/endpoint-inventory.md](api/endpoint-inventory.md) |
 
 `shared` is a kernel (error contract, Jackson, i18n, outbox, async), not a context.
 

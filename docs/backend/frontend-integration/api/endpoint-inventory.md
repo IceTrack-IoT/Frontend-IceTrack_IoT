@@ -1,6 +1,6 @@
 # Consolidated REST endpoint inventory
 
-98 endpoints across 8 bounded contexts, discovered from 25 controllers. Detailed contracts are in `api/<context>/endpoints.md`.
+99 endpoints across 8 bounded contexts, discovered from 25 controllers. Detailed contracts are in `api/<context>/endpoints.md`.
 
 | Context | Method | Path | Auth | Request body | Controller.method |
 |---|---|---|---|---|---|
@@ -89,6 +89,7 @@
 | notifications | `GET` | `/api/v1/notifications/{notificationId}` | Authenticated (any valid bearer token) | none | `NotificationsController.getNotificationById` |
 | notifications | `PUT` | `/api/v1/notifications/{notificationId}/read` | Authenticated (any valid bearer token) | none | `NotificationsController.markNotificationAsRead` |
 | notifications | `PUT` | `/api/v1/notifications/{notificationId}/dismiss` | Authenticated (any valid bearer token) | none | `NotificationsController.dismissNotification` |
+| notifications | `POST` | `/api/v1/notifications/technician-broadcasts` | Operator key (`X-Operator-Key`) | `TechnicianBroadcastResource` | `TechnicianBroadcastsController.broadcast` |
 | reporting | `POST` | `/api/v1/reports` | OWNER_ROLE | `CreateReportResource` | `ReportsController.requestReport` |
 | reporting | `GET` | `/api/v1/reports/{reportId}` | OWNER_ROLE | none | `ReportsController.getReportById` |
 | reporting | `GET` | `/api/v1/reports` | OWNER_ROLE | none | `ReportsController.getReportsByUser` |
