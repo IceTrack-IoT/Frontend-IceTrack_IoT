@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IamStore } from '@iam/application/iam-store';
 import { LegalConsentCheckbox } from '@iam/presentation/components/legal-consent-checkbox/legal-consent-checkbox';
-import { ROLE_LANDING_URLS } from '@iam/presentation/role-landing';
 import { Icon } from '@shared/presentation/components/icon/icon';
 import { PublicLayout } from '@shared/presentation/components/public-layout/public-layout';
 
@@ -39,10 +38,11 @@ export class LegalConsent {
   });
 
   constructor() {
-    // Once accepted, the owner continues to the platform.
+    // Once accepted, the account continues to the landing of its role.
     effect(() => {
       if (this.iamStore.isAuthenticated() && !this.iamStore.legalConsentRequired()) {
-        void this.router.navigateByUrl(ROLE_LANDING_URLS['owner-home']);
+        // The root redirect resolves the landing of the account's role.
+        void this.router.navigateByUrl('/');
       }
     });
   }

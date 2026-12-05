@@ -21,6 +21,11 @@
           {{ 'iam.unauthorized.goToDashboard' | translate }}
         </a>
       }
+      @case ('admin-home') {
+        <a class="iam-button iam-button--primary" [routerLink]="landingUrls['admin-home']">
+          {{ 'iam.unauthorized.goToAdministration' | translate }}
+        </a>
+      }
       @case ('technician-redirect') {
         <a class="iam-button iam-button--primary" [routerLink]="landingUrls['technician-redirect']">
           {{ 'iam.unauthorized.goToTechnicianArea' | translate }}

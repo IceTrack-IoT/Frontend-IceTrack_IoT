@@ -1,16 +1,18 @@
 import { Role } from '@iam/domain/value-objects/role';
 
 /**
- * The area of the web platform where an authenticated user lands. The web platform is owner-only:
- * technicians land on the technician redirect and any other role on the unauthorized view.
+ * The area of the web platform where an authenticated user lands. Owners land on their platform and the
+ * administrator on the administration area; technicians land on the technician redirect and any other role
+ * on the unauthorized view.
  */
-export type RoleLanding = 'owner-home' | 'technician-redirect' | 'unauthorized';
+export type RoleLanding = 'owner-home' | 'admin-home' | 'technician-redirect' | 'unauthorized';
 
-/** Where an owner accepts the legal documents in force before using the platform. */
+/** Where an owner or the administrator accepts the legal documents in force before using the platform. */
 export const LEGAL_CONSENT_URL = '/iam/legal-consent';
 
 export const ROLE_LANDING_URLS: Readonly<Record<RoleLanding, string>> = {
   'owner-home': '/dashboard',
+  'admin-home': '/admin',
   'technician-redirect': '/iam/technician-redirect',
   unauthorized: '/iam/unauthorized',
 };
@@ -25,6 +27,8 @@ export function roleLandingOf(role: Role): RoleLanding {
   switch (role) {
     case Role.OWNER_ROLE:
       return 'owner-home';
+    case Role.ADMIN_ROLE:
+      return 'admin-home';
     case Role.TECHNICIAN_ROLE:
       return 'technician-redirect';
     default:

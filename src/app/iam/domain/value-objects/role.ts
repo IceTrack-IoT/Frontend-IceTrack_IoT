@@ -4,6 +4,7 @@
 export enum Role {
   OWNER_ROLE = 'OWNER_ROLE',
   TECHNICIAN_ROLE = 'TECHNICIAN_ROLE',
+  ADMIN_ROLE = 'ADMIN_ROLE',
 }
 
 /**

@@ -17,7 +17,7 @@ export const legalConsentGuard: CanActivateFn = () => {
       return router.parseUrl('/iam/login');
     }
     const landing = roleLandingOf(user.role);
-    if (landing === 'owner-home' && iamStore.legalConsentRequired()) {
+    if ((landing === 'owner-home' || landing === 'admin-home') && iamStore.legalConsentRequired()) {
       return true;
     }
     return router.parseUrl(ROLE_LANDING_URLS[landing]);
