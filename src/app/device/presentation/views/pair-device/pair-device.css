@@ -23,6 +23,16 @@
   color: var(--text-secondary);
 }
 
+.pair-device__detail-wide {
+  grid-column: 1 / -1;
+}
+
+/* `.telemetry` forces nowrap; allow the long device UID to wrap inside its cell. */
+.pair-device__uid {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .pair-device__actions {
   justify-content: flex-start;
 }
