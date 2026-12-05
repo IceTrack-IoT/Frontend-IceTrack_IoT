@@ -35,7 +35,7 @@ Every endpoint grouped by who may call it, derived from `@PreAuthorize` and the 
 | `GET` | `/api/v1/notifications/unread-count` | Count my unread notifications | notifications |
 | `GET` | `/api/v1/notifications/{notificationId}` | Get notification by ID | notifications |
 | `PUT` | `/api/v1/notifications/{notificationId}/read` | Mark notification as read | notifications |
-| `PUT` | `/api/v1/notifications/{notificationId}/dismiss` | Dismiss notification | notifications |
+| `PUT` | `/api/v1/notifications/{notificationId}/dismiss` | Archive notification | notifications |
 
 ## OWNER_ROLE only (web) (40)
 

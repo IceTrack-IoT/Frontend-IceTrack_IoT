@@ -48,7 +48,8 @@ Legend: **Required** = enforced by Bean Validation (`@NotNull` / `@NotBlank`). O
 | `is_read` | boolean | no |  | Whether the user has already read the notification |
 | `created_at` | string (date-time, UTC with Z) | no |  | When the notification was raised; never null. The inbox is ordered by it, most recent first |
 | `read_at` | string (date-time, UTC with Z) | no |  | When the notification was read; null while unread; nullable |
-| `dismissed_at` | string (date-time, UTC with Z) | no |  | When the user dismissed the notification; null while not dismissed; nullable |
+| `dismissed_at` | string (date-time, UTC with Z) | no |  | When the user archived the notification; null while not archived; nullable |
+| `source_alert_status` | string | no | `OPEN`, `ACKNOWLEDGED`, `RESOLVED`, `DISMISSED` | Last known status of the alert the notification was raised for; null when raised for no alert or stored before the status was recorded. While `OPEN` an owner cannot archive the notification; any other status means the alert was taken charge of and the notification is read; nullable |
 
 ## `PagedNotificationResource` (response)
 

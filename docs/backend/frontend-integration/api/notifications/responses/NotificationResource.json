@@ -19,5 +19,6 @@
   "is_read": false,
   "created_at": "2026-11-09T10:02:01Z",
   "read_at": null,
-  "dismissed_at": null
+  "dismissed_at": null,
+  "source_alert_status": "OPEN"
 }

@@ -14,7 +14,7 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | 6 | `PUT` | `/api/v1/notifications/read` | Authenticated (any valid bearer token) | Mark several of my notifications as read |
 | 7 | `GET` | `/api/v1/notifications/{notificationId}` | Authenticated (any valid bearer token) | Get notification by ID |
 | 8 | `PUT` | `/api/v1/notifications/{notificationId}/read` | Authenticated (any valid bearer token) | Mark notification as read |
-| 9 | `PUT` | `/api/v1/notifications/{notificationId}/dismiss` | Authenticated (any valid bearer token) | Dismiss notification |
+| 9 | `PUT` | `/api/v1/notifications/{notificationId}/dismiss` | Authenticated (any valid bearer token) | Archive notification |
 | 10 | `POST` | `/api/v1/notifications/technician-broadcasts` | Operator key in `X-Operator-Key` (no bearer token) | Push a general notice to every technician |
 
 ## `PUT /api/v1/notifications/device-tokens`
@@ -147,7 +147,9 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 
 ## `PUT /api/v1/notifications/{notificationId}/dismiss`
 
-**Dismiss notification** - Dismisses one of the authenticated caller's notifications from the active inbox.
+**Archive notification** - Archives one of the authenticated caller's notifications: it leaves the active inbox and is marked as read. An owner cannot archive the notification of an alert that is still `OPEN` (`source_alert_status`); the alert must be acknowledged, resolved or dismissed first. A technician, only warned about the alert, can.
+
+Lifecycle of a notification: unread -> read -> archived. A notification raised for an alert also follows it: once the alert is acknowledged, resolved or dismissed (from any client), every notification of that alert is marked as read, its `source_alert_status` changes, and each recipient whose unread count changed gets an `unread-count` event on the live feed. That update runs right after the alert change commits, so a client that just acknowledged the alert should show its own notification as read without waiting for it.
 
 | Field | Value |
 |---|---|
@@ -158,7 +160,7 @@ Base URL: see [../../README.md](../../README.md#5-base-url). All paths are relat
 | Path parameters | `notificationId` (Long; Java `notificationId`) |
 | Query parameters | none |
 | Request body | none (no JSON request body) |
-| Declared statuses / responses | `200` - `NotificationResource` ([`responses/NotificationResource.json`](responses/NotificationResource.json)) - Notification dismissed successfully<br>`404` - error body - NOTIFICATION_NOT_FOUND - no such notification is addressed to the caller<br>`401` - error body - Unauthorized - JWT token required or invalid |
+| Declared statuses / responses | `200` - `NotificationResource` ([`responses/NotificationResource.json`](responses/NotificationResource.json)) - Notification archived successfully<br>`404` - error body - NOTIFICATION_NOT_FOUND - no such notification is addressed to the caller<br>`409` - error body - NOTIFICATION_CONFLICT - the caller is an owner and the alert of the notification is still open<br>`401` - error body - Unauthorized - JWT token required or invalid |
 | Application flow | controller -> `externalProfilesService`, `notificationCommandService` |
 
 ## `POST /api/v1/notifications/technician-broadcasts`
