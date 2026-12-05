@@ -695,7 +695,9 @@
       "alertDuration": "Duration",
       "dismissReason": "Dismissal reason",
       "dismissEvidence": "Evidence",
-      "maintenance": "Maintenance"
+      "maintenance": "Maintenance",
+      "lightLevel": "Light",
+      "notReported": "Not reported"
     },
     "dashboard": {
       "title": "Monitoring overview",
@@ -922,6 +924,18 @@
       "discard": "Discard changes",
       "save": "Save door policy",
       "saved": "The door policy was saved. The monitoring gateway applies it on its next synchronization."
+    },
+    "buzzer": {
+      "hint": "The unit is in excursion. You can silence the device buzzer; it keeps showing the alert.",
+      "mute": "Silence buzzer",
+      "restore": "Restore buzzer",
+      "sending": "Sending to the device...",
+      "applied": "Buzzer silenced. The device keeps showing the excursion.",
+      "restored": "Buzzer restored.",
+      "rejected": "The device is no longer in excursion; there is no buzzer to silence.",
+      "expired": "The site gateway did not answer in time. It may be off or without internet.",
+      "waiting": "The command is still on its way; the device applies it once the gateway receives it.",
+      "failed": "The command could not be sent. Try again."
     }
   },
   "serviceRequests": {

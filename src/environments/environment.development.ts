@@ -51,6 +51,7 @@ export const environment = {
   iceTrackProviderUnpairDeviceEndpointPath: '/devices/{deviceId}/unpair',
   iceTrackProviderRotateDeviceApiKeyEndpointPath: '/devices/{deviceId}/rotate-api-key',
   iceTrackProviderDeviceStatusEndpointPath: '/devices/{deviceId}/status',
+  iceTrackProviderDeviceCommandsEndpointPath: '/device-commands',
 
   /** Service request endpoints */
   iceTrackProviderServiceRequestsEndpointPath: '/service-requests',

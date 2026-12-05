@@ -15,3 +15,12 @@ export interface RegisterDeviceRequest {
 export interface ChangeDeviceStatusRequest {
   new_status: 'UNPAIRED' | 'PAIRED' | 'REVOKED';
 }
+
+/**
+ * IssueRemoteCommandResource is the body of `POST /device-commands`. The owner only sends `BUZZER_MUTE`.
+ */
+export interface IssueRemoteCommandRequest {
+  equipment_id: number;
+  type: 'BUZZER_MUTE';
+  active: boolean;
+}

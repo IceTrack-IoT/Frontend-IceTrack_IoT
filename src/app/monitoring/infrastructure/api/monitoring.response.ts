@@ -56,6 +56,7 @@ export interface SensorReadingResource {
   sample_count: number;
   recorded_at: string;
   under_maintenance: boolean;
+  light_level_max?: number | null;
 }
 
 /**
@@ -74,6 +75,7 @@ export interface TelemetryBucketResource {
   under_maintenance: boolean;
   door_open_seconds?: number | null;
   last_received_at: string;
+  max_light_level?: number | null;
 }
 
 /**

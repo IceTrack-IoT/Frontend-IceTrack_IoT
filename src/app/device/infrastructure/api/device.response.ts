@@ -37,3 +37,13 @@ export interface DeviceCredentialResource {
   device: DeviceResource;
   api_key?: string | null;
 }
+
+/**
+ * RemoteCommandResponse is returned by `POST /device-commands` and `GET /device-commands/{commandId}`.
+ * Only the properties the web application reads are declared.
+ */
+export interface RemoteCommandResource {
+  id: number;
+  status: 'PENDING' | 'DELIVERED' | 'APPLIED' | 'REJECTED' | 'EXPIRED';
+  resulting_state?: { buzzer_muted: boolean } | null;
+}

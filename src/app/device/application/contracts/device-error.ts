@@ -5,7 +5,8 @@
  * `EQUIPMENT_NOT_FOUND`): the backend answers "not found" both for resources that do not exist and for
  * resources the caller may not reach, and the two must not be distinguished. `DEVICE_CONFLICT` means the
  * board is already paired or the equipment already has a paired device; `INVALID_STATUS_TRANSITION` means
- * the device is no longer in a status that allows the action.
+ * the device is no longer in a status that allows the action. `REMOTECOMMAND_CONFLICT` means the equipment
+ * has no paired device to receive a command.
  */
 export const DEVICE_ERROR_CODES = [
   'VALIDATION_ERROR',
@@ -17,6 +18,7 @@ export const DEVICE_ERROR_CODES = [
   'INVALID_STATUS_TRANSITION',
   'CONCURRENT_MODIFICATION_CONFLICT',
   'IDEMPOTENCY_KEY_CONFLICT',
+  'REMOTECOMMAND_CONFLICT',
 ] as const;
 
 export type DeviceErrorCode = (typeof DEVICE_ERROR_CODES)[number];

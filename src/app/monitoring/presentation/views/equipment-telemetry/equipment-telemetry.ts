@@ -28,11 +28,22 @@ import { LocalizedDatePipe } from '@shared/presentation/pipes/localized-date.pip
 import { LocalizedNumberPipe } from '@shared/presentation/pipes/localized-number.pipe';
 import { RelativeTimePipe } from '@shared/presentation/pipes/relative-time.pipe';
 import { TemperaturePipe } from '@shared/presentation/pipes/temperature.pipe';
+import type { BuzzerCommandOutcome } from '@device/application/contracts/remote-command';
+import { SetDeviceBuzzerMutedUseCase } from '@device/application/use-cases/set-device-buzzer-muted.use-case';
+
+/** The message shown once a buzzer command ended, by outcome; restoring the buzzer has its own. */
+const BUZZER_OUTCOME_KEYS: Readonly<Record<BuzzerCommandOutcome, string>> = {
+  APPLIED: 'monitoring.buzzer.applied',
+  REJECTED: 'monitoring.buzzer.rejected',
+  EXPIRED: 'monitoring.buzzer.expired',
+  WAITING: 'monitoring.buzzer.waiting',
+};
 
 /**
  * Current and historical telemetry of an equipment item: the last known reading and its freshness, the
  * reading history of a selected period as a chart and a table, with the excursion periods of its active
  * temperature alerts, and the alert policy that applies. Readings arrive live while the view is open.
+ * During an excursion the owner may silence the device buzzer from here; the device keeps showing it.
  */
 @Component({
   imports: [
@@ -144,6 +155,17 @@ export class EquipmentTelemetry {
     };
   });
 
+  private readonly setDeviceBuzzerMuted = inject(SetDeviceBuzzerMutedUseCase);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The start of the excursion the owner silenced the buzzer of; a later excursion sounds again. */
+  private readonly mutedExcursionStart = signal<number | null>(null);
+  protected readonly buzzerMuted = computed(() => {
+    const muted = this.mutedExcursionStart();
+    return muted !== null && muted === this.excursionSince()?.getTime();
+  });
+  protected readonly buzzerPending = signal(false);
+  protected readonly buzzerFeedback = signal<{ key: string; error: boolean } | null>(null);
+
   /** The door policy change of the open equipment, if any. */
   private readonly policyAction = computed(() => {
     const state = this.store.policyActionState();
@@ -168,6 +190,40 @@ export class EquipmentTelemetry {
 
   protected isOutside(point: TelemetryPoint, equipment: MonitoredEquipment): boolean {
     return this.isOutsideValue(point.avgTemperature, equipment);
+  }
+
+  /**
+   * Silences the buzzer of the excursion in progress, or restores it. The command travels through the
+   * platform to the site's gateway, so it is awaited for a while.
+   */
+  protected toggleBuzzer(): void {
+    const excursionStart = this.excursionSince()?.getTime() ?? null;
+    if (excursionStart === null || this.buzzerPending()) {
+      return;
+    }
+    const mute = !this.buzzerMuted();
+    this.buzzerPending.set(true);
+    this.buzzerFeedback.set({ key: 'monitoring.buzzer.sending', error: false });
+    this.setDeviceBuzzerMuted
+      .execute(this.equipmentId(), mute)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (outcome) => {
+          if (outcome === 'APPLIED') {
+            this.mutedExcursionStart.set(mute ? excursionStart : null);
+          }
+          const key =
+            outcome === 'APPLIED' && !mute
+              ? 'monitoring.buzzer.restored'
+              : BUZZER_OUTCOME_KEYS[outcome];
+          this.buzzerFeedback.set({ key, error: outcome === 'REJECTED' || outcome === 'EXPIRED' });
+          this.buzzerPending.set(false);
+        },
+        error: () => {
+          this.buzzerFeedback.set({ key: 'monitoring.buzzer.failed', error: true });
+          this.buzzerPending.set(false);
+        },
+      });
   }
 
   protected saveDoorPolicy(door: DoorPolicy): void {

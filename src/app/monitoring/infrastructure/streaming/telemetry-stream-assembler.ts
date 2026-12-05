@@ -37,6 +37,7 @@ interface ReadingRecordedStreamResource {
   recorded_at: string;
   received_at: string;
   under_maintenance: boolean;
+  light_level_max?: number | null;
 }
 
 /**
@@ -157,6 +158,7 @@ function toTelemetryUpdate(data: Untrusted): MonitoringUpdate | null {
         sample_count: data.sample_count,
         recorded_at: toInstant(data.recorded_at),
         under_maintenance: data.under_maintenance,
+        light_level_max: isNumber(data['light_level_max']) ? data['light_level_max'] : null,
       }),
     };
   }

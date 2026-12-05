@@ -19,4 +19,6 @@ export interface TelemetryBucket {
   readonly door_open_seconds: number | null;
   /** Latest server arrival time of the aggregated batches. */
   readonly last_received_at: Date;
+  /** The highest light level inside the unit, 0 to 100 %, or null when no batch reported one. */
+  readonly max_light_level: number | null;
 }

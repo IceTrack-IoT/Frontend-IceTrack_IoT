@@ -695,7 +695,9 @@
       "alertDuration": "Duración",
       "dismissReason": "Motivo del descarte",
       "dismissEvidence": "Evidencia",
-      "maintenance": "Mantenimiento"
+      "maintenance": "Mantenimiento",
+      "lightLevel": "Luz",
+      "notReported": "Sin dato"
     },
     "dashboard": {
       "title": "Resumen de monitoreo",
@@ -922,6 +924,18 @@
       "discard": "Descartar cambios",
       "save": "Guardar política de puerta",
       "saved": "La política de puerta fue guardada. La pasarela de monitoreo la aplica en su próxima sincronización."
+    },
+    "buzzer": {
+      "hint": "El equipo está en excursión. Puedes silenciar el zumbador del dispositivo; seguirá mostrando la alerta.",
+      "mute": "Silenciar zumbador",
+      "restore": "Reactivar zumbador",
+      "sending": "Enviando al dispositivo...",
+      "applied": "Zumbador silenciado. El dispositivo sigue mostrando la excursión.",
+      "restored": "Zumbador reactivado.",
+      "rejected": "El dispositivo ya no está en excursión; no hay zumbador que silenciar.",
+      "expired": "El gateway del local no respondió a tiempo. Puede estar apagado o sin internet.",
+      "waiting": "La orden sigue en camino; el dispositivo la aplicará cuando el gateway la reciba.",
+      "failed": "No se pudo enviar la orden. Inténtalo de nuevo."
     }
   },
   "serviceRequests": {

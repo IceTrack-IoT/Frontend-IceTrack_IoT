@@ -112,6 +112,7 @@ export class MonitoringAssembler {
       sample_count: resource.sample_count,
       recorded_at: toInstant(resource.recorded_at),
       under_maintenance: resource.under_maintenance,
+      light_level_max: resource.light_level_max ?? null,
     });
   }
 
@@ -148,6 +149,7 @@ export class MonitoringAssembler {
       under_maintenance: resource.under_maintenance,
       door_open_seconds: resource.door_open_seconds ?? null,
       last_received_at: toInstant(resource.last_received_at),
+      max_light_level: resource.max_light_level ?? null,
     };
   }
 

@@ -133,6 +133,16 @@
                     <dd class="telemetry">{{ reading.humidity | localizedNumber }} %</dd>
                   </div>
                   <div>
+                    <dt>{{ 'monitoring.fields.lightLevel' | translate }}</dt>
+                    <dd class="telemetry">
+                      @if (reading.light_level_max === null) {
+                        {{ 'monitoring.fields.notReported' | translate }}
+                      } @else {
+                        {{ reading.light_level_max | localizedNumber }} %
+                      }
+                    </dd>
+                  </div>
+                  <div>
                     <dt>{{ 'monitoring.fields.device' | translate }}</dt>
                     <dd>{{ 'monitoring.deviceLabel' | translate: { id: reading.device_id } }}</dd>
                   </div>
@@ -153,6 +163,36 @@
                     | translate: { age: (item.lastReadingAt | relativeTime) }
                 }}
               </p>
+            }
+            @if (excursionSince() !== null) {
+              <div class="telemetry-view__buzzer">
+                <p>{{ 'monitoring.buzzer.hint' | translate }}</p>
+                <button
+                  class="ui-button ui-button--secondary"
+                  type="button"
+                  [disabled]="buzzerPending()"
+                  (click)="toggleBuzzer()"
+                >
+                  <app-icon
+                    class="ui-button__icon"
+                    [name]="buzzerMuted() ? 'bell-ringing' : 'bell-off'"
+                  />
+                  {{
+                    (buzzerMuted() ? 'monitoring.buzzer.restore' : 'monitoring.buzzer.mute')
+                      | translate
+                  }}
+                </button>
+                @if (buzzerFeedback(); as feedback) {
+                  <p
+                    class="ui-alert"
+                    [class.ui-alert--critical]="feedback.error"
+                    [class.ui-alert--success]="!feedback.error"
+                    role="status"
+                  >
+                    {{ feedback.key | translate }}
+                  </p>
+                }
+              </div>
             }
           } @else {
             <app-state-panel

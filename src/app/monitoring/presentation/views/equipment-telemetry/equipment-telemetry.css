@@ -114,3 +114,21 @@
 .telemetry-view__live--on {
   color: var(--tone-success-fg);
 }
+
+.telemetry-view__buzzer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.telemetry-view__buzzer > p:first-child {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+
+.telemetry-view__buzzer > .ui-alert {
+  flex-basis: 100%;
+  margin: 0;
+}

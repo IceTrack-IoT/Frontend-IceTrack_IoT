@@ -20,6 +20,7 @@ export class SensorReading implements BaseEntity<number | null> {
   private _sample_count: number;
   private _recorded_at: Date;
   private _under_maintenance: boolean;
+  private _light_level_max: number | null;
 
   /**
    * Creates a new instance of the SensorReading class.
@@ -38,6 +39,7 @@ export class SensorReading implements BaseEntity<number | null> {
     sample_count: number;
     recorded_at: Date;
     under_maintenance: boolean;
+    light_level_max: number | null;
   }) {
     this._id = sensorReading.id;
     this._reading_uid = sensorReading.reading_uid;
@@ -50,6 +52,7 @@ export class SensorReading implements BaseEntity<number | null> {
     this._sample_count = sensorReading.sample_count;
     this._recorded_at = sensorReading.recorded_at;
     this._under_maintenance = sensorReading.under_maintenance;
+    this._light_level_max = sensorReading.light_level_max;
   }
 
   get id(): number | null {
@@ -117,5 +120,12 @@ export class SensorReading implements BaseEntity<number | null> {
   }
   set under_maintenance(under_maintenance: boolean) {
     this._under_maintenance = under_maintenance;
+  }
+  /** The highest light level inside the unit, 0 to 100 %, or null when the device reported none. */
+  get light_level_max(): number | null {
+    return this._light_level_max;
+  }
+  set light_level_max(light_level_max: number | null) {
+    this._light_level_max = light_level_max;
   }
 }
