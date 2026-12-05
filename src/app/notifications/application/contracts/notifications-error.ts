@@ -3,13 +3,16 @@
  *
  * Every `404` is reported as `NOT_FOUND`, whatever its body (`NOTIFICATION_NOT_FOUND`, or an empty body for
  * a notification addressed to someone else): "does not exist" and "is not yours" must not be
- * distinguished.
+ * distinguished. `NOTIFICATION_CONFLICT` refuses to archive a notification whose alert is still open, and
+ * `ALERT_NOT_OPEN` to acknowledge an alert somebody already took charge of.
  */
 export const NOTIFICATIONS_ERROR_CODES = [
   'VALIDATION_ERROR',
   'UNAUTHORIZED',
   'ACCESS_DENIED',
   'NOT_FOUND',
+  'NOTIFICATION_CONFLICT',
+  'ALERT_NOT_OPEN',
 ] as const;
 
 export type NotificationsErrorCode = (typeof NOTIFICATIONS_ERROR_CODES)[number];

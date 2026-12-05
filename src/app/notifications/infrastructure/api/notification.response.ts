@@ -21,6 +21,8 @@ export interface NotificationResource {
   created_at: string;
   read_at?: string | null;
   dismissed_at?: string | null;
+  /** OPEN, ACKNOWLEDGED, RESOLVED or DISMISSED; null when raised for no alert or stored before it was recorded. */
+  source_alert_status?: string | null;
 }
 
 /**

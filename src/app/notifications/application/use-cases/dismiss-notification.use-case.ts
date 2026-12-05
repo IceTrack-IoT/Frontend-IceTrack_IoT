@@ -5,8 +5,9 @@ import { NotificationsError } from '@notifications/application/contracts/notific
 import { NotificationsPort } from '@notifications/application/ports/notifications.port';
 
 /**
- * Dismisses one of the signed-in user's notifications from the active inbox. It is not deleted; it only
- * stops being listed and counted as unread.
+ * Archives one of the signed-in user's notifications: it leaves the active inbox and is read. It is not
+ * deleted. A notification whose alert is still open cannot be archived: the alert must be taken charge of
+ * first.
  */
 @Injectable({
   providedIn: 'root',
@@ -19,9 +20,18 @@ export class DismissNotificationUseCase {
    * @returns An Observable of the dismissed notification, as the backend recorded it.
    */
   execute(notification: Notification): Observable<Notification> {
+    if (notification.hasOpenAlert()) {
+      return throwError(
+        () =>
+          new NotificationsError(
+            'NOTIFICATION_CONFLICT',
+            'The alert of the notification is still open.',
+          ),
+      );
+    }
     if (!notification.canBeDismissed()) {
       return throwError(
-        () => new NotificationsError('VALIDATION_ERROR', 'The notification is already dismissed.'),
+        () => new NotificationsError('VALIDATION_ERROR', 'The notification is already archived.'),
       );
     }
     return this.notifications.dismiss(notification.id);

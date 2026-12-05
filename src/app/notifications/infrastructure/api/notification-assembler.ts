@@ -1,6 +1,7 @@
 import { Notification } from '@notifications/domain/model/notification.entity';
 import { isNotificationSeverity } from '@notifications/domain/value-objects/notification-severity';
 import { isNotificationType } from '@notifications/domain/value-objects/notification-type';
+import { isSourceAlertStatus } from '@notifications/domain/value-objects/source-alert-status';
 import type { NotificationPage } from '@notifications/application/contracts/notification-page';
 import type {
   NotificationResource,
@@ -41,6 +42,10 @@ export class NotificationAssembler {
       created_at: toInstant(resource.created_at),
       read_at: toOptionalInstant(resource.read_at),
       dismissed_at: toOptionalInstant(resource.dismissed_at),
+      // An unknown status is read as unknown, like a notification stored before it was recorded.
+      source_alert_status: isSourceAlertStatus(resource.source_alert_status)
+        ? resource.source_alert_status
+        : null,
     });
   }
 

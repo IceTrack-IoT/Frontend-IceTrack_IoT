@@ -13,6 +13,7 @@ const STATUS_CODES: Readonly<Record<number, NotificationsErrorCode>> = {
   401: 'UNAUTHORIZED',
   403: 'ACCESS_DENIED',
   404: 'NOT_FOUND',
+  409: 'NOTIFICATION_CONFLICT',
 };
 
 /**
