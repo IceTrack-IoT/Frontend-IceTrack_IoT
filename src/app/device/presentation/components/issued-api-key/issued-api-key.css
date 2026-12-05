@@ -22,6 +22,11 @@
   font-size: 0.875rem;
 }
 
+.issued-key__key .ui-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .issued-key__check {
   display: flex;
   align-items: center;
